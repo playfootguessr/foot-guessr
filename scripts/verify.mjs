@@ -17,7 +17,7 @@ const pages = read('scripts/match-pages.json')
 async function api(params) {
   for (let a = 0; a < 6; a++) {
     try {
-      const r = await fetch('https://en.wikipedia.org/w/api.php?format=json&formatversion=2&redirects=1&' + new URLSearchParams(params), { headers: UA })
+      const r = await fetch('https://en.wikipedia.org/w/api.php?format=json&formatversion=2&redirects=1&' + new URLSearchParams(params), { headers: UA, signal: AbortSignal.timeout(30_000) })
       const j = JSON.parse(await r.text())
       await sleep(1300)
       return j

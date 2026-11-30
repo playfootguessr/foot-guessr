@@ -2,6 +2,7 @@ import { asset } from './lib/asset'
 import { useEffect, useMemo, useState } from 'react'
 import { track } from './lib/analytics'
 import Game from './Game'
+import Invite from './Invite'
 import Practice from './Practice'
 import Results from './Results'
 import { challengeMessage, parseChallenge } from './lib/challenge'
@@ -176,6 +177,7 @@ export default function App() {
             )}
           </div>
           {challengeNote}
+          <Invite dayNo={dayNo} myTotal={today?.total ?? null} />
           <div className="animate-rise" style={{ animationDelay: '40ms' }}>
             <div role="radiogroup" aria-label="Difficulty" className="card flex gap-1 p-1">
               {DIFFICULTIES.map((d) => (

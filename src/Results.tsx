@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { track } from './lib/analytics'
 import { challengeText } from './lib/challenge'
+import { copy } from './copy'
 import { getMatch } from './lib/data'
 import { ROUND_LABELS } from './lib/practice'
 import type { DayResult } from './lib/progress'
@@ -8,24 +9,6 @@ import { shareText, squareFor } from './lib/share'
 import { MAX_ROUND_POINTS } from './lib/timing'
 import { buttonClass, ghostClass, matchResult } from './rounds/shared'
 import { Confetti, CountUp, scoreColor } from './ui'
-
-async function copy(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text)
-    return true
-  } catch {
-    // Clipboard API blocked (http, old browser): fall back to a temporary textarea.
-    const ta = document.createElement('textarea')
-    ta.value = text
-    ta.style.position = 'fixed'
-    ta.style.opacity = '0'
-    document.body.appendChild(ta)
-    ta.select()
-    const ok = document.execCommand('copy')
-    ta.remove()
-    return ok
-  }
-}
 
 export default function Results({
   dayNo,
