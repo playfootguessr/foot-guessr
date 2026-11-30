@@ -1,5 +1,6 @@
 import { asset } from './lib/asset'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { track } from './lib/analytics'
 import Game from './Game'
 import Practice from './Practice'
 import Results from './Results'
@@ -103,6 +104,9 @@ export default function App() {
   const today = progress.days[key]
   const streak = streakInfo(progress.days, key)
   const [challenge] = useState(() => parseChallenge(window.location.hash))
+  useEffect(() => {
+    if (challenge) track('challenge-opened')
+  }, [challenge])
   const challengeNote = challenge && (
     <p role="status" className="card animate-pop border-gold/40 p-3 text-sm font-semibold text-gold">
       ⚔️ {challengeMessage(challenge, dayNo, today?.total ?? null)}
@@ -137,6 +141,7 @@ export default function App() {
     saveProgress(next)
     setProgress(next)
     setView('results')
+    track('daily-finished')
   }
 
   return (

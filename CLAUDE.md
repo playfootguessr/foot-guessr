@@ -9,6 +9,7 @@ A daily browser game in the spirit of TimeGuessr, focused on **iconic football m
 - No backend in phase 1: all content lives in local JSON, and progress/streaks go in localStorage
 - Mobile-first layout (most players will be on phones), works on desktop too
 - **No databases, ever.** All game data is bundled JSON loaded into memory in the browser. The only persistence allowed is `localStorage`, and only inside `src/lib/progress.ts` (daily result and streak). No IndexedDB, no sessionStorage, no `fetch`/XHR/WebSocket calls, no backend. `src/lib/no-backend.test.ts` enforces this.
+- **One exception: anonymous analytics.** GoatCounter (script tag in `index.html`, account `footballguessr`). The game calls it only through `track()` in `src/lib/analytics.ts`, sending an event name and nothing else. No other network calls or trackers. Keep the privacy text in `scripts/credits.mjs` accurate when events change.
 
 ## Content data
 

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { track } from './lib/analytics'
 import { challengeText } from './lib/challenge'
 import { getMatch } from './lib/data'
 import { ROUND_LABELS } from './lib/practice'
@@ -68,12 +69,21 @@ export default function Results({
         </p>
       </div>
 
-      <button className={buttonClass} onClick={async () => setCopied((await copy(text)) ? 'ok' : 'fail')}>
+      <button
+        className={buttonClass}
+        onClick={async () => {
+          track('share-clicked')
+          setCopied((await copy(text)) ? 'ok' : 'fail')
+        }}
+      >
         {copied === 'ok' ? '✓ Copied! Paste it in WhatsApp' : copied === 'fail' ? 'Could not copy' : 'Share result'}
       </button>
       <button
         className={ghostClass}
-        onClick={async () => setChallenged((await copy(challengeText({ dayNo, total: result.total }, url))) ? 'ok' : 'fail')}
+        onClick={async () => {
+          track('challenge-clicked')
+          setChallenged((await copy(challengeText({ dayNo, total: result.total }, url))) ? 'ok' : 'fail')
+        }}
       >
         {challenged === 'ok' ? '✓ Challenge copied! Send it to a friend' : challenged === 'fail' ? 'Could not copy' : '⚔️ Challenge a friend'}
       </button>

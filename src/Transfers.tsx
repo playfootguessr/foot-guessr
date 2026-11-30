@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { ProgressBar } from './Game'
+import { track } from './lib/analytics'
 import { getPlayerImage, getTransfer, transfers } from './lib/data'
 import { squareFor } from './lib/share'
 import { createRng } from './lib/rng'
@@ -68,6 +69,7 @@ export default function Transfers({ onExit, difficulty }: { onExit: () => void; 
   if (index >= questions.length) {
     const text = `Football Guessr Transfers (${difficulty}) · ${total.toLocaleString('en-US')}/${max.toLocaleString('en-US')} ${scores.map(squareFor).join('')}\n${window.location.origin + window.location.pathname}`
     const share = async () => {
+      track('transfers-shared')
       try {
         await navigator.clipboard.writeText(text)
         setCopied(true)
@@ -131,6 +133,7 @@ export default function Transfers({ onExit, difficulty }: { onExit: () => void; 
         onComplete={(r: RoundResult) => {
           setScores((s) => [...s, r.score])
           setBonuses((b) => [...b, r.bonus ?? 0])
+          if (index + 1 === questions.length) track('transfers-finished')
         }}
       >
         {(done) => <Round difficulty={difficulty} question={q} onComplete={done} />}
