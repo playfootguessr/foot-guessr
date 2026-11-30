@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { challengeMessage, challengeText, challengeUrl, inviteText, parseChallenge } from './challenge'
+import { challengeMessage, challengeText, challengeUrl, parseChallenge } from './challenge'
 import { shareText } from './share'
 
 const c = { dayNo: 24, total: 3870 }
@@ -20,17 +20,6 @@ describe('challenge link', () => {
     expect(challengeMessage(c, 24, 3000)).toContain('ahead by 870')
     expect(challengeMessage(c, 24, 3870)).toContain('Level')
     expect(challengeMessage(c, 25, 5000)).toContain('puzzle #24')
-  })
-})
-
-describe('home screen invitation', () => {
-  it('is a plain invitation before playing', () => {
-    const text = inviteText('https://x.test/', 24, null)
-    expect(text).toContain('https://x.test/')
-    expect(text).not.toContain('#challenge')
-  })
-  it('carries the score to beat after playing', () => {
-    expect(inviteText('https://x.test/', 24, 3870)).toContain('#challenge=24.3870')
   })
 })
 

@@ -2,7 +2,7 @@ import { asset } from './lib/asset'
 import { useEffect, useMemo, useState } from 'react'
 import { track } from './lib/analytics'
 import Game from './Game'
-import Invite from './Invite'
+import Room from './Room'
 import Practice from './Practice'
 import Results from './Results'
 import { challengeMessage, parseChallenge } from './lib/challenge'
@@ -18,7 +18,7 @@ import { MAX_ROUND_POINTS, roundPoints } from './lib/timing'
 import Transfers from './Transfers'
 import { DIFFICULTIES, type Difficulty } from './lib/difficulty'
 
-type View = 'home' | 'daily' | 'results' | 'practice' | 'transfers' | 'learn'
+type View = 'home' | 'daily' | 'results' | 'practice' | 'transfers' | 'learn' | 'room'
 
 function loadDaily(key: string): { questions: Question[] } | { error: string } {
   try {
@@ -177,7 +177,18 @@ export default function App() {
             )}
           </div>
           {challengeNote}
-          <Invite dayNo={dayNo} myTotal={today?.total ?? null} />
+          <button
+            onClick={() => setView('room')}
+            className="flex w-full animate-rise items-center gap-3 rounded-3xl bg-coral px-4 py-3 text-left shadow-lg shadow-coral/30 transition active:scale-[0.98]"
+          >
+            <span className="text-3xl" aria-hidden="true">
+              👥
+            </span>
+            <span>
+              <span className="block text-lg font-bold leading-tight">Play with friends</span>
+              <span className="block text-sm text-white/85">Create a room or join with a code</span>
+            </span>
+          </button>
           <div className="animate-rise" style={{ animationDelay: '40ms' }}>
             <div role="radiogroup" aria-label="Difficulty" className="card flex gap-1 p-1">
               {DIFFICULTIES.map((d) => (
@@ -257,6 +268,8 @@ export default function App() {
           {view === 'results' && today && (
             <Results dayNo={dayNo} result={today} streak={streak} onHome={() => setView('home')} onPractice={() => setView('practice')} />
           )}
+
+          {view === 'room' && <Room onExit={() => setView('home')} />}
 
           {view === 'practice' && <Practice onExit={() => setView('home')} difficulty={difficulty} />}
 

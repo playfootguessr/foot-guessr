@@ -5,7 +5,9 @@
 export type GameEvent =
   | 'daily-finished'
   | 'share-clicked'
-  | 'invite-clicked'
+  | 'room-created'
+  | 'room-joined'
+  | 'room-finished'
   | 'challenge-clicked'
   | 'challenge-opened'
   | 'transfers-finished'

@@ -22,13 +22,6 @@ export function challengeText(c: Challenge, baseUrl: string): string {
   return `I scored ${c.total.toLocaleString('en-US')}/${MAX_TOTAL.toLocaleString('en-US')} on Football Guessr #${c.dayNo}. Can you beat me?\n${challengeUrl(baseUrl, c)}`
 }
 
-/** The invitation sent from the home screen. Once today's game is played it carries the score to beat. */
-export function inviteText(baseUrl: string, dayNo: number, myTotal: number | null): string {
-  if (myTotal !== null) return challengeText({ dayNo, total: myTotal }, baseUrl)
-  return `Play Football Guessr with me: 5 football questions a day, the same for everyone. Who scores higher?
-${baseUrl}`
-}
-
 /** What to tell the challenged player, before and after they play. */
 export function challengeMessage(c: Challenge, todayNo: number, myTotal: number | null): string {
   const theirs = c.total.toLocaleString('en-US')
