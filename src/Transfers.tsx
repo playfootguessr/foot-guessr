@@ -66,7 +66,7 @@ export default function Transfers({ onExit, difficulty }: { onExit: () => void; 
   const max = questions.length * MAX_ROUND_POINTS
 
   if (index >= questions.length) {
-    const text = `Football Guessr Transfers (${difficulty}) · ${total.toLocaleString('en-US')}/${max.toLocaleString('en-US')} ${scores.map(squareFor).join('')}`
+    const text = `Football Guessr Transfers (${difficulty}) · ${total.toLocaleString('en-US')}/${max.toLocaleString('en-US')} ${scores.map(squareFor).join('')}\n${window.location.origin + window.location.pathname}`
     const share = async () => {
       try {
         await navigator.clipboard.writeText(text)

@@ -1,0 +1,41 @@
+// Writes public/privacy.html (privacy note + photo credits) from the image data. Runs before every build.
+import fs from 'node:fs'
+
+const read = (p) => JSON.parse(fs.readFileSync(p, 'utf8').replace(/^﻿/, ''))
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+const photos = [...read('src/data/images.json'), ...read('src/data/player-images.json')]
+const unique = [...new Map(photos.map((p) => [p.file, p])).values()]
+
+const items = unique
+  .map((p) => `<li><a href="${esc(p.sourceUrl)}" rel="noreferrer">${esc(p.player ?? p.caption ?? p.file.split('/').pop())}</a> · ${esc(p.author)} · ${esc(p.license)}</li>`)
+  .join('\n')
+
+fs.writeFileSync(
+  'public/privacy.html',
+  `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy and credits · Football Guessr</title>
+<style>
+body{background:#060b1e;color:#e8eaf2;font:16px/1.6 system-ui,sans-serif;max-width:42rem;margin:0 auto;padding:24px 16px}
+a{color:#ec6a63}li{margin-bottom:6px;font-size:14px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<p><a href="./">&larr; Back to the game</a></p>
+<h1>Privacy</h1>
+<p>Football Guessr has no accounts, no ads, no analytics and sets no cookies. We do not collect or store anything about you.</p>
+<p>Your daily results, streak and finished lessons are saved only in your own browser (local storage). Clearing your browser data removes them. A challenge link carries only a puzzle number and a score.</p>
+<p>Other services receive your IP address when your browser loads files from them: GitHub Pages (hosts the game), Google Fonts (the typeface) and OpenStreetMap (map tiles in the map round). Their own privacy policies apply.</p>
+<h1>Photo credits</h1>
+<p>Photos come from Wikimedia Commons under the licence shown. They have been resized, and some are cropped in the game.</p>
+<ul>
+${items}
+</ul>
+</body>
+</html>
+`,
+)
+console.log(`privacy.html written with ${unique.length} photo credits`)

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { challengeText } from './lib/challenge'
 import { getMatch } from './lib/data'
 import { ROUND_LABELS } from './lib/practice'
 import type { DayResult } from './lib/progress'
@@ -41,7 +42,9 @@ export default function Results({
   const [copied, setCopied] = useState<'idle' | 'ok' | 'fail'>('idle')
   const max = result.rounds.length * MAX_ROUND_POINTS
   const bonusTotal = result.rounds.reduce((s, r) => s + (r.bonus ?? 0), 0)
-  const text = shareText(dayNo, result.total, result.rounds.map((r) => r.score), window.location.origin + window.location.pathname)
+  const url = window.location.origin + window.location.pathname
+  const text = shareText(dayNo, result.total, result.rounds.map((r) => r.score), url, MAX_ROUND_POINTS, streak.current)
+  const [challenged, setChallenged] = useState<'idle' | 'ok' | 'fail'>('idle')
 
   return (
     <div className="space-y-4">
@@ -67,6 +70,12 @@ export default function Results({
 
       <button className={buttonClass} onClick={async () => setCopied((await copy(text)) ? 'ok' : 'fail')}>
         {copied === 'ok' ? '✓ Copied! Paste it in WhatsApp' : copied === 'fail' ? 'Could not copy' : 'Share result'}
+      </button>
+      <button
+        className={ghostClass}
+        onClick={async () => setChallenged((await copy(challengeText({ dayNo, total: result.total }, url))) ? 'ok' : 'fail')}
+      >
+        {challenged === 'ok' ? '✓ Challenge copied! Send it to a friend' : challenged === 'fail' ? 'Could not copy' : '⚔️ Challenge a friend'}
       </button>
 
       <ol className="space-y-3">

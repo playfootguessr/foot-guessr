@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import Game from './Game'
 import Practice from './Practice'
 import Results from './Results'
+import { challengeMessage, parseChallenge } from './lib/challenge'
 import { dateKey, dayNumber, pickDaily } from './lib/daily'
 import { getPlayerImage, images, matches } from './lib/data'
 import { type DayResult, type Progress, loadProgress, saveProgress, streakInfo } from './lib/progress'
@@ -101,6 +102,12 @@ export default function App() {
 
   const today = progress.days[key]
   const streak = streakInfo(progress.days, key)
+  const [challenge] = useState(() => parseChallenge(window.location.hash))
+  const challengeNote = challenge && (
+    <p role="status" className="card animate-pop border-gold/40 p-3 text-sm font-semibold text-gold">
+      ⚔️ {challengeMessage(challenge, dayNo, today?.total ?? null)}
+    </p>
+  )
 
   const [dailyImg, practiceImg] = useMemo(() => {
     const action = images.filter((i) => i.subject === 'action')
@@ -163,6 +170,7 @@ export default function App() {
               </p>
             )}
           </div>
+          {challengeNote}
           <div className="animate-rise" style={{ animationDelay: '40ms' }}>
             <div role="radiogroup" aria-label="Difficulty" className="card flex gap-1 p-1">
               {DIFFICULTIES.map((d) => (
@@ -237,6 +245,8 @@ export default function App() {
         <div className="mx-auto md:max-w-2xl lg:max-w-3xl">
           {view === 'daily' && 'questions' in daily && <Game questions={daily.questions} onFinish={finish} />}
 
+          {view === 'results' && challengeNote && <div className="mb-4">{challengeNote}</div>}
+
           {view === 'results' && today && (
             <Results dayNo={dayNo} result={today} streak={streak} onHome={() => setView('home')} onPractice={() => setView('practice')} />
           )}
@@ -247,6 +257,14 @@ export default function App() {
 
           {view === 'transfers' && <Transfers onExit={() => setView('home')} difficulty={difficulty} />}
         </div>
+      )}
+
+      {view === 'home' && (
+        <footer className="mt-10 text-center text-xs text-white/40">
+          <a className="underline" href={asset('/privacy.html')}>
+            Privacy and photo credits
+          </a>
+        </footer>
       )}
     </main>
   )
