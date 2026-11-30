@@ -83,7 +83,7 @@ describe('dates', () => {
     expect(dateKey(new Date(2026, 10, 7))).toBe('2026-11-07')
   })
   it('numbers days from launch', () => {
-    expect(dayNumber('2026-11-07')).toBe(1)
-    expect(dayNumber('2026-11-08')).toBe(2)
+    expect(dayNumber('2026-11-30')).toBe(1)
+    expect(dayNumber('2026-12-01')).toBe(2)
   })
 })

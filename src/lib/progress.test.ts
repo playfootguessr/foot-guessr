@@ -68,5 +68,5 @@ describe('distinctVenues', () => {
 })
 
 describe('daily numbering', () => {
-  it('launch day is #1', () => expect(dayNumber('2026-11-07')).toBe(1))
+  it('launch day is #1', () => expect(dayNumber('2026-11-30')).toBe(1))
 })

@@ -159,7 +159,7 @@ export function dateKey(d: Date): string {
 }
 
 /** Day number for the share text. Day 1 is the launch date. */
-export const LAUNCH_DATE = '2026-11-07'
+export const LAUNCH_DATE = '2026-11-30'
 export function dayNumber(key: string): number {
   const ms = Date.parse(key + 'T00:00:00Z') - Date.parse(LAUNCH_DATE + 'T00:00:00Z')
   return Math.round(ms / 86_400_000) + 1
