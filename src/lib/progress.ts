@@ -1,0 +1,51 @@
+import type { RoundType } from '../types'
+
+export type DayResult = {
+  total: number
+  squares: string
+  /** `score` is accuracy (0-1000); `bonus` is the speed bonus (older saved days have none). */
+  rounds: { type: RoundType; matchId: string; score: number; bonus?: number }[]
+}
+export type Progress = { days: Record<string, DayResult>; /** Ids of finished Learn lessons. */ learned?: string[] }
+
+const DAY_MS = 86_400_000
+const toDay = (key: string) => Math.round(Date.parse(key + 'T00:00:00Z') / DAY_MS)
+
+/** Current streak counts back from today, or from yesterday if today isn't played yet. */
+export function streakInfo(days: Record<string, unknown>, today: string): { current: number; best: number } {
+  const nums = new Set(Object.keys(days).map(toDay))
+  let cursor = toDay(today)
+  if (!nums.has(cursor)) cursor -= 1
+  let current = 0
+  while (nums.has(cursor)) { current++; cursor-- }
+
+  let best = 0
+  for (const n of nums) {
+    if (nums.has(n - 1)) continue // only start counting at the beginning of a run
+    let len = 0
+    while (nums.has(n + len)) len++
+    best = Math.max(best, len)
+  }
+  return { current, best }
+}
+
+const STORAGE_KEY = 'football-guessr:v1'
+
+export function loadProgress(): Progress {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    const parsed = raw ? JSON.parse(raw) : null
+    if (parsed && typeof parsed.days === 'object' && parsed.days) return parsed as Progress
+  } catch {
+    // private mode / corrupt data: start fresh
+  }
+  return { days: {} }
+}
+
+export function saveProgress(p: Progress): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(p))
+  } catch {
+    // storage unavailable: streak just won't persist
+  }
+}

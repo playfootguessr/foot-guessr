@@ -1,0 +1,309 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+@import 'leaflet/dist/leaflet.css';
+
+@theme {
+  --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #060b1e;
+  --color-coral: #db5049;
+  --color-coral-bright: #ec6a63;
+  --color-pitch: #22c55e;
+  --color-gold: #fbbf24;
+  --animate-rise: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pop: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  --animate-shake: shake 0.45s ease-in-out both;
+  --animate-kenburns: kenburns 14s ease-in-out infinite alternate;
+  --animate-pulse-ring: pulse-ring 1.6s ease-out infinite;
+}
+
+html {
+  background: var(--color-ink);
+}
+
+body {
+  @apply font-sans text-white antialiased;
+  min-height: 100vh;
+  background: var(--color-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Slow-drifting colour glow behind everything */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(520px circle at 18% 12%, rgba(219, 80, 73, 0.22), transparent 60%),
+    radial-gradient(480px circle at 88% 78%, rgba(34, 197, 94, 0.14), transparent 60%),
+    radial-gradient(600px circle at 60% 40%, rgba(56, 90, 220, 0.12), transparent 60%);
+  animation: drift 22s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  to {
+    transform: translate3d(4%, 3%, 0) scale(1.08);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes shake {
+  20% {
+    transform: translateX(-7px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+@keyframes kenburns {
+  to {
+    transform: scale(1.12) translate(-1.5%, -1%);
+  }
+}
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(219, 80, 73, 0.65);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgba(219, 80, 73, 0);
+  }
+}
+@keyframes fill {
+  from {
+    width: 0;
+  }
+}
+@keyframes confetti {
+  0% {
+    transform: translate3d(0, -20px, 0) rotate(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--dx), 105vh, 0) rotate(var(--rot));
+    opacity: 0.9;
+  }
+}
+@keyframes sheen {
+  to {
+    transform: translateX(120%);
+  }
+}
+
+/* ---------- Components ---------- */
+.card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 1.25rem;
+  backdrop-filter: blur(10px);
+}
+
+.btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  padding: 0.9rem 1.25rem;
+  font-weight: 700;
+  text-align: center;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  opacity: 0.4;
+}
+.btn-primary {
+  color: #fff;
+  background: var(--color-coral);
+  box-shadow: 0 10px 28px -10px rgba(219, 80, 73, 0.85);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-coral-bright);
+  transform: translateY(-1px);
+}
+/* light sweep across primary buttons */
+.btn-primary:not(:disabled)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
+  transform: translateX(-120%);
+}
+.btn-primary:hover:not(:disabled)::after {
+  animation: sheen 0.7s ease;
+}
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.92);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-coral-bright);
+}
+
+.choice {
+  width: 100%;
+  border-radius: 1rem;
+  padding: 0.85rem 1.1rem;
+  text-align: left;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition:
+    transform 0.15s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.3s ease;
+}
+.choice:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateX(3px);
+}
+.choice:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.choice-correct {
+  background: rgba(34, 197, 94, 0.28);
+  border-color: var(--color-pitch);
+  animation: var(--animate-pop);
+}
+.choice-wrong {
+  background: rgba(219, 80, 73, 0.3);
+  border-color: var(--color-coral);
+  animation: var(--animate-shake);
+}
+.choice-dim {
+  opacity: 0.4;
+}
+
+.round-dot {
+  height: 0.6rem;
+  flex: 1;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  transition: background-color 0.4s ease;
+}
+
+.score-track {
+  height: 0.6rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.score-fill {
+  height: 100%;
+  border-radius: 999px;
+  animation: fill 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.glow-number {
+  text-shadow: 0 0 28px rgba(219, 80, 73, 0.55);
+}
+
+.confetti-bit {
+  position: fixed;
+  top: 0;
+  z-index: 50;
+  width: 0.55rem;
+  height: 0.9rem;
+  border-radius: 2px;
+  pointer-events: none;
+  animation: confetti var(--dur) ease-in var(--delay) both;
+}
+
+/* ---------- Range sliders ---------- */
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 0.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.15);
+  outline: none;
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 1.7rem;
+  width: 1.7rem;
+  border-radius: 50%;
+  background: var(--color-coral);
+  border: 3px solid #fff;
+  box-shadow: 0 4px 14px rgba(219, 80, 73, 0.7);
+  cursor: grab;
+}
+input[type='range']::-moz-range-thumb {
+  height: 1.7rem;
+  width: 1.7rem;
+  border-radius: 50%;
+  background: var(--color-coral);
+  border: 3px solid #fff;
+  box-shadow: 0 4px 14px rgba(219, 80, 73, 0.7);
+  cursor: grab;
+}
+
+/* ---------- Leaflet: dark-mode tiles + rounded glass look ---------- */
+.leaflet-container {
+  background: #0b1230;
+  font-family: inherit;
+}
+.leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.55);
+}
+.leaflet-control-attribution {
+  background: rgba(6, 11, 30, 0.7) !important;
+  color: rgba(255, 255, 255, 0.55) !important;
+}
+.leaflet-control-attribution a {
+  color: rgba(255, 255, 255, 0.75) !important;
+}
+.leaflet-bar a {
+  background: rgba(6, 11, 30, 0.85);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .confetti-bit {
+    display: none;
+  }
+}

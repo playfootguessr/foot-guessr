@@ -1,0 +1,185 @@
+[
+  {
+    "id": "basics",
+    "title": "The basics",
+    "emoji": "⚽",
+    "summary": "What football is and how a match is won.",
+    "cards": [
+      { "heading": "Two teams, one ball", "text": "Each team has 11 players on the pitch, and one of them is the goalkeeper. You score by getting the ball into the other team's goal. The team with more goals wins." },
+      { "heading": "90 minutes", "text": "A match has two halves of 45 minutes. The referee adds a few extra minutes at the end of each half for time lost to injuries and delays. This is called stoppage time." },
+      { "heading": "No hands", "text": "Players can use their feet, legs, chest and head. Only the goalkeeper can pick the ball up, and only inside their own penalty area (the big box in front of their goal)." },
+      { "heading": "Win, draw or lose", "text": "If the score is level at the end, the match is a draw. In a league, a win earns 3 points, a draw earns 1 point, and a loss earns 0." }
+    ],
+    "quiz": [
+      { "q": "How many players does each team have on the pitch?", "options": ["9", "11", "12"], "answer": 1, "explain": "Each team plays with 11 players, including the goalkeeper." },
+      { "q": "In a league, how many points does a win earn?", "options": ["1", "2", "3"], "answer": 2, "explain": "A win earns 3 points, a draw 1 and a loss 0." },
+      { "q": "Who is allowed to use their hands during play?", "options": ["Any defender", "Only the goalkeeper, inside their own penalty area", "The captain"], "answer": 1, "explain": "Only the goalkeeper may handle the ball, and only inside their own penalty area." }
+    ]
+  },
+  {
+    "id": "positions",
+    "title": "Positions",
+    "emoji": "🧤",
+    "summary": "Who plays where, and what the numbers in 4-3-3 mean.",
+    "cards": [
+      { "heading": "Goalkeeper", "text": "The last line of defence. Stops shots and starts attacks by passing or kicking the ball upfield." },
+      { "heading": "Defenders", "text": "Stay near their own goal to stop the other team from scoring. Full-backs play on the sides, centre-backs play in the middle." },
+      { "heading": "Midfielders", "text": "Connect defence and attack. They win the ball back, pass it forward, and sometimes score." },
+      { "heading": "Forwards", "text": "Play closest to the opponent's goal. A striker plays through the middle, and wingers play wide. Their main job is to score." },
+      { "heading": "What is a 4-3-3?", "text": "A formation describes the shape of the team without the goalkeeper. 4-3-3 means 4 defenders, 3 midfielders and 3 forwards." }
+    ],
+    "quiz": [
+      { "q": "In a 4-4-2 formation, how many forwards are there?", "options": ["2", "4", "6"], "answer": 0, "explain": "The numbers go defenders, midfielders, forwards. So 4-4-2 has 2 forwards." },
+      { "q": "Whose main job is to score goals?", "options": ["Defenders", "Forwards", "Midfielders"], "answer": 1, "explain": "Forwards (strikers and wingers) play closest to goal and are mostly there to score." },
+      { "q": "Which player is the last line of defence?", "options": ["The goalkeeper", "The captain", "The striker"], "answer": 0, "explain": "The goalkeeper stands in front of the goal and is the last player the attacker has to beat." }
+    ]
+  },
+  {
+    "id": "rules",
+    "title": "Rules you will hear about",
+    "emoji": "🟨",
+    "summary": "Fouls, cards, penalties and offside in simple words.",
+    "cards": [
+      { "heading": "Fouls and free kicks", "text": "If a player trips, pushes or holds an opponent, the referee gives a free kick to the other team." },
+      { "heading": "Penalty kick", "text": "If a defender commits a foul inside their own penalty area, the other team gets a penalty. One player shoots from 11 metres (12 yards) away with only the goalkeeper to beat." },
+      { "heading": "Yellow and red cards", "text": "A yellow card is a warning. A red card means the player is sent off and the team plays with one fewer player. Two yellow cards in a match become a red." },
+      { "heading": "Offside", "text": "An attacker is offside if they are closer to the opponent's goal line than the last defender at the moment a teammate passes the ball to them. The referee then stops play and gives the other team a free kick." },
+      { "heading": "Throw-ins and corners", "text": "If the ball goes out over the side line, it is a throw-in. If it goes over the goal line and a defender touched it last, the attackers get a corner kick." }
+    ],
+    "quiz": [
+      { "q": "What does a red card mean?", "options": ["A warning", "The player is sent off", "A free goal"], "answer": 1, "explain": "A red card sends the player off, and the team continues with one fewer player." },
+      { "q": "From how far is a penalty kick taken?", "options": ["5 metres", "11 metres (12 yards)", "30 metres"], "answer": 1, "explain": "The ball is placed on a spot 11 metres (12 yards) from the goal." },
+      { "q": "A striker is nearer to the goal than the last defender when a teammate passes to them. What is it?", "options": ["Offside", "A corner", "A penalty"], "answer": 0, "explain": "That is offside, and the other team gets a free kick." }
+    ]
+  },
+  {
+    "id": "knockouts",
+    "title": "Extra time and penalties",
+    "emoji": "🥅",
+    "summary": "What happens when a knockout match is level.",
+    "cards": [
+      { "heading": "Someone has to win", "text": "In a knockout match (a match where the loser goes home) a draw is not enough. If the score is level after 90 minutes, the game goes to extra time." },
+      { "heading": "Extra time", "text": "Two more halves of 15 minutes, so 30 extra minutes in total. If one team is ahead at the end, they win." },
+      { "heading": "Penalty shoot-out", "text": "If it is still level, each team takes five penalties in turn. The team that scores more wins. If it stays level, they continue one kick each until one team scores and the other misses." },
+      { "heading": "Famous examples", "text": "The 2022 World Cup final finished 3–3 and Argentina beat France 4–2 on penalties. The 2026 Champions League final finished 1–1 and Paris Saint-Germain beat Arsenal 4–3 on penalties." }
+    ],
+    "quiz": [
+      { "q": "How long is extra time in total?", "options": ["10 minutes", "30 minutes", "60 minutes"], "answer": 1, "explain": "Extra time is two halves of 15 minutes, 30 minutes in total." },
+      { "q": "A knockout match is still level after extra time. What happens next?", "options": ["They replay it next week", "A penalty shoot-out", "The older team wins"], "answer": 1, "explain": "The match is decided by a penalty shoot-out." },
+      { "q": "Who won the 2022 World Cup final on penalties?", "options": ["France", "Argentina", "Brazil"], "answer": 1, "explain": "Argentina beat France 4–2 on penalties after a 3–3 draw." }
+    ]
+  },
+  {
+    "id": "competitions",
+    "title": "Leagues and cups",
+    "emoji": "🏆",
+    "summary": "The two ways football tournaments work, and the big competitions.",
+    "cards": [
+      { "heading": "Leagues", "text": "In a league, every team plays every other team at home and away over a whole season. The team with the most points at the end is the champion." },
+      { "heading": "Cups", "text": "In a cup, teams are paired up and the loser of each match goes out. The last team left wins. The final is the last match." },
+      { "heading": "The big leagues", "text": "England's Premier League, Spain's La Liga, Italy's Serie A, Germany's Bundesliga and France's Ligue 1 are considered Europe's strongest. The Saudi Pro League has also become famous by signing big stars." },
+      { "heading": "The Champions League", "text": "The best clubs from all over Europe play in the Champions League. Its final is the most-watched club match of the year. Paris Saint-Germain won it in 2025 and 2026." },
+      { "heading": "Season 2025–26 winners", "text": "Arsenal won the Premier League, Barcelona won La Liga, Inter won Serie A, Bayern Munich won the Bundesliga, Paris Saint-Germain won Ligue 1 and Al-Nassr won the Saudi Pro League." }
+    ],
+    "quiz": [
+      { "q": "In which country is the Premier League played?", "options": ["Spain", "England", "Italy"], "answer": 1, "explain": "The Premier League is England's top division." },
+      { "q": "In a cup competition, what happens to the team that loses a match?", "options": ["They go out", "They lose 3 points", "They play again next week"], "answer": 0, "explain": "Cups are knockouts: the loser is eliminated." },
+      { "q": "Who won the 2025–26 Premier League?", "options": ["Liverpool", "Manchester City", "Arsenal"], "answer": 2, "explain": "Arsenal won their first Premier League title since 2004." }
+    ]
+  },
+  {
+    "id": "national-teams",
+    "title": "The World Cup and national teams",
+    "emoji": "🌍",
+    "summary": "How countries compete, and who won recently.",
+    "cards": [
+      { "heading": "National teams", "text": "Each country picks its best players into one national team. Players play for their club most of the year, and join their country for special tournaments and qualifying matches." },
+      { "heading": "The World Cup", "text": "The biggest tournament in football, held every 4 years. The 2022 edition in Qatar was won by Argentina, led by Lionel Messi." },
+      { "heading": "World Cup 2026", "text": "Hosted by the United States, Canada and Mexico, and the first with 48 teams. Spain beat Argentina 1–0 in extra time in the final in New Jersey." },
+      { "heading": "Other tournaments", "text": "Each continent has its own: the European Championship (Euro), the Copa América in South America, and the Africa Cup of Nations." }
+    ],
+    "quiz": [
+      { "q": "How often is the World Cup played?", "options": ["Every year", "Every 4 years", "Every 10 years"], "answer": 1, "explain": "The World Cup takes place every 4 years." },
+      { "q": "Who won the 2026 World Cup?", "options": ["Spain", "Argentina", "France"], "answer": 0, "explain": "Spain beat Argentina 1–0 after extra time in the final." },
+      { "q": "Which continent's national teams play in the Copa América?", "options": ["Africa", "Europe", "South America"], "answer": 2, "explain": "The Copa América is the South American championship." }
+    ]
+  },
+  {
+    "id": "clubs",
+    "title": "Clubs to know",
+    "emoji": "🏟️",
+    "summary": "The famous teams you will see in the headlines.",
+    "cards": [
+      { "heading": "Real Madrid (Spain)", "text": "The most successful club in Champions League history, with 15 titles. Their great rival is Barcelona." },
+      { "heading": "Barcelona (Spain)", "text": "Known for its youth academy and attacking style. Barcelona won La Liga in 2025 and 2026. A Real Madrid v Barcelona match is called El Clásico." },
+      { "heading": "Paris Saint-Germain (France)", "text": "Won the Champions League in 2025 and 2026, and the French league five years in a row." },
+      { "heading": "Arsenal, Liverpool, Manchester City, Manchester United (England)", "text": "Four of England's biggest clubs. Arsenal won the 2025–26 Premier League. Liverpool won it the season before." },
+      { "heading": "Bayern Munich (Germany) and Inter Milan (Italy)", "text": "Bayern are Germany's most successful club and won the 2025–26 Bundesliga. Inter won the 2025–26 Serie A." },
+      { "heading": "Al-Nassr (Saudi Arabia)", "text": "Cristiano Ronaldo's club since 2022. They won the 2025–26 Saudi Pro League." }
+    ],
+    "quiz": [
+      { "q": "What is a match between Real Madrid and Barcelona called?", "options": ["El Clásico", "The Derby", "The Final"], "answer": 0, "explain": "It is called El Clásico, the biggest rivalry in Spain." },
+      { "q": "Which city is Paris Saint-Germain from?", "options": ["Paris", "Lyon", "Madrid"], "answer": 0, "explain": "Paris Saint-Germain plays in the capital of France." },
+      { "q": "Who won the 2025–26 Premier League?", "options": ["Arsenal", "Real Madrid", "Bayern Munich"], "answer": 0, "explain": "Arsenal won it. Real Madrid play in Spain and Bayern in Germany." }
+    ]
+  },
+  {
+    "id": "players",
+    "title": "Players to know",
+    "emoji": "⭐",
+    "summary": "The names you will hear most right now.",
+    "cards": [
+      { "heading": "Lionel Messi", "text": "Argentine forward. Won the 2022 World Cup with Argentina and a record eight Ballons d'Or (the award for the best player in the world).", "player": "Lionel Messi" },
+      { "heading": "Cristiano Ronaldo", "text": "Portuguese forward and one of the best goalscorers ever. Won the Champions League five times. Plays for Al-Nassr in Saudi Arabia.", "player": "Cristiano Ronaldo" },
+      { "heading": "Kylian Mbappé", "text": "French forward, a World Cup winner in 2018. Plays for Real Madrid since 2024.", "player": "Kylian Mbappé" },
+      { "heading": "Ousmane Dembélé", "text": "French forward at Paris Saint-Germain. Won the 2025 Ballon d'Or.", "player": "Ousmane Dembélé" },
+      { "heading": "Harry Kane", "text": "England's captain and a prolific striker at Bayern Munich. Won the 2026 Ballon d'Or.", "player": "Harry Kane" },
+      { "heading": "Lamine Yamal", "text": "Spanish winger at Barcelona. He won the 2026 World Cup with Spain as a teenager." },
+      { "heading": "Erling Haaland", "text": "Norwegian striker at Manchester City. Scored 36 goals in his first Premier League season, a record.", "player": "Erling Haaland" },
+      { "heading": "Neymar", "text": "Brazilian forward. His move from Barcelona to Paris Saint-Germain in 2017 for €222 million is still the most expensive transfer ever.", "player": "Neymar" }
+    ],
+    "quiz": [
+      { "q": "Who won the 2026 Ballon d'Or?", "options": ["Kylian Mbappé", "Harry Kane", "Lionel Messi"], "answer": 1, "explain": "Harry Kane won the 2026 Ballon d'Or, ahead of Mbappé and Yamal." },
+      { "q": "Which player captained Argentina to the 2022 World Cup?", "options": ["Lionel Messi", "Erling Haaland", "Neymar"], "answer": 0, "explain": "Lionel Messi led Argentina to the 2022 World Cup." },
+      { "q": "Which of these players plays in Saudi Arabia?", "options": ["Cristiano Ronaldo", "Kylian Mbappé", "Harry Kane"], "answer": 0, "explain": "Cristiano Ronaldo plays for Al-Nassr in Saudi Arabia." },
+      { "q": "Who won the 2025 Ballon d'Or?", "options": ["Lamine Yamal", "Ousmane Dembélé", "Erling Haaland"], "answer": 1, "explain": "Ousmane Dembélé won it after a Champions League-winning season with Paris Saint-Germain." }
+    ]
+  },
+  {
+    "id": "transfers",
+    "title": "Transfers and money",
+    "emoji": "💸",
+    "summary": "How players move between clubs, and what it costs.",
+    "cards": [
+      { "heading": "What is a transfer?", "text": "A player has a contract with a club. To join another club, the new club usually pays the old club a transfer fee." },
+      { "heading": "Free transfers", "text": "When a player's contract runs out, they can sign for another club without a fee. This is called a free transfer. Lionel Messi (2021) and Kylian Mbappé (2024) both moved this way." },
+      { "heading": "Release clauses", "text": "Some contracts say that any club that pays a fixed amount can sign the player. This is a release clause." },
+      { "heading": "Loans", "text": "A club can lend a player to another club for a season. The player returns afterwards." },
+      { "heading": "The record", "text": "The highest transfer fee ever is €222 million, paid by Paris Saint-Germain for Neymar in 2017." }
+    ],
+    "quiz": [
+      { "q": "What is a free transfer?", "options": ["A player whose contract ended joins a new club with no fee", "A transfer that costs nothing because the player is young", "A player returning from injury"], "answer": 0, "explain": "A free transfer means the player's contract ended, so the new club pays no fee." },
+      { "q": "Who is the most expensive transfer ever?", "options": ["Kylian Mbappé", "Neymar", "Cristiano Ronaldo"], "answer": 1, "explain": "Neymar moved to Paris Saint-Germain for €222 million in 2017." },
+      { "q": "What is a loan?", "options": ["A club lends a player to another club for a time", "A bank pays a player", "A team borrows a stadium"], "answer": 0, "explain": "In a loan, the player plays for another club for a set time and then returns." }
+    ]
+  },
+  {
+    "id": "words",
+    "title": "Words fans use",
+    "emoji": "💬",
+    "summary": "A quick glossary so commentary makes sense.",
+    "cards": [
+      { "heading": "Hat-trick", "text": "Three goals scored by the same player in one match." },
+      { "heading": "Clean sheet", "text": "When a team (usually the goalkeeper and defence) does not concede any goals in a match." },
+      { "heading": "Assist", "text": "The final pass that sets up a goal." },
+      { "heading": "Derby", "text": "A match between two local rivals, such as two teams from the same city." },
+      { "heading": "Own goal", "text": "When a player puts the ball into their own team's goal by mistake. It counts as a goal for the other team." },
+      { "heading": "Ballon d'Or", "text": "The yearly award for the best player in the world, given by the magazine France Football." }
+    ],
+    "quiz": [
+      { "q": "What is a hat-trick?", "options": ["Three goals by one player in a match", "Winning three matches in a row", "Three red cards"], "answer": 0, "explain": "A hat-trick is three goals by the same player in one match." },
+      { "q": "A goalkeeper finishes the match without letting in any goal. What is it called?", "options": ["A clean sheet", "A derby", "An assist"], "answer": 0, "explain": "That is a clean sheet." },
+      { "q": "A match between two teams from the same city is called a…", "options": ["Hat-trick", "Derby", "Penalty"], "answer": 1, "explain": "A match between local rivals is a derby." }
+    ]
+  }
+]

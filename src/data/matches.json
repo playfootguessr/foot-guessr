@@ -1,0 +1,3121 @@
+[
+  {
+    "id": "wc-1950-uruguay-brazil",
+    "competition": "FIFA World Cup",
+    "stage": "Final round decider",
+    "date": "1950-07-16",
+    "year": 1950,
+    "home": "Uruguay",
+    "away": "Brazil",
+    "score": {
+      "home": 2,
+      "away": 1
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "Uruguay",
+    "scorers": [
+      {
+        "player": "Friaça",
+        "team": "Brazil",
+        "minute": 47
+      },
+      {
+        "player": "Juan Alberto Schiaffino",
+        "team": "Uruguay",
+        "minute": 66
+      },
+      {
+        "player": "Ghiggia",
+        "team": "Uruguay",
+        "minute": 79
+      }
+    ],
+    "venue": "Maracanã",
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "lat": -22.9122,
+    "lng": -43.2303,
+    "attendance": null,
+    "lineups": {
+      "home": [
+        "Roque Máspoli",
+        "Matías González",
+        "Eusebio Tejera",
+        "Schubert Gambetta",
+        "Obdulio Varela",
+        "Víctor Rodríguez Andrade",
+        "Alcides Ghiggia",
+        "Julio Pérez",
+        "Óscar Míguez",
+        "Juan Alberto Schiaffino",
+        "Rubén Morán"
+      ],
+      "away": [
+        "Moacir Barbosa",
+        "Augusto da Costa",
+        "Juvenal",
+        "Bauer",
+        "Danilo Alvim",
+        "Bigode",
+        "Friaça",
+        "Zizinho",
+        "Ademir de Menezes",
+        "Jair",
+        "Chico"
+      ]
+    },
+    "difficulty": 2,
+    "funFact": "There was no final in 1950: the title went to the top team of a final round-robin. Brazil only needed a draw, but Ghiggia put Uruguay ahead with 11 minutes left, so this match is regarded as the de facto final."
+  },
+  {
+    "id": "wc-1954-final",
+    "competition": "FIFA World Cup",
+    "stage": "Final",
+    "date": "1954-07-04",
+    "year": 1954,
+    "home": "West Germany",
+    "away": "Hungary",
+    "score": {
+      "home": 3,
+      "away": 2
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "West Germany",
+    "scorers": [
+      {
+        "player": "Ferenc Puskás",
+        "team": "Hungary",
+        "minute": 6
+      },
+      {
+        "player": "Zoltán Czibor",
+        "team": "Hungary",
+        "minute": 8
+      },
+      {
+        "player": "Max Morlock",
+        "team": "West Germany",
+        "minute": 10
+      },
+      {
+        "player": "Helmut Rahn",
+        "team": "West Germany",
+        "minute": 18
+      },
+      {
+        "player": "Helmut Rahn",
+        "team": "West Germany",
+        "minute": 84
+      }
+    ],
+    "venue": "Wankdorfstadion",
+    "city": "Bern",
+    "country": "Switzerland",
+    "lat": 46.9628,
+    "lng": 7.465,
+    "attendance": 62500,
+    "lineups": {
+      "home": [
+        "Toni Turek",
+        "Josef Posipal",
+        "Werner Liebrich",
+        "Werner Kohlmeyer",
+        "Horst Eckel",
+        "Karl Mai",
+        "Helmut Rahn",
+        "Max Morlock",
+        "Ottmar Walter",
+        "Fritz Walter",
+        "Hans Schäfer"
+      ],
+      "away": [
+        "Gyula Grosics",
+        "Jenő Buzánszky",
+        "Gyula Lóránt",
+        "Mihály Lantos",
+        "József Bozsik",
+        "József Zakariás",
+        "Nándor Hidegkuti",
+        "Zoltán Czibor",
+        "Sándor Kocsis",
+        "Ferenc Puskás",
+        "Mihály Tóth"
+      ]
+    },
+    "difficulty": 3,
+    "funFact": "Hungary had beaten West Germany 8–3 in the group stage, which made this one of the biggest upsets in World Cup history. In Germany it is known as the Miracle of Bern."
+  },
+  {
+    "id": "ec-1960-final",
+    "competition": "European Cup",
+    "stage": "Final",
+    "date": "1960-05-18",
+    "year": 1960,
+    "home": "Eintracht Frankfurt",
+    "away": "Real Madrid",
+    "score": {
+      "home": 3,
+      "away": 7
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "Real Madrid",
+    "scorers": [
+      {
+        "player": "Richard Kress",
+        "team": "Eintracht Frankfurt",
+        "minute": 18
+      },
+      {
+        "player": "Alfredo Di Stéfano",
+        "team": "Real Madrid",
+        "minute": 27
+      },
+      {
+        "player": "Alfredo Di Stéfano",
+        "team": "Real Madrid",
+        "minute": 30
+      },
+      {
+        "player": "Ferenc Puskás",
+        "team": "Real Madrid",
+        "minute": 46
+      },
+      {
+        "player": "Ferenc Puskás",
+        "team": "Real Madrid",
+        "minute": 56
+      },
+      {
+        "player": "Ferenc Puskás",
+        "team": "Real Madrid",
+        "minute": 60
+      },
+      {
+        "player": "Ferenc Puskás",
+        "team": "Real Madrid",
+        "minute": 71
+      },
+      {
+        "player": "Erwin Stein",
+        "team": "Eintracht Frankfurt",
+        "minute": 72
+      },
+      {
+        "player": "Alfredo Di Stéfano",
+        "team": "Real Madrid",
+        "minute": 73
+      },
+      {
+        "player": "Erwin Stein",
+        "team": "Eintracht Frankfurt",
+        "minute": 75
+      }
+    ],
+    "venue": "Hampden Park",
+    "city": "Glasgow",
+    "country": "Scotland",
+    "lat": 55.8258,
+    "lng": -4.2519,
+    "attendance": 127621,
+    "lineups": {
+      "home": [
+        "Egon Loy",
+        "Friedel Lutz",
+        "Hermann Höfer",
+        "Hans Weilbächer",
+        "Hans-Walter Eigenbrodt",
+        "Dieter Stinka",
+        "Richard Kress",
+        "Dieter Lindner",
+        "Erwin Stein",
+        "Alfred Pfaff",
+        "Erich Meier"
+      ],
+      "away": [
+        "Rogelio Domínguez",
+        "Marquitos",
+        "Pachín",
+        "José María Vidal",
+        "José Santamaría",
+        "José María Zárraga",
+        "Canário",
+        "Luis del Sol",
+        "Alfredo Di Stéfano",
+        "Ferenc Puskás",
+        "Paco Gento"
+      ]
+    },
+    "difficulty": 3,
+    "funFact": "Widely regarded as one of the greatest matches ever played. Real Madrid won 7–3 in front of 127,000 people, with Di Stéfano scoring a hat-trick and Puskás four goals."
+  },
+  {
+    "id": "wc-1966-final",
+    "competition": "FIFA World Cup",
+    "stage": "Final",
+    "date": "1966-07-30",
+    "year": 1966,
+    "home": "England",
+    "away": "West Germany",
+    "score": {
+      "home": 4,
+      "away": 2
+    },
+    "afterExtraTime": true,
+    "penalties": null,
+    "winner": "England",
+    "scorers": [
+      {
+        "player": "Helmut Haller",
+        "team": "West Germany",
+        "minute": 12
+      },
+      {
+        "player": "Geoff Hurst",
+        "team": "England",
+        "minute": 18
+      },
+      {
+        "player": "Martin Peters",
+        "team": "England",
+        "minute": 78
+      },
+      {
+        "player": "Wolfgang Weber",
+        "team": "West Germany",
+        "minute": 89
+      },
+      {
+        "player": "Geoff Hurst",
+        "team": "England",
+        "minute": 101
+      },
+      {
+        "player": "Geoff Hurst",
+        "team": "England",
+        "minute": 120
+      }
+    ],
+    "venue": "Wembley Stadium",
+    "city": "London",
+    "country": "England",
+    "lat": 51.5556,
+    "lng": -0.2797,
+    "attendance": 96924,
+    "lineups": {
+      "home": [
+        "Gordon Banks",
+        "George Cohen",
+        "Jack Charlton",
+        "Bobby Moore",
+        "Ray Wilson",
+        "Nobby Stiles",
+        "Alan Ball Jr.",
+        "Bobby Charlton",
+        "Martin Peters",
+        "Roger Hunt",
+        "Geoff Hurst"
+      ],
+      "away": [
+        "Hans Tilkowski",
+        "Willi Schulz",
+        "Horst-Dieter Höttges",
+        "Wolfgang Weber",
+        "Karl-Heinz Schnellinger",
+        "Helmut Haller",
+        "Franz Beckenbauer",
+        "Wolfgang Overath",
+        "Lothar Emmerich",
+        "Uwe Seeler",
+        "Sigfried Held"
+      ]
+    },
+    "difficulty": 1,
+    "funFact": "England's only World Cup win, and the only World Cup final played on a Saturday."
+  },
+  {
+    "id": "ec-1968-final",
+    "competition": "European Cup",
+    "stage": "Final",
+    "date": "1968-05-29",
+    "year": 1968,
+    "home": "Benfica",
+    "away": "Manchester United",
+    "score": {
+      "home": 1,
+      "away": 4
+    },
+    "afterExtraTime": true,
+    "penalties": null,
+    "winner": "Manchester United",
+    "scorers": [
+      {
+        "player": "Bobby Charlton",
+        "team": "Manchester United",
+        "minute": 53
+      },
+      {
+        "player": "Jaime Graça",
+        "team": "Benfica",
+        "minute": 79
+      },
+      {
+        "player": "George Best",
+        "team": "Manchester United",
+        "minute": 92
+      },
+      {
+        "player": "Brian Kidd",
+        "team": "Manchester United",
+        "minute": 94
+      },
+      {
+        "player": "Bobby Charlton",
+        "team": "Manchester United",
+        "minute": 99
+      }
+    ],
+    "venue": "Wembley Stadium",
+    "city": "London",
+    "country": "England",
+    "lat": 51.5556,
+    "lng": -0.2797,
+    "attendance": 92225,
+    "lineups": {
+      "home": [
+        "José Henrique",
+        "Adolfo Calisto",
+        "Humberto Fernandes",
+        "Jacinto Santos",
+        "Fernando Cruz",
+        "Jaime Graça",
+        "Mário Coluna",
+        "José Augusto de Almeida",
+        "José Augusto Torres",
+        "Eusébio",
+        "António Simões"
+      ],
+      "away": [
+        "Alex Stepney",
+        "Shay Brennan",
+        "Tony Dunne",
+        "Paddy Crerand",
+        "Bill Foulkes",
+        "Nobby Stiles",
+        "George Best",
+        "Brian Kidd",
+        "Bobby Charlton",
+        "David Sadler",
+        "John Aston Jr."
+      ]
+    },
+    "difficulty": 3,
+    "funFact": "Manchester United scored three times in seven minutes of extra time after Benfica's late equaliser, in the club's first European Cup final."
+  },
+  {
+    "id": "wc-1970-sf-ita-frg",
+    "competition": "FIFA World Cup",
+    "stage": "Semi-final",
+    "date": "1970-06-17",
+    "year": 1970,
+    "home": "Italy",
+    "away": "West Germany",
+    "score": {
+      "home": 4,
+      "away": 3
+    },
+    "afterExtraTime": true,
+    "penalties": null,
+    "winner": "Italy",
+    "scorers": [
+      {
+        "player": "Roberto Boninsegna",
+        "team": "Italy",
+        "minute": 8
+      },
+      {
+        "player": "Karl-Heinz Schnellinger",
+        "team": "West Germany",
+        "minute": 92
+      },
+      {
+        "player": "Gerd Müller",
+        "team": "West Germany",
+        "minute": 94
+      },
+      {
+        "player": "Tarcisio Burgnich",
+        "team": "Italy",
+        "minute": 98
+      },
+      {
+        "player": "Gigi Riva",
+        "team": "Italy",
+        "minute": 104
+      },
+      {
+        "player": "Gerd Müller",
+        "team": "West Germany",
+        "minute": 110
+      },
+      {
+        "player": "Gianni Rivera",
+        "team": "Italy",
+        "minute": 111
+      }
+    ],
+    "venue": "Estadio Azteca",
+    "city": "Mexico City",
+    "country": "Mexico",
+    "lat": 19.303,
+    "lng": -99.1505,
+    "attendance": 102444,
+    "lineups": {
+      "home": [
+        "Enrico Albertosi",
+        "Tarcisio Burgnich",
+        "Roberto Rosato",
+        "Pierluigi Cera",
+        "Giacinto Facchetti",
+        "Mario Bertini",
+        "Angelo Domenghini",
+        "Giancarlo De Sisti",
+        "Sandro Mazzola",
+        "Roberto Boninsegna",
+        "Gigi Riva"
+      ],
+      "away": [
+        "Sepp Maier",
+        "Willi Schulz",
+        "Bernd Patzke",
+        "Karl-Heinz Schnellinger",
+        "Franz Beckenbauer",
+        "Berti Vogts",
+        "Hannes Löhr",
+        "Wolfgang Overath",
+        "Jürgen Grabowski",
+        "Gerd Müller",
+        "Uwe Seeler"
+      ]
+    },
+    "difficulty": 2,
+    "funFact": "Called the \"Game of the Century\": five of the seven goals came in extra time, a World Cup record."
+  },
+  {
+    "id": "wc-1970-final",
+    "competition": "FIFA World Cup",
+    "stage": "Final",
+    "date": "1970-06-21",
+    "year": 1970,
+    "home": "Brazil",
+    "away": "Italy",
+    "score": {
+      "home": 4,
+      "away": 1
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "Brazil",
+    "scorers": [
+      {
+        "player": "Pelé",
+        "team": "Brazil",
+        "minute": 18
+      },
+      {
+        "player": "Roberto Boninsegna",
+        "team": "Italy",
+        "minute": 37
+      },
+      {
+        "player": "Gérson",
+        "team": "Brazil",
+        "minute": 66
+      },
+      {
+        "player": "Jairzinho",
+        "team": "Brazil",
+        "minute": 71
+      },
+      {
+        "player": "Carlos Alberto Torres",
+        "team": "Brazil",
+        "minute": 86
+      }
+    ],
+    "venue": "Estadio Azteca",
+    "city": "Mexico City",
+    "country": "Mexico",
+    "lat": 19.303,
+    "lng": -99.1505,
+    "attendance": 107412,
+    "lineups": {
+      "home": [
+        "Félix",
+        "Carlos Alberto Torres",
+        "Brito",
+        "Wilson Piazza",
+        "Everaldo",
+        "Clodoaldo",
+        "Gérson",
+        "Jairzinho",
+        "Rivellino",
+        "Pelé",
+        "Tostão"
+      ],
+      "away": [
+        "Enrico Albertosi",
+        "Tarcisio Burgnich",
+        "Roberto Rosato",
+        "Pierluigi Cera",
+        "Giacinto Facchetti",
+        "Mario Bertini",
+        "Giancarlo De Sisti",
+        "Angelo Domenghini",
+        "Sandro Mazzola",
+        "Roberto Boninsegna",
+        "Gigi Riva"
+      ]
+    },
+    "difficulty": 2,
+    "funFact": "Italy arrived four days after their 4–3 extra-time semi-final against West Germany, the \"Game of the Century\"."
+  },
+  {
+    "id": "wc-1982-sf-fra-frg",
+    "competition": "FIFA World Cup",
+    "stage": "Semi-final",
+    "date": "1982-07-08",
+    "year": 1982,
+    "home": "West Germany",
+    "away": "France",
+    "score": {
+      "home": 3,
+      "away": 3
+    },
+    "afterExtraTime": true,
+    "penalties": {
+      "home": 5,
+      "away": 4
+    },
+    "winner": "West Germany",
+    "scorers": [
+      {
+        "player": "Pierre Littbarski",
+        "team": "West Germany",
+        "minute": 17
+      },
+      {
+        "player": "Michel Platini",
+        "team": "France",
+        "minute": 26
+      },
+      {
+        "player": "Marius Trésor",
+        "team": "France",
+        "minute": 92
+      },
+      {
+        "player": "Alain Giresse",
+        "team": "France",
+        "minute": 98
+      },
+      {
+        "player": "Karl-Heinz Rummenigge",
+        "team": "West Germany",
+        "minute": 102
+      },
+      {
+        "player": "Klaus Fischer",
+        "team": "West Germany",
+        "minute": 108
+      }
+    ],
+    "venue": "Ramón Sánchez Pizjuán Stadium",
+    "city": "Seville",
+    "country": "Spain",
+    "lat": 37.384,
+    "lng": -5.9705,
+    "attendance": 70000,
+    "lineups": {
+      "home": [
+        "Harald Schumacher",
+        "Uli Stielike",
+        "Karlheinz Förster",
+        "Bernd Förster",
+        "Manfred Kaltz",
+        "Hans-Peter Briegel",
+        "Wolfgang Dremmler",
+        "Paul Breitner",
+        "Pierre Littbarski",
+        "Felix Magath",
+        "Klaus Fischer"
+      ],
+      "away": [
+        "Jean-Luc Ettori",
+        "Manuel Amoros",
+        "Gérard Janvion",
+        "Marius Trésor",
+        "Maxime Bossis",
+        "Bernard Genghini",
+        "Alain Giresse",
+        "Jean Tigana",
+        "Michel Platini",
+        "Dominique Rocheteau",
+        "Didier Six"
+      ]
+    },
+    "difficulty": 2,
+    "funFact": "The first World Cup match ever decided by a penalty shoot-out. Known in both countries as the Night of Seville."
+  },
+  {
+    "id": "wc-1986-qf-arg-eng",
+    "competition": "FIFA World Cup",
+    "stage": "Quarter-final",
+    "date": "1986-06-22",
+    "year": 1986,
+    "home": "Argentina",
+    "away": "England",
+    "score": {
+      "home": 2,
+      "away": 1
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "Argentina",
+    "scorers": [
+      {
+        "player": "Diego Maradona",
+        "team": "Argentina",
+        "minute": 51
+      },
+      {
+        "player": "Diego Maradona",
+        "team": "Argentina",
+        "minute": 55
+      },
+      {
+        "player": "Gary Lineker",
+        "team": "England",
+        "minute": 81
+      }
+    ],
+    "venue": "Estadio Azteca",
+    "city": "Mexico City",
+    "country": "Mexico",
+    "lat": 19.303,
+    "lng": -99.1505,
+    "attendance": 114580,
+    "lineups": {
+      "home": [
+        "Nery Pumpido",
+        "José Luis Brown",
+        "José Luis Cuciuffo",
+        "Oscar Ruggeri",
+        "Ricardo Giusti",
+        "Julio Olarticoechea",
+        "Sergio Batista",
+        "Héctor Enrique",
+        "Jorge Burruchaga",
+        "Diego Maradona",
+        "Jorge Valdano"
+      ],
+      "away": [
+        "Peter Shilton",
+        "Gary Stevens",
+        "Terry Fenwick",
+        "Terry Butcher",
+        "Kenny Sansom",
+        "Trevor Steven",
+        "Glenn Hoddle",
+        "Peter Reid",
+        "Steve Hodge",
+        "Peter Beardsley",
+        "Gary Lineker"
+      ]
+    },
+    "difficulty": 1,
+    "funFact": "Maradona scored both the \"Hand of God\" and the \"Goal of the Century\" four minutes apart, four years after the Falklands War."
+  },
+  {
+    "id": "euro-1988-final",
+    "competition": "UEFA European Championship",
+    "stage": "Final",
+    "date": "1988-06-25",
+    "year": 1988,
+    "home": "Soviet Union",
+    "away": "Netherlands",
+    "score": {
+      "home": 0,
+      "away": 2
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "Netherlands",
+    "scorers": [
+      {
+        "player": "Ruud Gullit",
+        "team": "Netherlands",
+        "minute": 32
+      },
+      {
+        "player": "Marco van Basten",
+        "team": "Netherlands",
+        "minute": 53
+      }
+    ],
+    "venue": "Olympiastadion",
+    "city": "Munich",
+    "country": "Germany",
+    "lat": 48.1731,
+    "lng": 11.5467,
+    "attendance": 62770,
+    "lineups": {
+      "home": [
+        "Rinat Dasayev",
+        "Anatoliy Demyanenko",
+        "Sergei Aleinikov",
+        "Vagiz Khidiyatullin",
+        "Vasyl Rats",
+        "Hennadiy Lytovchenko",
+        "Oleksandr Zavarov",
+        "Oleksiy Mykhaylychenko",
+        "Sergey Gotsmanov",
+        "Oleh Protasov",
+        "Igor Belanov"
+      ],
+      "away": [
+        "Hans van Breukelen",
+        "Berry van Aerle",
+        "Frank Rijkaard",
+        "Ronald Koeman",
+        "Adri van Tiggelen",
+        "Gerald Vanenburg",
+        "Jan Wouters",
+        "Arnold Mühren",
+        "Erwin Koeman",
+        "Ruud Gullit",
+        "Marco van Basten"
+      ]
+    },
+    "difficulty": 3,
+    "funFact": "The Netherlands reached their first European final by beating hosts West Germany in the semi-final, then beat the Soviet Union 2–0."
+  },
+  {
+    "id": "afcon-1992-final",
+    "competition": "Africa Cup of Nations",
+    "stage": "Final",
+    "date": "1992-01-26",
+    "year": 1992,
+    "home": "Ivory Coast",
+    "away": "Ghana",
+    "score": {
+      "home": 0,
+      "away": 0
+    },
+    "afterExtraTime": true,
+    "penalties": {
+      "home": 11,
+      "away": 10
+    },
+    "winner": "Ivory Coast",
+    "scorers": [],
+    "venue": "Stade de l'Amitié",
+    "city": "Dakar",
+    "country": "Senegal",
+    "lat": 14.7467,
+    "lng": -17.452,
+    "attendance": 47500,
+    "lineups": {
+      "home": [
+        "Alain Gouaméné",
+        "Basile Aka Kouamé",
+        "Sékana Diaby",
+        "Sam Abouo",
+        "Arsène Hobou",
+        "Didier Otokoré",
+        "Serge Maguy",
+        "Saint-Joseph Gadji-Celi",
+        "Donald-Olivier Sié",
+        "Joël Tiéhi",
+        "Abdoulaye Traoré"
+      ],
+      "away": [
+        "Edward Ansah",
+        "Emmanuel Armah",
+        "Anthony Baffoe",
+        "Frimpong Manso",
+        "Emmanuel Ampeah",
+        "Isaac Asare",
+        "Sarfo Gyamfi",
+        "Stanley Aborah",
+        "Prince Polley",
+        "Tony Yeboah",
+        "Nii Lamptey"
+      ]
+    },
+    "difficulty": 3,
+    "funFact": "Won 11–10 on penalties: the first major senior international final in which every player on the pitch took a penalty."
+  },
+  {
+    "id": "ec-1992-final",
+    "competition": "European Cup",
+    "stage": "Final",
+    "date": "1992-05-20",
+    "year": 1992,
+    "home": "Barcelona",
+    "away": "Sampdoria",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "afterExtraTime": true,
+    "penalties": null,
+    "winner": "Barcelona",
+    "scorers": [
+      {
+        "player": "Ronald Koeman",
+        "team": "Barcelona",
+        "minute": 112
+      }
+    ],
+    "venue": "Wembley Stadium (1923)",
+    "city": "London",
+    "country": "England",
+    "lat": 51.556,
+    "lng": -0.2795,
+    "attendance": 70827,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "difficulty": 2,
+    "funFact": "Ronald Koeman's free kick in extra time gave Barcelona their first European Cup. Johan Cruyff's 'Dream Team' had waited 37 years for it."
+  },
+  {
+    "id": "euro-1992-final",
+    "competition": "UEFA European Championship",
+    "stage": "Final",
+    "date": "1992-06-26",
+    "year": 1992,
+    "home": "Denmark",
+    "away": "Germany",
+    "score": {
+      "home": 2,
+      "away": 0
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "Denmark",
+    "scorers": [
+      {
+        "player": "John Jensen",
+        "team": "Denmark",
+        "minute": 18
+      },
+      {
+        "player": "Kim Vilfort",
+        "team": "Denmark",
+        "minute": 78
+      }
+    ],
+    "venue": "Nya Ullevi",
+    "city": "Gothenburg",
+    "country": "Sweden",
+    "lat": 57.7058,
+    "lng": 11.9872,
+    "attendance": 37800,
+    "lineups": {
+      "home": [
+        "Peter Schmeichel",
+        "Lars Olsen",
+        "Torben Piechnik",
+        "Kent Nielsen",
+        "John Sivebæk",
+        "Kim Christofte",
+        "John Jensen",
+        "Kim Vilfort",
+        "Henrik Larsen",
+        "Brian Laudrup",
+        "Flemming Povlsen"
+      ],
+      "away": [
+        "Bodo Illgner",
+        "Guido Buchwald",
+        "Jürgen Kohler",
+        "Thomas Helmer",
+        "Stefan Reuter",
+        "Andreas Brehme",
+        "Matthias Sammer",
+        "Stefan Effenberg",
+        "Thomas Häßler",
+        "Karl-Heinz Riedle",
+        "Jürgen Klinsmann"
+      ]
+    },
+    "difficulty": 3,
+    "funFact": "Denmark only joined the tournament ten days before it began, after Yugoslavia was excluded, and went on to win it."
+  },
+  {
+    "id": "wc-1998-final",
+    "competition": "FIFA World Cup",
+    "stage": "Final",
+    "date": "1998-07-12",
+    "year": 1998,
+    "home": "Brazil",
+    "away": "France",
+    "score": {
+      "home": 0,
+      "away": 3
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "France",
+    "scorers": [
+      {
+        "player": "Zinedine Zidane",
+        "team": "France",
+        "minute": 27
+      },
+      {
+        "player": "Zinedine Zidane",
+        "team": "France",
+        "minute": 46
+      },
+      {
+        "player": "Emmanuel Petit",
+        "team": "France",
+        "minute": 93
+      }
+    ],
+    "venue": "Stade de France",
+    "city": "Saint-Denis",
+    "country": "France",
+    "lat": 48.9244,
+    "lng": 2.36,
+    "attendance": 80000,
+    "lineups": {
+      "home": [
+        "Cláudio Taffarel",
+        "Cafu",
+        "Júnior Baiano",
+        "Aldair",
+        "Roberto Carlos",
+        "Dunga",
+        "César Sampaio",
+        "Leonardo Araújo",
+        "Rivaldo",
+        "Bebeto",
+        "Ronaldo"
+      ],
+      "away": [
+        "Fabien Barthez",
+        "Lilian Thuram",
+        "Frank Leboeuf",
+        "Marcel Desailly",
+        "Bixente Lizarazu",
+        "Didier Deschamps",
+        "Christian Karembeu",
+        "Emmanuel Petit",
+        "Zinedine Zidane",
+        "Youri Djorkaeff",
+        "Stéphane Guivarc'h"
+      ]
+    },
+    "difficulty": 1,
+    "funFact": "Hosts France beat the defending champions Brazil 3–0, with Zidane scoring twice before half-time."
+  },
+  {
+    "id": "ucl-1999-final",
+    "competition": "UEFA Champions League",
+    "stage": "Final",
+    "date": "1999-05-26",
+    "year": 1999,
+    "home": "Manchester United",
+    "away": "Bayern Munich",
+    "score": {
+      "home": 2,
+      "away": 1
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "Manchester United",
+    "scorers": [
+      {
+        "player": "Mario Basler",
+        "team": "Bayern Munich",
+        "minute": 6
+      },
+      {
+        "player": "Teddy Sheringham",
+        "team": "Manchester United",
+        "minute": 91
+      },
+      {
+        "player": "Ole Gunnar Solskjær",
+        "team": "Manchester United",
+        "minute": 93
+      }
+    ],
+    "venue": "Camp Nou",
+    "city": "Barcelona",
+    "country": "Spain",
+    "lat": 41.3808,
+    "lng": 2.1228,
+    "attendance": 90245,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "difficulty": 1,
+    "funFact": "Both of Manchester United's goals came in injury time, from Sheringham and Solskjær. Referee Collina compared the noise of the crowd at the end to a \"lion's roar\"."
+  },
+  {
+    "id": "ucl-2002-final",
+    "competition": "UEFA Champions League",
+    "stage": "Final",
+    "date": "2002-05-15",
+    "year": 2002,
+    "home": "Bayer Leverkusen",
+    "away": "Real Madrid",
+    "score": {
+      "home": 1,
+      "away": 2
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "Real Madrid",
+    "scorers": [
+      {
+        "player": "Raúl",
+        "team": "Real Madrid",
+        "minute": 8
+      },
+      {
+        "player": "Lúcio",
+        "team": "Bayer Leverkusen",
+        "minute": 14
+      },
+      {
+        "player": "Zinedine Zidane",
+        "team": "Real Madrid",
+        "minute": 45
+      }
+    ],
+    "venue": "Hampden Park",
+    "city": "Glasgow",
+    "country": "Scotland",
+    "lat": 55.8259,
+    "lng": -4.252,
+    "attendance": 50499,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "difficulty": 2,
+    "funFact": "Zinedine Zidane's left-foot volley just before half-time is often named the best goal in a Champions League final. Iker Casillas came on late in the match when César Sánchez was injured, and made a string of saves to protect the lead."
+  },
+  {
+    "id": "euro-2004-final",
+    "competition": "UEFA European Championship",
+    "stage": "Final",
+    "date": "2004-07-04",
+    "year": 2004,
+    "home": "Portugal",
+    "away": "Greece",
+    "score": {
+      "home": 0,
+      "away": 1
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "Greece",
+    "scorers": [
+      {
+        "player": "Angelos Charisteas",
+        "team": "Greece",
+        "minute": 57
+      }
+    ],
+    "venue": "Estádio da Luz",
+    "city": "Lisbon",
+    "country": "Portugal",
+    "lat": 38.7527,
+    "lng": -9.1847,
+    "attendance": 62865,
+    "lineups": {
+      "home": [
+        "Ricardo",
+        "Miguel Monteiro",
+        "Jorge Andrade",
+        "Ricardo Carvalho",
+        "Nuno Valente",
+        "Maniche",
+        "Costinha",
+        "Cristiano Ronaldo",
+        "Deco",
+        "Luís Figo",
+        "Pauleta"
+      ],
+      "away": [
+        "Antonios Nikopolidis",
+        "Giourkas Seitaridis",
+        "Michalis Kapsis",
+        "Traianos Dellas",
+        "Takis Fyssas",
+        "Kostas Katsouranis",
+        "Theodoros Zagorakis",
+        "Angelos Basinas",
+        "Angelos Charisteas",
+        "Stelios Giannakopoulos",
+        "Zisis Vryzas"
+      ]
+    },
+    "difficulty": 2,
+    "funFact": "A rematch of the tournament opener, which Greece also won 2–1. The hosts Portugal lost both games to the same underdogs."
+  },
+  {
+    "id": "ucl-2005-final",
+    "competition": "UEFA Champions League",
+    "stage": "Final",
+    "date": "2005-05-25",
+    "year": 2005,
+    "home": "AC Milan",
+    "away": "Liverpool",
+    "score": {
+      "home": 3,
+      "away": 3
+    },
+    "afterExtraTime": true,
+    "penalties": {
+      "home": 2,
+      "away": 3
+    },
+    "winner": "Liverpool",
+    "scorers": [
+      {
+        "player": "Paolo Maldini",
+        "team": "AC Milan",
+        "minute": 1
+      },
+      {
+        "player": "Hernán Crespo",
+        "team": "AC Milan",
+        "minute": 39
+      },
+      {
+        "player": "Hernán Crespo",
+        "team": "AC Milan",
+        "minute": 44
+      },
+      {
+        "player": "Steven Gerrard",
+        "team": "Liverpool",
+        "minute": 54
+      },
+      {
+        "player": "Vladimír Šmicer",
+        "team": "Liverpool",
+        "minute": 56
+      },
+      {
+        "player": "Xabi Alonso",
+        "team": "Liverpool",
+        "minute": 60
+      }
+    ],
+    "venue": "Atatürk Olympic Stadium",
+    "city": "Istanbul",
+    "country": "Turkey",
+    "lat": 41.0744,
+    "lng": 28.7658,
+    "attendance": 69000,
+    "lineups": {
+      "home": [
+        "Dida",
+        "Cafu",
+        "Jaap Stam",
+        "Alessandro Nesta",
+        "Paolo Maldini",
+        "Andrea Pirlo",
+        "Gennaro Gattuso",
+        "Clarence Seedorf",
+        "Kaká",
+        "Andriy Shevchenko",
+        "Hernán Crespo"
+      ],
+      "away": [
+        "Jerzy Dudek",
+        "Steve Finnan",
+        "Jamie Carragher",
+        "Sami Hyypiä",
+        "Djimi Traoré",
+        "Xabi Alonso",
+        "Luis García",
+        "Steven Gerrard",
+        "John Arne Riise",
+        "Harry Kewell",
+        "Milan Baroš"
+      ]
+    },
+    "difficulty": 1,
+    "funFact": "Milan led 3–0 at half-time, but Liverpool scored three times in six minutes in the second half and won on penalties."
+  },
+  {
+    "id": "ucl-2006-final",
+    "competition": "UEFA Champions League",
+    "stage": "Final",
+    "date": "2006-05-17",
+    "year": 2006,
+    "home": "Barcelona",
+    "away": "Arsenal",
+    "score": {
+      "home": 2,
+      "away": 1
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "Barcelona",
+    "scorers": [
+      {
+        "player": "Sol Campbell",
+        "team": "Arsenal",
+        "minute": 37
+      },
+      {
+        "player": "Samuel Eto'o",
+        "team": "Barcelona",
+        "minute": 76
+      },
+      {
+        "player": "Juliano Belletti",
+        "team": "Barcelona",
+        "minute": 80
+      }
+    ],
+    "venue": "Stade de France",
+    "city": "Saint-Denis",
+    "country": "France",
+    "lat": 48.9245,
+    "lng": 2.3601,
+    "attendance": 79610,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "difficulty": 2,
+    "funFact": "Arsenal goalkeeper Jens Lehmann was sent off after 18 minutes, the first red card in a Champions League final. Ten-man Arsenal still led until the 76th minute."
+  },
+  {
+    "id": "wc-2006-final",
+    "competition": "FIFA World Cup",
+    "stage": "Final",
+    "date": "2006-07-09",
+    "year": 2006,
+    "home": "Italy",
+    "away": "France",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
+    "afterExtraTime": true,
+    "penalties": {
+      "home": 5,
+      "away": 3
+    },
+    "winner": "Italy",
+    "scorers": [
+      {
+        "player": "Zinedine Zidane",
+        "team": "France",
+        "minute": 7
+      },
+      {
+        "player": "Marco Materazzi",
+        "team": "Italy",
+        "minute": 19
+      }
+    ],
+    "venue": "Olympiastadion",
+    "city": "Berlin",
+    "country": "Germany",
+    "lat": 52.5147,
+    "lng": 13.2394,
+    "attendance": 69000,
+    "lineups": {
+      "home": [
+        "Gianluigi Buffon",
+        "Gianluca Zambrotta",
+        "Fabio Cannavaro",
+        "Marco Materazzi",
+        "Fabio Grosso",
+        "Mauro Camoranesi",
+        "Gennaro Gattuso",
+        "Andrea Pirlo",
+        "Simone Perrotta",
+        "Francesco Totti",
+        "Luca Toni"
+      ],
+      "away": [
+        "Fabien Barthez",
+        "Willy Sagnol",
+        "Lilian Thuram",
+        "William Gallas",
+        "Eric Abidal",
+        "Patrick Vieira",
+        "Claude Makélélé",
+        "Franck Ribéry",
+        "Zinedine Zidane",
+        "Florent Malouda",
+        "Thierry Henry"
+      ]
+    },
+    "difficulty": 2,
+    "funFact": "Italy won 5–3 on penalties after a 1–1 draw. The match is remembered for Zidane's headbutt."
+  },
+  {
+    "id": "ucl-2009-final",
+    "competition": "UEFA Champions League",
+    "stage": "Final",
+    "date": "2009-05-27",
+    "year": 2009,
+    "home": "Barcelona",
+    "away": "Manchester United",
+    "score": {
+      "home": 2,
+      "away": 0
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "Barcelona",
+    "scorers": [
+      {
+        "player": "Samuel Eto'o",
+        "team": "Barcelona",
+        "minute": 10
+      },
+      {
+        "player": "Lionel Messi",
+        "team": "Barcelona",
+        "minute": 70
+      }
+    ],
+    "venue": "Stadio Olimpico",
+    "city": "Rome",
+    "country": "Italy",
+    "lat": 41.9341,
+    "lng": 12.4547,
+    "attendance": 62467,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "difficulty": 2,
+    "funFact": "Lionel Messi, who is about 1.69 m tall, scored with a header. The win completed Barcelona's treble, the first by a Spanish club."
+  },
+  {
+    "id": "wc-2010-final",
+    "competition": "FIFA World Cup",
+    "stage": "Final",
+    "date": "2010-07-11",
+    "year": 2010,
+    "home": "Netherlands",
+    "away": "Spain",
+    "score": {
+      "home": 0,
+      "away": 1
+    },
+    "afterExtraTime": true,
+    "penalties": null,
+    "winner": "Spain",
+    "scorers": [
+      {
+        "player": "Andrés Iniesta",
+        "team": "Spain",
+        "minute": 116
+      }
+    ],
+    "venue": "Soccer City",
+    "city": "Johannesburg",
+    "country": "South Africa",
+    "lat": -26.2347,
+    "lng": 27.9822,
+    "attendance": 84490,
+    "lineups": {
+      "home": [
+        "Maarten Stekelenburg",
+        "Gregory van der Wiel",
+        "John Heitinga",
+        "Joris Mathijsen",
+        "Giovanni van Bronckhorst",
+        "Mark van Bommel",
+        "Nigel de Jong",
+        "Arjen Robben",
+        "Wesley Sneijder",
+        "Dirk Kuyt",
+        "Robin van Persie"
+      ],
+      "away": [
+        "Iker Casillas",
+        "Sergio Ramos",
+        "Gerard Piqué",
+        "Carles Puyol",
+        "Joan Capdevila",
+        "Sergio Busquets",
+        "Xabi Alonso",
+        "Xavi",
+        "Andrés Iniesta",
+        "Pedro",
+        "David Villa"
+      ]
+    },
+    "difficulty": 1,
+    "funFact": "The first and only time two European teams contested a World Cup final held outside Europe."
+  },
+  {
+    "id": "liga-2010-clasico",
+    "competition": "La Liga",
+    "stage": "El Clásico",
+    "date": "2010-11-29",
+    "year": 2010,
+    "home": "Barcelona",
+    "away": "Real Madrid",
+    "score": {
+      "home": 5,
+      "away": 0
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "Barcelona",
+    "scorers": [
+      {
+        "player": "Xavi",
+        "team": "Barcelona",
+        "minute": 10
+      },
+      {
+        "player": "Pedro",
+        "team": "Barcelona",
+        "minute": 18
+      },
+      {
+        "player": "David Villa",
+        "team": "Barcelona",
+        "minute": 55
+      },
+      {
+        "player": "David Villa",
+        "team": "Barcelona",
+        "minute": 58
+      },
+      {
+        "player": "Jeffrén",
+        "team": "Barcelona",
+        "minute": 91
+      }
+    ],
+    "venue": "Camp Nou",
+    "city": "Barcelona",
+    "country": "Spain",
+    "lat": 41.3809,
+    "lng": 2.1228,
+    "attendance": null,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "difficulty": 2,
+    "funFact": "A 5–0 win in José Mourinho's first Clásico as Real Madrid coach. Guardiola's Barcelona fielded a team of mostly La Masia graduates."
+  },
+  {
+    "id": "copa-del-rey-2011-final",
+    "competition": "Copa del Rey",
+    "stage": "Final",
+    "date": "2011-04-20",
+    "year": 2011,
+    "home": "Barcelona",
+    "away": "Real Madrid",
+    "score": {
+      "home": 0,
+      "away": 1
+    },
+    "afterExtraTime": true,
+    "penalties": null,
+    "winner": "Real Madrid",
+    "scorers": [
+      {
+        "player": "Cristiano Ronaldo",
+        "team": "Real Madrid",
+        "minute": 103
+      }
+    ],
+    "venue": "Mestalla",
+    "city": "Valencia",
+    "country": "Spain",
+    "lat": 39.4747,
+    "lng": -0.3583,
+    "attendance": 55000,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "difficulty": 2,
+    "funFact": "Cristiano Ronaldo's header in extra time won Real Madrid's first Copa del Rey since 1993. It was one of four Clásicos in 18 days."
+  },
+  {
+    "id": "ucl-2011-final",
+    "competition": "UEFA Champions League",
+    "stage": "Final",
+    "date": "2011-05-28",
+    "year": 2011,
+    "home": "Barcelona",
+    "away": "Manchester United",
+    "score": {
+      "home": 3,
+      "away": 1
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "Barcelona",
+    "scorers": [
+      {
+        "player": "Pedro",
+        "team": "Barcelona",
+        "minute": 27
+      },
+      {
+        "player": "Wayne Rooney",
+        "team": "Manchester United",
+        "minute": 34
+      },
+      {
+        "player": "Lionel Messi",
+        "team": "Barcelona",
+        "minute": 54
+      },
+      {
+        "player": "David Villa",
+        "team": "Barcelona",
+        "minute": 69
+      }
+    ],
+    "venue": "Wembley Stadium",
+    "city": "London",
+    "country": "England",
+    "lat": 51.556,
+    "lng": -0.2795,
+    "attendance": 87695,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "difficulty": 2,
+    "funFact": "Pep Guardiola's Barcelona won their fourth European Cup, and the second against Manchester United in three seasons. Messi was named man of the match at Wembley."
+  },
+  {
+    "id": "afcon-2012-final",
+    "competition": "Africa Cup of Nations",
+    "stage": "Final",
+    "date": "2012-02-12",
+    "year": 2012,
+    "home": "Zambia",
+    "away": "Ivory Coast",
+    "score": {
+      "home": 0,
+      "away": 0
+    },
+    "afterExtraTime": true,
+    "penalties": {
+      "home": 8,
+      "away": 7
+    },
+    "winner": "Zambia",
+    "scorers": [],
+    "venue": "Stade d'Angondjé",
+    "city": "Libreville",
+    "country": "Gabon",
+    "lat": 0.5222,
+    "lng": 9.3933,
+    "attendance": 40000,
+    "lineups": {
+      "home": [
+        "Kennedy Mweene",
+        "Davies Nkausu",
+        "Stophira Sunzu",
+        "Hijani Himoonde",
+        "Joseph Musonda",
+        "Emmanuel Mayuka",
+        "Isaac Chansa",
+        "Nathan Sinkala",
+        "Rainford Kalaba",
+        "Chisamba Lungu",
+        "Christopher Katongo"
+      ],
+      "away": [
+        "Boubacar Barry",
+        "Jean-Jacques Gosso",
+        "Kolo Touré",
+        "Sol Bamba",
+        "Siaka Tiéné",
+        "Didier Zokora",
+        "Yaya Touré",
+        "Cheick Tioté",
+        "Gervinho",
+        "Salomon Kalou",
+        "Didier Drogba"
+      ]
+    },
+    "difficulty": 3,
+    "funFact": "Zambia's first title came in Libreville, close to where most of their national team died in a 1993 plane crash."
+  },
+  {
+    "id": "ucl-2012-final",
+    "competition": "UEFA Champions League",
+    "stage": "Final",
+    "date": "2012-05-19",
+    "year": 2012,
+    "home": "Bayern Munich",
+    "away": "Chelsea",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
+    "afterExtraTime": true,
+    "penalties": {
+      "home": 3,
+      "away": 4
+    },
+    "winner": "Chelsea",
+    "scorers": [
+      {
+        "player": "Thomas Müller",
+        "team": "Bayern Munich",
+        "minute": 83
+      },
+      {
+        "player": "Didier Drogba",
+        "team": "Chelsea",
+        "minute": 88
+      }
+    ],
+    "venue": "Allianz Arena",
+    "city": "Munich",
+    "country": "Germany",
+    "lat": 48.2188,
+    "lng": 11.6248,
+    "attendance": 62500,
+    "lineups": {
+      "home": [
+        "Manuel Neuer",
+        "Philipp Lahm",
+        "Jérôme Boateng",
+        "Anatoliy Tymoshchuk",
+        "Diego Contento",
+        "Bastian Schweinsteiger",
+        "Toni Kroos",
+        "Arjen Robben",
+        "Thomas Müller",
+        "Franck Ribéry",
+        "Mario Gómez"
+      ],
+      "away": [
+        "Petr Čech",
+        "José Bosingwa",
+        "David Luiz",
+        "Gary Cahill",
+        "Ashley Cole",
+        "Mikel John Obi",
+        "Frank Lampard",
+        "Salomon Kalou",
+        "Juan Mata",
+        "Ryan Bertrand",
+        "Didier Drogba"
+      ]
+    },
+    "difficulty": 2,
+    "funFact": "The first Champions League final at the Allianz Arena, Bayern's own ground. Chelsea won on penalties after Drogba's 88th-minute equaliser."
+  },
+  {
+    "id": "ucl-2014-final",
+    "competition": "UEFA Champions League",
+    "stage": "Final",
+    "date": "2014-05-24",
+    "year": 2014,
+    "home": "Real Madrid",
+    "away": "Atlético Madrid",
+    "score": {
+      "home": 4,
+      "away": 1
+    },
+    "afterExtraTime": true,
+    "penalties": null,
+    "winner": "Real Madrid",
+    "scorers": [
+      {
+        "player": "Diego Godín",
+        "team": "Atlético Madrid",
+        "minute": 36
+      },
+      {
+        "player": "Sergio Ramos",
+        "team": "Real Madrid",
+        "minute": 93
+      },
+      {
+        "player": "Gareth Bale",
+        "team": "Real Madrid",
+        "minute": 110
+      },
+      {
+        "player": "Marcelo",
+        "team": "Real Madrid",
+        "minute": 118
+      },
+      {
+        "player": "Cristiano Ronaldo",
+        "team": "Real Madrid",
+        "minute": 120
+      }
+    ],
+    "venue": "Estádio da Luz",
+    "city": "Lisbon",
+    "country": "Portugal",
+    "lat": 38.7527,
+    "lng": -9.1847,
+    "attendance": 60976,
+    "lineups": {
+      "home": [
+        "Iker Casillas",
+        "Dani Carvajal",
+        "Raphaël Varane",
+        "Sergio Ramos",
+        "Fábio Coentrão",
+        "Luka Modrić",
+        "Sami Khedira",
+        "Ángel Di María",
+        "Gareth Bale",
+        "Karim Benzema",
+        "Cristiano Ronaldo"
+      ],
+      "away": [
+        "Thibaut Courtois",
+        "Juanfran",
+        "Miranda",
+        "Diego Godín",
+        "Filipe Luís",
+        "Raúl García",
+        "Tiago Mendes",
+        "Gabi",
+        "Koke",
+        "Diego Costa",
+        "David Villa"
+      ]
+    },
+    "difficulty": 2,
+    "funFact": "Sergio Ramos's 93rd-minute header forced extra time. It was the first Champions League final between two teams from the same city."
+  },
+  {
+    "id": "wc-2014-sf-bra-ger",
+    "competition": "FIFA World Cup",
+    "stage": "Semi-final",
+    "date": "2014-07-08",
+    "year": 2014,
+    "home": "Brazil",
+    "away": "Germany",
+    "score": {
+      "home": 1,
+      "away": 7
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "Germany",
+    "scorers": [
+      {
+        "player": "Thomas Müller",
+        "team": "Germany",
+        "minute": 11
+      },
+      {
+        "player": "Miroslav Klose",
+        "team": "Germany",
+        "minute": 23
+      },
+      {
+        "player": "Toni Kroos",
+        "team": "Germany",
+        "minute": 24
+      },
+      {
+        "player": "Toni Kroos",
+        "team": "Germany",
+        "minute": 26
+      },
+      {
+        "player": "Sami Khedira",
+        "team": "Germany",
+        "minute": 29
+      },
+      {
+        "player": "André Schürrle",
+        "team": "Germany",
+        "minute": 69
+      },
+      {
+        "player": "André Schürrle",
+        "team": "Germany",
+        "minute": 79
+      },
+      {
+        "player": "Oscar",
+        "team": "Brazil",
+        "minute": 89
+      }
+    ],
+    "venue": "Mineirão",
+    "city": "Belo Horizonte",
+    "country": "Brazil",
+    "lat": -19.8658,
+    "lng": -43.9708,
+    "attendance": 58141,
+    "lineups": {
+      "home": [
+        "Júlio César",
+        "Maicon Sisenando",
+        "David Luiz",
+        "Dante",
+        "Marcelo",
+        "Luiz Gustavo",
+        "Fernandinho",
+        "Hulk",
+        "Oscar",
+        "Bernard",
+        "Fred"
+      ],
+      "away": [
+        "Manuel Neuer",
+        "Philipp Lahm",
+        "Jérôme Boateng",
+        "Mats Hummels",
+        "Benedikt Höwedes",
+        "Sami Khedira",
+        "Bastian Schweinsteiger",
+        "Thomas Müller",
+        "Toni Kroos",
+        "Mesut Özil",
+        "Miroslav Klose"
+      ]
+    },
+    "difficulty": 1,
+    "funFact": "Germany scored four goals in six minutes (23rd to 29th). Klose's goal was his 16th at a World Cup, a new all-time record."
+  },
+  {
+    "id": "ucl-2015-final",
+    "competition": "UEFA Champions League",
+    "stage": "Final",
+    "date": "2015-06-06",
+    "year": 2015,
+    "home": "Juventus",
+    "away": "Barcelona",
+    "score": {
+      "home": 1,
+      "away": 3
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "Barcelona",
+    "scorers": [
+      {
+        "player": "Ivan Rakitić",
+        "team": "Barcelona",
+        "minute": 4
+      },
+      {
+        "player": "Álvaro Morata",
+        "team": "Juventus",
+        "minute": 55
+      },
+      {
+        "player": "Luis Suárez",
+        "team": "Barcelona",
+        "minute": 68
+      },
+      {
+        "player": "Neymar",
+        "team": "Barcelona",
+        "minute": 97
+      }
+    ],
+    "venue": "Olympiastadion",
+    "city": "Berlin",
+    "country": "Germany",
+    "lat": 52.5147,
+    "lng": 13.2395,
+    "attendance": 70442,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "difficulty": 2,
+    "funFact": "Barcelona's front three of Messi, Suárez and Neymar scored 122 goals that season. This win gave the club its second treble."
+  },
+  {
+    "id": "copa-2015-final",
+    "competition": "Copa América",
+    "stage": "Final",
+    "date": "2015-07-04",
+    "year": 2015,
+    "home": "Chile",
+    "away": "Argentina",
+    "score": {
+      "home": 0,
+      "away": 0
+    },
+    "afterExtraTime": true,
+    "penalties": {
+      "home": 4,
+      "away": 1
+    },
+    "winner": "Chile",
+    "scorers": [],
+    "venue": "Estadio Nacional Julio Martínez Prádanos",
+    "city": "Santiago",
+    "country": "Chile",
+    "lat": -33.4644,
+    "lng": -70.6106,
+    "attendance": 45693,
+    "lineups": {
+      "home": [
+        "Claudio Bravo",
+        "Francisco Silva",
+        "Marcelo Díaz",
+        "Gary Medel",
+        "Mauricio Isla",
+        "Charles Aránguiz",
+        "Arturo Vidal",
+        "Jean Beausejour",
+        "Jorge Valdivia",
+        "Eduardo Vargas",
+        "Alexis Sánchez"
+      ],
+      "away": [
+        "Sergio Romero",
+        "Pablo Zabaleta",
+        "Martín Demichelis",
+        "Nicolás Otamendi",
+        "Marcos Rojo",
+        "Lucas Biglia",
+        "Javier Mascherano",
+        "Lionel Messi",
+        "Javier Pastore",
+        "Ángel Di María",
+        "Sergio Agüero"
+      ]
+    },
+    "difficulty": 3,
+    "funFact": "Hosts Chile won their first Copa América. The new trophy planned for the final was never unveiled, amid the FIFA corruption scandal."
+  },
+  {
+    "id": "ucl-2016-final",
+    "competition": "UEFA Champions League",
+    "stage": "Final",
+    "date": "2016-05-28",
+    "year": 2016,
+    "home": "Real Madrid",
+    "away": "Atlético Madrid",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
+    "afterExtraTime": true,
+    "penalties": {
+      "home": 5,
+      "away": 3
+    },
+    "winner": "Real Madrid",
+    "scorers": [
+      {
+        "player": "Sergio Ramos",
+        "team": "Real Madrid",
+        "minute": 15
+      },
+      {
+        "player": "Yannick Carrasco",
+        "team": "Atlético Madrid",
+        "minute": 79
+      }
+    ],
+    "venue": "San Siro",
+    "city": "Milan",
+    "country": "Italy",
+    "lat": 45.4781,
+    "lng": 9.124,
+    "attendance": 71942,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "difficulty": 2,
+    "funFact": "Real Madrid beat their city rivals on penalties for a record-extending 11th European Cup. It was the second final in three seasons that Atlético lost to them."
+  },
+  {
+    "id": "euro-2016-final",
+    "competition": "UEFA European Championship",
+    "stage": "Final",
+    "date": "2016-07-10",
+    "year": 2016,
+    "home": "Portugal",
+    "away": "France",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "afterExtraTime": true,
+    "penalties": null,
+    "winner": "Portugal",
+    "scorers": [
+      {
+        "player": "Eder",
+        "team": "Portugal",
+        "minute": 109
+      }
+    ],
+    "venue": "Stade de France",
+    "city": "Saint-Denis",
+    "country": "France",
+    "lat": 48.9244,
+    "lng": 2.36,
+    "attendance": 75868,
+    "lineups": {
+      "home": [
+        "Rui Patrício",
+        "Cédric Soares",
+        "Pepe",
+        "José Fonte",
+        "Raphaël Guerreiro",
+        "William Carvalho",
+        "Renato Sanches",
+        "Adrien Silva",
+        "João Mário",
+        "Nani",
+        "Cristiano Ronaldo"
+      ],
+      "away": [
+        "Hugo Lloris",
+        "Bacary Sagna",
+        "Laurent Koscielny",
+        "Samuel Umtiti",
+        "Patrice Evra",
+        "Moussa Sissoko",
+        "Paul Pogba",
+        "Blaise Matuidi",
+        "Dimitri Payet",
+        "Antoine Griezmann",
+        "Olivier Giroud"
+      ]
+    },
+    "difficulty": 2,
+    "funFact": "Portugal won the title after drawing all three group games. Ronaldo was taken off on a stretcher early on, and Éder scored the winner in extra time."
+  },
+  {
+    "id": "ucl-2017-final",
+    "competition": "UEFA Champions League",
+    "stage": "Final",
+    "date": "2017-06-03",
+    "year": 2017,
+    "home": "Juventus",
+    "away": "Real Madrid",
+    "score": {
+      "home": 1,
+      "away": 4
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "Real Madrid",
+    "scorers": [
+      {
+        "player": "Cristiano Ronaldo",
+        "team": "Real Madrid",
+        "minute": 20
+      },
+      {
+        "player": "Mario Mandžukić",
+        "team": "Juventus",
+        "minute": 27
+      },
+      {
+        "player": "Casemiro",
+        "team": "Real Madrid",
+        "minute": 61
+      },
+      {
+        "player": "Cristiano Ronaldo",
+        "team": "Real Madrid",
+        "minute": 64
+      },
+      {
+        "player": "Marco Asensio",
+        "team": "Real Madrid",
+        "minute": 90
+      }
+    ],
+    "venue": "Millennium Stadium",
+    "city": "Cardiff",
+    "country": "Wales",
+    "lat": 51.4782,
+    "lng": -3.1826,
+    "attendance": 65842,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "difficulty": 2,
+    "funFact": "Real Madrid became the first club to retain the Champions League title since the competition was rebranded in 1992."
+  },
+  {
+    "id": "ucl-2018-final",
+    "competition": "UEFA Champions League",
+    "stage": "Final",
+    "date": "2018-05-26",
+    "year": 2018,
+    "home": "Real Madrid",
+    "away": "Liverpool",
+    "score": {
+      "home": 3,
+      "away": 1
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "Real Madrid",
+    "scorers": [
+      {
+        "player": "Karim Benzema",
+        "team": "Real Madrid",
+        "minute": 51
+      },
+      {
+        "player": "Sadio Mané",
+        "team": "Liverpool",
+        "minute": 55
+      },
+      {
+        "player": "Gareth Bale",
+        "team": "Real Madrid",
+        "minute": 63
+      },
+      {
+        "player": "Gareth Bale",
+        "team": "Real Madrid",
+        "minute": 83
+      }
+    ],
+    "venue": "NSC Olimpiyskiy",
+    "city": "Kyiv",
+    "country": "Ukraine",
+    "lat": 50.4335,
+    "lng": 30.5218,
+    "attendance": 61561,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "difficulty": 2,
+    "funFact": "Gareth Bale came off the bench and scored a bicycle kick within minutes of coming on. It was Real Madrid's third Champions League title in a row."
+  },
+  {
+    "id": "copa-2019-final",
+    "competition": "Copa América",
+    "stage": "Final",
+    "date": "2019-07-07",
+    "year": 2019,
+    "home": "Brazil",
+    "away": "Peru",
+    "score": {
+      "home": 3,
+      "away": 1
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "Brazil",
+    "scorers": [
+      {
+        "player": "Everton Soares",
+        "team": "Brazil",
+        "minute": 15
+      },
+      {
+        "player": "Paolo Guerrero",
+        "team": "Peru",
+        "minute": 44
+      },
+      {
+        "player": "Gabriel Jesus",
+        "team": "Brazil",
+        "minute": 48
+      },
+      {
+        "player": "Richarlison",
+        "team": "Brazil",
+        "minute": 90
+      }
+    ],
+    "venue": "Estádio do Maracanã",
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "lat": -22.9122,
+    "lng": -43.2303,
+    "attendance": 69968,
+    "lineups": {
+      "home": [
+        "Alisson Becker",
+        "Dani Alves",
+        "Marquinhos",
+        "Thiago Silva",
+        "Alex Sandro",
+        "Arthur Melo",
+        "Casemiro",
+        "Gabriel Jesus",
+        "Philippe Coutinho",
+        "Everton Soares",
+        "Roberto Firmino"
+      ],
+      "away": [
+        "Pedro Gallese",
+        "Luis Advíncula",
+        "Carlos Zambrano",
+        "Luis Abram",
+        "Miguel Trauco",
+        "Renato Tapia",
+        "Yoshimar Yotún",
+        "Edison Flores",
+        "Christian Cueva",
+        "André Carrillo",
+        "Paolo Guerrero"
+      ]
+    },
+    "difficulty": 3,
+    "funFact": "Brazil's ninth Copa América title, and their first since 2007."
+  },
+  {
+    "id": "copa-2021-final",
+    "competition": "Copa América",
+    "stage": "Final",
+    "date": "2021-07-10",
+    "year": 2021,
+    "home": "Argentina",
+    "away": "Brazil",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "Argentina",
+    "scorers": [
+      {
+        "player": "Ángel Di María",
+        "team": "Argentina",
+        "minute": 22
+      }
+    ],
+    "venue": "Estádio do Maracanã",
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "lat": -22.9122,
+    "lng": -43.2303,
+    "attendance": 6500,
+    "lineups": {
+      "home": [
+        "Emiliano Martínez",
+        "Gonzalo Montiel",
+        "Cristian Romero",
+        "Nicolás Otamendi",
+        "Marcos Acuña",
+        "Rodrigo De Paul",
+        "Leandro Paredes",
+        "Giovani Lo Celso",
+        "Lionel Messi",
+        "Lautaro Martínez",
+        "Ángel Di María"
+      ],
+      "away": [
+        "Ederson",
+        "Danilo",
+        "Marquinhos",
+        "Thiago Silva",
+        "Renan Lodi",
+        "Casemiro",
+        "Fred",
+        "Richarlison",
+        "Lucas Paquetá",
+        "Everton Soares",
+        "Neymar"
+      ]
+    },
+    "difficulty": 2,
+    "funFact": "Messi's first senior international trophy, in his 16th year with Argentina, ending a 28-year title drought."
+  },
+  {
+    "id": "euro-2020-final",
+    "competition": "UEFA European Championship",
+    "stage": "Final",
+    "date": "2021-07-11",
+    "year": 2021,
+    "home": "Italy",
+    "away": "England",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
+    "afterExtraTime": true,
+    "penalties": {
+      "home": 3,
+      "away": 2
+    },
+    "winner": "Italy",
+    "scorers": [
+      {
+        "player": "Luke Shaw",
+        "team": "England",
+        "minute": 2
+      },
+      {
+        "player": "Leonardo Bonucci",
+        "team": "Italy",
+        "minute": 67
+      }
+    ],
+    "venue": "Wembley Stadium",
+    "city": "London",
+    "country": "England",
+    "lat": 51.5556,
+    "lng": -0.2794,
+    "attendance": 67173,
+    "lineups": {
+      "home": [
+        "Gianluigi Donnarumma",
+        "Giovanni Di Lorenzo",
+        "Leonardo Bonucci",
+        "Giorgio Chiellini",
+        "Emerson Palmieri",
+        "Jorginho",
+        "Nicolò Barella",
+        "Marco Verratti",
+        "Federico Chiesa",
+        "Lorenzo Insigne",
+        "Ciro Immobile"
+      ],
+      "away": [
+        "Jordan Pickford",
+        "Kyle Walker",
+        "John Stones",
+        "Harry Maguire",
+        "Kieran Trippier",
+        "Luke Shaw",
+        "Kalvin Phillips",
+        "Declan Rice",
+        "Raheem Sterling",
+        "Mason Mount",
+        "Harry Kane"
+      ]
+    },
+    "difficulty": 2,
+    "funFact": "England's first ever European Championship final, played a year late because of the COVID-19 pandemic. Italy won 3–2 on penalties."
+  },
+  {
+    "id": "afcon-2021-final",
+    "competition": "Africa Cup of Nations",
+    "stage": "Final",
+    "date": "2022-02-06",
+    "year": 2022,
+    "home": "Senegal",
+    "away": "Egypt",
+    "score": {
+      "home": 0,
+      "away": 0
+    },
+    "afterExtraTime": true,
+    "penalties": {
+      "home": 4,
+      "away": 2
+    },
+    "winner": "Senegal",
+    "scorers": [],
+    "venue": "Olembe Stadium",
+    "city": "Yaoundé",
+    "country": "Cameroon",
+    "lat": 3.9508,
+    "lng": 11.5406,
+    "attendance": 48000,
+    "lineups": {
+      "home": [
+        "Édouard Mendy",
+        "Bouna Sarr",
+        "Kalidou Koulibaly",
+        "Abdou Diallo",
+        "Saliou Ciss",
+        "Cheikhou Kouyaté",
+        "Nampalys Mendy",
+        "Idrissa Gueye",
+        "Ismaïla Sarr",
+        "Famara Diédhiou",
+        "Sadio Mané"
+      ],
+      "away": [
+        "Mohamed Abou Gabal",
+        "Emam Ashour",
+        "Mohamed Abdelmonem",
+        "Mahmoud Hamdy",
+        "Ahmed Fatouh",
+        "Hamdy Fathy",
+        "Mohamed Elneny",
+        "Amr El Solia",
+        "Mohamed Salah",
+        "Mostafa Mohamed",
+        "Omar Marmoush"
+      ]
+    },
+    "difficulty": 2,
+    "funFact": "Sadio Mané's penalty was saved in the 7th minute, but Senegal won the shoot-out 4–2. The match was played on 6 February 2022."
+  },
+  {
+    "id": "ucl-2022-final",
+    "competition": "UEFA Champions League",
+    "stage": "Final",
+    "date": "2022-05-28",
+    "year": 2022,
+    "home": "Liverpool",
+    "away": "Real Madrid",
+    "score": {
+      "home": 0,
+      "away": 1
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "Real Madrid",
+    "scorers": [
+      {
+        "player": "Vinícius Júnior",
+        "team": "Real Madrid",
+        "minute": 59
+      }
+    ],
+    "venue": "Stade de France",
+    "city": "Saint-Denis",
+    "country": "France",
+    "lat": 48.9245,
+    "lng": 2.3601,
+    "attendance": 75000,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "difficulty": 2,
+    "funFact": "Thibaut Courtois made nine saves and kick-off was delayed by 36 minutes. Real Madrid won their 14th European Cup."
+  },
+  {
+    "id": "wc-2022-final",
+    "competition": "FIFA World Cup",
+    "stage": "Final",
+    "date": "2022-12-18",
+    "year": 2022,
+    "home": "Argentina",
+    "away": "France",
+    "score": {
+      "home": 3,
+      "away": 3
+    },
+    "afterExtraTime": true,
+    "penalties": {
+      "home": 4,
+      "away": 2
+    },
+    "winner": "Argentina",
+    "scorers": [
+      {
+        "player": "Lionel Messi",
+        "team": "Argentina",
+        "minute": 23
+      },
+      {
+        "player": "Ángel Di María",
+        "team": "Argentina",
+        "minute": 36
+      },
+      {
+        "player": "Kylian Mbappé",
+        "team": "France",
+        "minute": 80
+      },
+      {
+        "player": "Kylian Mbappé",
+        "team": "France",
+        "minute": 81
+      },
+      {
+        "player": "Lionel Messi",
+        "team": "Argentina",
+        "minute": 108
+      },
+      {
+        "player": "Kylian Mbappé",
+        "team": "France",
+        "minute": 118
+      }
+    ],
+    "venue": "Lusail Stadium",
+    "city": "Lusail",
+    "country": "Qatar",
+    "lat": 25.4209,
+    "lng": 51.4904,
+    "attendance": 88966,
+    "lineups": {
+      "home": [
+        "Emiliano Martínez",
+        "Nahuel Molina",
+        "Cristian Romero",
+        "Nicolás Otamendi",
+        "Nicolás Tagliafico",
+        "Enzo Fernández",
+        "Alexis Mac Allister",
+        "Rodrigo De Paul",
+        "Lionel Messi",
+        "Julián Alvarez",
+        "Ángel Di María"
+      ],
+      "away": [
+        "Hugo Lloris",
+        "Jules Koundé",
+        "Raphaël Varane",
+        "Dayot Upamecano",
+        "Théo Hernandez",
+        "Aurélien Tchouaméni",
+        "Adrien Rabiot",
+        "Ousmane Dembélé",
+        "Antoine Griezmann",
+        "Kylian Mbappé",
+        "Olivier Giroud"
+      ]
+    },
+    "difficulty": 1,
+    "funFact": "Mbappé scored a hat-trick, but Argentina won 4–2 on penalties after a 3–3 draw. A record 1.5 billion people watched on television."
+  },
+  {
+    "id": "copa-2024-final",
+    "competition": "Copa América",
+    "stage": "Final",
+    "date": "2024-07-14",
+    "year": 2024,
+    "home": "Argentina",
+    "away": "Colombia",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "afterExtraTime": true,
+    "penalties": null,
+    "winner": "Argentina",
+    "scorers": [
+      {
+        "player": "Lautaro Martínez",
+        "team": "Argentina",
+        "minute": 112
+      }
+    ],
+    "venue": "Hard Rock Stadium",
+    "city": "Miami Gardens",
+    "country": "United States",
+    "lat": 25.9581,
+    "lng": -80.2389,
+    "attendance": 65300,
+    "lineups": {
+      "home": [
+        "Emiliano Martínez",
+        "Gonzalo Montiel",
+        "Cristian Romero",
+        "Lisandro Martínez",
+        "Nicolás Tagliafico",
+        "Ángel Di María",
+        "Rodrigo De Paul",
+        "Enzo Fernández",
+        "Alexis Mac Allister",
+        "Lionel Messi",
+        "Julián Alvarez"
+      ],
+      "away": [
+        "Camilo Vargas",
+        "Santiago Arias",
+        "Davinson Sánchez",
+        "Carlos Cuesta",
+        "Johan Mojica",
+        "Richard Ríos",
+        "Jefferson Lerma",
+        "Jhon Arias",
+        "James Rodríguez",
+        "Jhon Córdoba",
+        "Luis Díaz"
+      ]
+    },
+    "difficulty": 3,
+    "funFact": "Kick-off was delayed by more than an hour and twenty minutes because of overcrowding near the stadium. Argentina won a record 16th title."
+  },
+  {
+    "id": "liga-2024-clasico",
+    "competition": "La Liga",
+    "stage": "El Clásico",
+    "date": "2024-10-26",
+    "year": 2024,
+    "home": "Real Madrid",
+    "away": "Barcelona",
+    "score": {
+      "home": 0,
+      "away": 4
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "Barcelona",
+    "scorers": [
+      {
+        "player": "Robert Lewandowski",
+        "team": "Barcelona",
+        "minute": 54
+      },
+      {
+        "player": "Robert Lewandowski",
+        "team": "Barcelona",
+        "minute": 56
+      },
+      {
+        "player": "Lamine Yamal",
+        "team": "Barcelona",
+        "minute": 77
+      },
+      {
+        "player": "Raphinha",
+        "team": "Barcelona",
+        "minute": 84
+      }
+    ],
+    "venue": "Santiago Bernabéu",
+    "city": "Madrid",
+    "country": "Spain",
+    "lat": 40.4531,
+    "lng": -3.6883,
+    "attendance": null,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "difficulty": 2,
+    "funFact": "Hansi Flick's Barcelona caught Real Madrid offside again and again. Lewandowski scored twice in two minutes, and Lamine Yamal was 17."
+  },
+  {
+    "id": "copa-del-rey-2025-final",
+    "competition": "Copa del Rey",
+    "stage": "Final",
+    "date": "2025-04-26",
+    "year": 2025,
+    "home": "Barcelona",
+    "away": "Real Madrid",
+    "score": {
+      "home": 3,
+      "away": 2
+    },
+    "afterExtraTime": true,
+    "penalties": null,
+    "winner": "Barcelona",
+    "scorers": [
+      {
+        "player": "Pedri",
+        "team": "Barcelona",
+        "minute": 28
+      },
+      {
+        "player": "Kylian Mbappé",
+        "team": "Real Madrid",
+        "minute": 70
+      },
+      {
+        "player": "Aurélien Tchouaméni",
+        "team": "Real Madrid",
+        "minute": 77
+      },
+      {
+        "player": "Ferran Torres",
+        "team": "Barcelona",
+        "minute": 84
+      },
+      {
+        "player": "Jules Koundé",
+        "team": "Barcelona",
+        "minute": 116
+      }
+    ],
+    "venue": "La Cartuja",
+    "city": "Seville",
+    "country": "Spain",
+    "lat": 37.414,
+    "lng": -6.0079,
+    "attendance": 55579,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "difficulty": 2,
+    "funFact": "Real Madrid led 2–1 with 13 minutes left. Ferran Torres equalised, and Jules Koundé won it for Barcelona in extra time."
+  },
+  {
+    "id": "uel-2025-final",
+    "competition": "UEFA Europa League",
+    "stage": "Final",
+    "date": "2025-05-21",
+    "year": 2025,
+    "home": "Tottenham Hotspur",
+    "away": "Manchester United",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "Tottenham Hotspur",
+    "scorers": [
+      {
+        "player": "Brennan Johnson",
+        "team": "Tottenham Hotspur",
+        "minute": 42
+      }
+    ],
+    "venue": "San Mamés",
+    "city": "Bilbao",
+    "country": "Spain",
+    "lat": 43.2641,
+    "lng": -2.9494,
+    "attendance": 49224,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "difficulty": 2,
+    "funFact": "Tottenham's first European trophy since 1984, in an all-English final."
+  },
+  {
+    "id": "ucl-2025-final",
+    "competition": "UEFA Champions League",
+    "stage": "Final",
+    "date": "2025-05-31",
+    "year": 2025,
+    "home": "Paris Saint-Germain",
+    "away": "Inter Milan",
+    "score": {
+      "home": 5,
+      "away": 0
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "Paris Saint-Germain",
+    "scorers": [
+      {
+        "player": "Achraf Hakimi",
+        "team": "Paris Saint-Germain",
+        "minute": 12
+      },
+      {
+        "player": "Désiré Doué",
+        "team": "Paris Saint-Germain",
+        "minute": 20
+      },
+      {
+        "player": "Désiré Doué",
+        "team": "Paris Saint-Germain",
+        "minute": 63
+      },
+      {
+        "player": "Khvicha Kvaratskhelia",
+        "team": "Paris Saint-Germain",
+        "minute": 73
+      },
+      {
+        "player": "Senny Mayulu",
+        "team": "Paris Saint-Germain",
+        "minute": 86
+      }
+    ],
+    "venue": "Allianz Arena",
+    "city": "Munich",
+    "country": "Germany",
+    "lat": 48.2188,
+    "lng": 11.6247,
+    "attendance": 64327,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "difficulty": 1,
+    "funFact": "PSG's first European Cup, and the biggest winning margin in any European Cup or Champions League final."
+  },
+  {
+    "id": "cwc-2025-final",
+    "competition": "FIFA Club World Cup",
+    "stage": "Final",
+    "date": "2025-07-13",
+    "year": 2025,
+    "home": "Chelsea",
+    "away": "Paris Saint-Germain",
+    "score": {
+      "home": 3,
+      "away": 0
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "Chelsea",
+    "scorers": [
+      {
+        "player": "Cole Palmer",
+        "team": "Chelsea",
+        "minute": 22
+      },
+      {
+        "player": "Cole Palmer",
+        "team": "Chelsea",
+        "minute": 30
+      },
+      {
+        "player": "João Pedro",
+        "team": "Chelsea",
+        "minute": 43
+      }
+    ],
+    "venue": "MetLife Stadium",
+    "city": "East Rutherford",
+    "country": "United States",
+    "lat": 40.8135,
+    "lng": -74.0745,
+    "attendance": 81118,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "difficulty": 2,
+    "funFact": "Chelsea won the first Club World Cup in the new 32-team format, and stopped PSG from completing a clean sweep of every trophy that season."
+  },
+  {
+    "id": "intercontinental-2025-final",
+    "competition": "FIFA Intercontinental Cup",
+    "stage": "Final",
+    "date": "2025-12-17",
+    "year": 2025,
+    "home": "Paris Saint-Germain",
+    "away": "Flamengo",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
+    "afterExtraTime": true,
+    "penalties": {
+      "home": 2,
+      "away": 1
+    },
+    "winner": "Paris Saint-Germain",
+    "scorers": [
+      {
+        "player": "Khvicha Kvaratskhelia",
+        "team": "Paris Saint-Germain",
+        "minute": 38
+      },
+      {
+        "player": "Jorginho",
+        "team": "Flamengo",
+        "minute": 62
+      }
+    ],
+    "venue": "Ahmad bin Ali Stadium",
+    "city": "Al Rayyan",
+    "country": "Qatar",
+    "lat": 25.3306,
+    "lng": 51.4242,
+    "attendance": 42150,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "difficulty": 3,
+    "funFact": "PSG won on penalties for their first club world championship title."
+  },
+  {
+    "id": "copa-del-rey-2026-final",
+    "competition": "Copa del Rey",
+    "stage": "Final",
+    "date": "2026-04-18",
+    "year": 2026,
+    "home": "Atlético Madrid",
+    "away": "Real Sociedad",
+    "score": {
+      "home": 2,
+      "away": 2
+    },
+    "afterExtraTime": true,
+    "penalties": {
+      "home": 3,
+      "away": 4
+    },
+    "winner": "Real Sociedad",
+    "scorers": [
+      {
+        "player": "Ander Barrenetxea",
+        "team": "Real Sociedad",
+        "minute": 1
+      },
+      {
+        "player": "Ademola Lookman",
+        "team": "Atlético Madrid",
+        "minute": 18
+      },
+      {
+        "player": "Mikel Oyarzabal",
+        "team": "Real Sociedad",
+        "minute": 46
+      },
+      {
+        "player": "Julián Álvarez",
+        "team": "Atlético Madrid",
+        "minute": 83
+      }
+    ],
+    "venue": "La Cartuja",
+    "city": "Seville",
+    "country": "Spain",
+    "lat": 37.414,
+    "lng": -6.0079,
+    "attendance": 70000,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "difficulty": 3,
+    "funFact": "Real Sociedad scored after one minute and won the shoot-out 4–3 for their fourth Copa del Rey."
+  },
+  {
+    "id": "uel-2026-final",
+    "competition": "UEFA Europa League",
+    "stage": "Final",
+    "date": "2026-05-20",
+    "year": 2026,
+    "home": "SC Freiburg",
+    "away": "Aston Villa",
+    "score": {
+      "home": 0,
+      "away": 3
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "winner": "Aston Villa",
+    "scorers": [
+      {
+        "player": "Youri Tielemans",
+        "team": "Aston Villa",
+        "minute": 41
+      },
+      {
+        "player": "Emiliano Buendía",
+        "team": "Aston Villa",
+        "minute": 48
+      },
+      {
+        "player": "Morgan Rogers",
+        "team": "Aston Villa",
+        "minute": 58
+      }
+    ],
+    "venue": "Beşiktaş Stadium",
+    "city": "Istanbul",
+    "country": "Türkiye",
+    "lat": 41.0391,
+    "lng": 28.9947,
+    "attendance": 37324,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "difficulty": 2,
+    "funFact": "Aston Villa's first Europa League title, and their first European trophy since the 1982 European Cup."
+  },
+  {
+    "id": "ucl-2026-final",
+    "competition": "UEFA Champions League",
+    "stage": "Final",
+    "date": "2026-05-30",
+    "year": 2026,
+    "home": "Paris Saint-Germain",
+    "away": "Arsenal",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
+    "afterExtraTime": true,
+    "penalties": {
+      "home": 4,
+      "away": 3
+    },
+    "winner": "Paris Saint-Germain",
+    "scorers": [
+      {
+        "player": "Kai Havertz",
+        "team": "Arsenal",
+        "minute": 6
+      },
+      {
+        "player": "Ousmane Dembélé",
+        "team": "Paris Saint-Germain",
+        "minute": 65
+      }
+    ],
+    "venue": "Puskás Aréna",
+    "city": "Budapest",
+    "country": "Hungary",
+    "lat": 47.5031,
+    "lng": 19.0953,
+    "attendance": 61035,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "difficulty": 1,
+    "funFact": "Paris Saint-Germain won on penalties to become the second club to win back-to-back Champions League titles in the modern era, matching Real Madrid in 2016–17. It was Arsenal's first final since 2006."
+  },
+  {
+    "id": "wc-2026-final",
+    "competition": "FIFA World Cup",
+    "stage": "Final",
+    "date": "2026-07-19",
+    "year": 2026,
+    "home": "Spain",
+    "away": "Argentina",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "afterExtraTime": true,
+    "penalties": null,
+    "winner": "Spain",
+    "scorers": [
+      {
+        "player": "Ferran Torres",
+        "team": "Spain",
+        "minute": 106
+      }
+    ],
+    "venue": "MetLife Stadium",
+    "city": "East Rutherford",
+    "country": "United States",
+    "lat": 40.8135,
+    "lng": -74.0745,
+    "attendance": 80663,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "difficulty": 1,
+    "funFact": "The first World Cup with 48 teams, hosted by the United States, Canada and Mexico. Defending champions Argentina were reduced to ten men when Enzo Fernández was sent off, and Emiliano Martínez kept Spain out until extra time."
+  }
+]
