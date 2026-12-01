@@ -1,3 +1,4 @@
+import { type Lang, setLang, t } from './lib/i18n'
 import { asset } from './lib/asset'
 import { useEffect, useMemo, useState } from 'react'
 import { track } from './lib/analytics'
@@ -24,7 +25,7 @@ function loadDaily(key: string): { questions: Question[] } | { error: string } {
   try {
     return { questions: pickDaily(key, { matches, images }) }
   } catch {
-    return { error: `Not enough content to build today's game (${matches.length} matches loaded).` }
+    return { error: String(matches.length) }
   }
 }
 
@@ -51,7 +52,7 @@ function ModeCard({
     <button
       onClick={onClick}
       style={{ animationDelay: `${delay}ms` }}
-      className="group relative block h-44 w-full animate-rise lg:h-60 overflow-hidden rounded-3xl border border-white/10 text-left shadow-xl shadow-black/40 transition-transform duration-200 hover:-translate-y-1 active:scale-[0.98]"
+      className="group relative block h-44 w-full animate-rise lg:h-60 overflow-hidden rounded-3xl border border-white/10 text-start shadow-xl shadow-black/40 transition-transform duration-200 hover:-translate-y-1 active:scale-[0.98]"
     >
       {!image && !collage && <div className="absolute inset-0 bg-gradient-to-br from-coral/60 via-[#1b2250] to-[#060b1e]" />}
       {collage && (
@@ -70,20 +71,20 @@ function ModeCard({
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
       {badge && (
-        <span className="absolute right-3 top-3 rounded-full bg-coral px-3 py-1 text-xs font-bold shadow-lg">{badge}</span>
+        <span className="absolute end-3 top-3 rounded-full bg-coral px-3 py-1 text-xs font-bold shadow-lg">{badge}</span>
       )}
       <div className="absolute inset-x-0 bottom-0 p-4">
         <p className="text-3xl font-bold leading-tight">{title}</p>
         <p className="text-sm text-white/80">{subtitle}</p>
       </div>
       {collage && (
-        <span className="absolute bottom-1 right-3 max-w-[60%] truncate text-[9px] text-white/40">
-          Photos: {[...new Set(collage.map((c) => c.author))].join(', ')} · CC BY-SA
+        <span className="absolute bottom-1 end-3 max-w-[60%] truncate text-[9px] text-white/40">
+          {t('Photos: {authors}', { authors: [...new Set(collage.map((c) => c.author))].join(', ') })} · CC BY-SA
         </span>
       )}
       {image && (
-        <span className="absolute bottom-1 right-3 max-w-[60%] truncate text-[9px] text-white/40">
-          Photo: {image.author} · {image.license}
+        <span className="absolute bottom-1 end-3 max-w-[60%] truncate text-[9px] text-white/40">
+          {t('Photo: {author}', { author: image.author })} · {image.license}
         </span>
       )}
     </button>
@@ -101,6 +102,19 @@ export default function App() {
     () => ['Lionel Messi', 'Neymar', 'Kylian Mbappé'].map(getPlayerImage).filter((p) => p !== undefined),
     [],
   )
+
+  // Arabic for visitors whose browser is in Arabic, until they choose otherwise.
+  const lang: Lang = progress.lang ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en')
+  setLang(lang)
+  useEffect(() => {
+    document.documentElement.lang = lang
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
+  }, [lang])
+  const switchLang = () => {
+    const next: Progress = { ...progress, lang: lang === 'ar' ? 'en' : 'ar' }
+    saveProgress(next)
+    setProgress(next)
+  }
 
   const today = progress.days[key]
   const streak = streakInfo(progress.days, key)
@@ -150,15 +164,26 @@ export default function App() {
       <header className="mb-6 flex items-center justify-between lg:mb-10">
         <button
           onClick={() => setView('home')}
-          className="flex items-center gap-3 text-left"
-          aria-label="Football Guessr home"
+          className="flex items-center gap-3 text-start"
+          aria-label={t('Football Guessr home')}
         >
           <span className="card flex h-11 w-11 items-center justify-center rounded-full text-xl">⚽</span>
-          <span className="text-xl font-extrabold tracking-tight">
+          <span dir="ltr" className="text-xl font-extrabold tracking-tight">
             Football <span className="text-coral">Guessr</span>
           </span>
         </button>
-        <span className="card px-3 py-1.5 text-sm font-semibold text-white/80">#{dayNo}</span>
+        <span className="flex items-center gap-2">
+          {view === 'home' && (
+            <button
+              onClick={switchLang}
+              lang={lang === 'ar' ? 'en' : 'ar'}
+              className="card px-3 py-1.5 text-sm font-semibold text-white/80 active:scale-95"
+            >
+              {lang === 'ar' ? 'English' : 'العربية'}
+            </button>
+          )}
+          <span dir="ltr" className="card px-3 py-1.5 text-sm font-semibold text-white/80">#{dayNo}</span>
+        </span>
       </header>
 
       {view === 'home' && (
@@ -166,31 +191,31 @@ export default function App() {
           <div className="space-y-3 lg:sticky lg:top-8 lg:space-y-5">
           <div className="animate-rise pb-1">
             <p className="text-2xl font-bold leading-snug lg:text-5xl lg:leading-tight">
-              Name the match.
+              {t('Name the match.')}
               <br />
-              <span className="text-white/60">Nail the moment.</span>
+              <span className="text-white/60">{t('Nail the moment.')}</span>
             </p>
             {streak.current > 0 && (
               <p className="mt-3 inline-block animate-pop rounded-full bg-gold/15 px-3 py-1 text-sm font-semibold text-gold">
-                🔥 {streak.current}-day streak · best {streak.best}
+                {t('🔥 {current}-day streak · best {best}', streak)}
               </p>
             )}
           </div>
           {challengeNote}
           <button
             onClick={() => setView('room')}
-            className="flex w-full animate-rise items-center gap-3 rounded-3xl bg-coral px-4 py-3 text-left shadow-lg shadow-coral/30 transition active:scale-[0.98]"
+            className="flex w-full animate-rise items-center gap-3 rounded-3xl bg-coral px-4 py-3 text-start shadow-lg shadow-coral/30 transition active:scale-[0.98]"
           >
             <span className="text-3xl" aria-hidden="true">
               👥
             </span>
             <span>
-              <span className="block text-lg font-bold leading-tight">Play with friends</span>
-              <span className="block text-sm text-white/85">Create a room or join with a code</span>
+              <span className="block text-lg font-bold leading-tight">{t('Play with friends')}</span>
+              <span className="block text-sm text-white/85">{t('Create a room or join with a code')}</span>
             </span>
           </button>
           <div className="animate-rise" style={{ animationDelay: '40ms' }}>
-            <div role="radiogroup" aria-label="Difficulty" className="card flex gap-1 p-1">
+            <div role="radiogroup" aria-label={t('Difficulty')} className="card flex gap-1 p-1">
               {DIFFICULTIES.map((d) => (
                 <button
                   key={d.id}
@@ -201,58 +226,58 @@ export default function App() {
                     difficulty === d.id ? 'bg-coral text-white shadow-lg shadow-coral/30' : 'text-white/60 hover:text-white'
                   }`}
                 >
-                  {d.label}
+                  {t(d.label)}
                 </button>
               ))}
             </div>
             <p className="mt-1.5 px-2 text-xs text-white/50">
-              {DIFFICULTIES.find((d) => d.id === difficulty)!.blurb} Applies to Practice and Transfers. Daily is the same for everyone.
+              {t(DIFFICULTIES.find((d) => d.id === difficulty)!.blurb)} {t('Applies to Practice and Transfers. Daily is the same for everyone.')}
             </p>
           </div>
           </div>
           <div className="grid gap-3 md:grid-cols-2 lg:gap-5">
           {'error' in daily ? (
-            <p className="text-white/60">{daily.error}</p>
+            <p className="text-white/60">{t("Not enough content to build today's game ({count} matches loaded).", { count: daily.error })}</p>
           ) : today ? (
             <ModeCard
-              title="Daily"
-              subtitle={`Done · ${today.total.toLocaleString('en-US')} / ${(today.rounds.length * MAX_ROUND_POINTS).toLocaleString('en-US')}. Tap to see your result`}
+              title={t('Daily')}
+              subtitle={t('Done · {total} / {max}. Tap to see your result', { total: today.total.toLocaleString('en-US'), max: (today.rounds.length * MAX_ROUND_POINTS).toLocaleString('en-US') })}
               image={dailyImg}
               delay={80}
-              badge="✓ Played"
+              badge={t('✓ Played')}
               onClick={() => setView('results')}
             />
           ) : (
             <ModeCard
-              title="Daily"
-              subtitle="Play today's 5-round challenge"
+              title={t('Daily')}
+              subtitle={t("Play today's 5-round challenge")}
               image={dailyImg}
               delay={80}
-              badge="NEW"
+              badge={t('NEW')}
               onClick={() => setView('daily')}
             />
           )}
           <ModeCard
-            title="Practice"
-            subtitle="Endless rounds, your filters"
+            title={t('Practice')}
+            subtitle={t('Endless rounds, your filters')}
             image={practiceImg}
             delay={180}
             onClick={() => setView('practice')}
           />
           <ModeCard
-            title="Transfers"
-            subtitle="Fees, clubs and big-money moves"
+            title={t('Transfers')}
+            subtitle={t('Fees, clubs and big-money moves')}
             collage={banner}
             delay={280}
-            badge="NEW"
+            badge={t('NEW')}
             onClick={() => setView('transfers')}
           />
           <ModeCard
-            title="Learn"
-            subtitle={`New to football? ${learned.length} of ${lessons.length} lessons done`}
+            title={t('Learn')}
+            subtitle={t('New to football? {done} of {all} lessons done', { done: learned.length, all: lessons.length })}
             image={learnImage}
             delay={380}
-            badge={learned.length === 0 ? 'START HERE' : undefined}
+            badge={learned.length === 0 ? t('START HERE') : undefined}
             onClick={() => setView('learn')}
           />
           </div>
@@ -282,7 +307,7 @@ export default function App() {
       {view === 'home' && (
         <footer className="mt-10 text-center text-xs text-white/40">
           <a className="underline" href={asset('/privacy.html')}>
-            Privacy and photo credits
+            {t('Privacy and photo credits')}
           </a>
         </footer>
       )}

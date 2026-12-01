@@ -1,18 +1,19 @@
+import { ltr, t } from '../lib/i18n'
 import { asset } from '../lib/asset'
 import { type ReactNode, useEffect } from 'react'
 import { useRoundTimer } from '../timer'
 import type { Match, MatchImage } from '../types'
 import { Confetti, CountUp, scoreColor, verdict } from '../ui'
 
-export const matchTitle = (m: Match) => `${m.home} v ${m.away}`
+export const matchTitle = (m: Match) => ltr(`${m.home} v ${m.away}`)
 
 export const matchResult = (m: Match) => {
   const pens = m.penalties ? ` (${m.penalties.home}-${m.penalties.away} pens)` : ''
   const aet = m.afterExtraTime && !m.penalties ? ' aet' : ''
-  return `${m.home} ${m.score.home}-${m.score.away} ${m.away}${aet}${pens}`
+  return ltr(`${m.home} ${m.score.home}-${m.score.away} ${m.away}${aet}${pens}`)
 }
 
-export const matchContext = (m: Match) => `${m.competition} ${m.stage}, ${m.year}`
+export const matchContext = (m: Match) => ltr(`${m.competition} ${m.stage}, ${m.year}`)
 
 export function RoundHeader({ title, children }: { title: string; children?: ReactNode }) {
   return (
@@ -33,7 +34,7 @@ export function RoundPhoto({ image }: { image?: MatchImage }) {
     <div className="card mb-4 h-60 animate-rise md:h-80 lg:h-96 overflow-hidden p-0">
       <img
         src={asset(image.file)}
-        alt="Photo to identify"
+        alt={t('Photo to identify')}
         className="h-full w-full animate-kenburns object-cover"
       />
     </div>
@@ -43,7 +44,7 @@ export function RoundPhoto({ image }: { image?: MatchImage }) {
 /** Author, licence and source link: required on every reveal that used a photo. */
 export function PhotoCredit({ image }: { image: Pick<MatchImage, 'author' | 'license' | 'licenseUrl' | 'sourceUrl' | 'caption'> }) {
   return (
-    <figure className="rounded-xl bg-black/20 p-3 text-xs text-white/60">
+    <figure className="data-text rounded-xl bg-black/20 p-3 text-xs text-white/60">
       {image.caption && <figcaption className="mb-1 text-sm text-white/85">{image.caption}</figcaption>}
       Photo: {image.author} ·{' '}
       {image.licenseUrl ? (
@@ -83,7 +84,7 @@ export function Reveal({
     <section className="card mt-6 animate-rise space-y-3 p-4">
       {score >= 900 && <Confetti />}
       <div className="flex items-end justify-between">
-        <p className="text-4xl font-extrabold leading-none" style={{ color }}>
+        <p dir="ltr" className="text-4xl font-extrabold leading-none" style={{ color }}>
           <CountUp to={score} ms={700} />
           <span className="ml-1 text-base font-medium text-white/50">/ 1000</span>
         </p>
@@ -97,16 +98,16 @@ export function Reveal({
       {timer?.locked && (
         <p className="text-sm font-semibold" style={{ color: bonus ? '#fbbf24' : undefined }}>
           {bonus
-            ? `⚡ Speed bonus +${bonus} · answered in ${(timer.locked.elapsedMs / 1000).toFixed(1)}s`
+            ? t('⚡ Speed bonus +{bonus} · answered in {seconds}s', { bonus, seconds: (timer.locked.elapsedMs / 1000).toFixed(1) })
             : score > 0
-              ? `⏱ ${(timer.locked.elapsedMs / 1000).toFixed(1)}s, too slow for a bonus`
+              ? t('⏱ {seconds}s, too slow for a bonus', { seconds: (timer.locked.elapsedMs / 1000).toFixed(1) })
               : null}
         </p>
       )}
       {children}
       {image && <PhotoCredit image={image} />}
       {matches.map((m) => (
-        <div key={m.id} className="text-sm text-white/70">
+        <div key={m.id} className="data-text text-sm text-white/70">
           <p className="font-semibold text-white">{matchResult(m)}</p>
           <p>
             {matchContext(m)} · {m.venue}, {m.city}
@@ -115,7 +116,7 @@ export function Reveal({
         </div>
       ))}
       <button className={buttonClass} onClick={onContinue}>
-        Next
+        {t('Next')}
       </button>
     </section>
   )
@@ -146,8 +147,8 @@ export function ChoiceList({
         return (
           <li key={o.value} className="animate-rise" style={{ animationDelay: `${i * 60}ms` }}>
             <button disabled={done} onClick={() => onPick(o.value)} className={`choice ${state}`}>
-              <span className="mr-2 inline-block w-5 font-bold text-coral-bright">{'ABCD'[i]}</span>
-              {o.label}
+              <span className="me-2 inline-block w-5 font-bold text-coral-bright">{'ABCD'[i]}</span>
+              <bdi dir="ltr">{o.label}</bdi>
             </button>
           </li>
         )

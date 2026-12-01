@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n'
 import { useEffect, useState } from 'react'
 import { CircleMarker, MapContainer, Polyline, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import { haversineKm, scoreMapYear } from '../lib/scoring'
@@ -38,9 +39,9 @@ export default function MapYear({ matches, image, onComplete }: RoundProps) {
 
   return (
     <div>
-      <RoundHeader title="Map & year">Pin where this was taken and guess the year of the match.</RoundHeader>
+      <RoundHeader title={t('Map & year')}>{t('Pin where this was taken and guess the year of the match.')}</RoundHeader>
       <RoundPhoto image={image} />
-      <div className="card mb-4 h-64 overflow-hidden md:h-96 p-0">
+      <div dir="ltr" className="card mb-4 h-64 overflow-hidden md:h-96 p-0">
         <MapContainer center={[30, 10]} zoom={2} minZoom={1} className="h-full w-full" worldCopyJump>
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -66,12 +67,12 @@ export default function MapYear({ matches, image, onComplete }: RoundProps) {
         step={1}
         value={year}
         disabled={result !== null}
-        aria-label="Year"
+        aria-label={t('Year')}
         onChange={(e) => setYear(Number(e.target.value))}
       />
       {result === null ? (
         <button className={buttonClass} disabled={!pin} onClick={lock}>
-          {pin ? 'Lock in' : 'Tap the map to drop a pin'}
+          {pin ? t('Lock in') : t('Tap the map to drop a pin')}
         </button>
       ) : (
         <Reveal
@@ -81,7 +82,7 @@ export default function MapYear({ matches, image, onComplete }: RoundProps) {
           onContinue={() => onComplete({ score: result.score, answer: { pin, year } })}
         >
           <p className="text-sm text-white/70">
-            {Math.round(result.km).toLocaleString('en-GB')} km away · year off by {Math.abs(year - match.year)}
+            {t('{km} km away · year off by {years}', { km: Math.round(result.km).toLocaleString('en-GB'), years: Math.abs(year - match.year) })}
           </p>
         </Reveal>
       )}

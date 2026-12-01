@@ -1,3 +1,4 @@
+import { t } from './lib/i18n'
 import { type ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { timeBonus } from './lib/timing'
 import type { RoundResult } from './types'
@@ -27,8 +28,8 @@ function TimerBar({ limitMs, startedAt, locked }: { limitMs: number; startedAt: 
   const left = Math.max(0, 1 - elapsed / limitMs)
   const color = left > 0.5 ? '#34d399' : left > 0.2 ? '#fbbf24' : '#db5049'
   return (
-    <div className="mb-4 flex items-center gap-3" role="timer" aria-label="Time for this question">
-      <span className="w-14 text-sm font-bold tabular-nums" style={{ color }}>
+    <div className="mb-4 flex items-center gap-3" role="timer" aria-label={t('Time for this question')}>
+      <span dir="ltr" className="w-14 text-sm font-bold tabular-nums" style={{ color }}>
         {locked ? '⏱' : '⚡'} {(elapsed / 1000).toFixed(locked ? 1 : 0)}s
       </span>
       <div className="score-track flex-1">

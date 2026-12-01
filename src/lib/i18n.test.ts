@@ -1,0 +1,46 @@
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { afterEach, describe, expect, it } from 'vitest'
+import { AR } from './ar'
+import { DIFFICULTIES } from './difficulty'
+import { setLang, t } from './i18n'
+import { numberTarget } from './numberTarget'
+import { matches } from './data'
+import { ROUND_LABELS } from './practice'
+
+const files = (dir: string): string[] =>
+  readdirSync(dir).flatMap((name) => {
+    const p = join(dir, name)
+    if (statSync(p).isDirectory()) return files(p)
+    return /\.tsx?$/.test(name) && !/\.test\./.test(name) ? [p] : []
+  })
+
+/** Every sentence written directly inside t('...') or t("..."). */
+const literal = files(join(process.cwd(), 'src')).flatMap((f) =>
+  [...readFileSync(f, 'utf8').matchAll(/(?<![\w.])t\(\s*('((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)")/g)].map((m) => m[2] ?? m[3]),
+)
+/** Sentences that reach t() through a variable. */
+const listed = [
+  ...Object.values(ROUND_LABELS),
+  ...DIFFICULTIES.flatMap((d) => [d.label, d.blurb]),
+  ...matches.flatMap((m) => [numberTarget(m, () => 0)?.prompt, numberTarget(m, () => 0.99)?.prompt].filter((p) => p !== undefined)),
+  'Perfect!', 'Great!', 'Not bad', 'Close-ish', 'Unlucky', 'goalkeeper', 'defender', 'midfielder', 'forward',
+]
+const placeholders = (s: string) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort()
+
+describe('Arabic interface', () => {
+  afterEach(() => setLang('en'))
+
+  it('finds the sentences in the code', () => expect(literal.length).toBeGreaterThan(100))
+  it('translates every sentence the code uses', () => {
+    expect([...new Set([...literal, ...listed])].filter((k) => !AR[k])).toEqual([])
+  })
+  it('keeps the same blanks to fill in', () => {
+    for (const [key, value] of Object.entries(AR)) expect(placeholders(value), key).toEqual(placeholders(key))
+  })
+  it('is used only when chosen, and isolates names inside the sentence', () => {
+    expect(t('Round {n} of {total}', { n: 1, total: 5 })).toBe('Round 1 of 5')
+    setLang('ar')
+    expect(t('Round {n} of {total}', { n: 1, total: 5 })).toBe('الجولة \u20681\u2069 من \u20685\u2069')
+  })
+})

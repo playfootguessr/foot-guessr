@@ -1,3 +1,4 @@
+import { t } from './lib/i18n'
 import { useState } from 'react'
 import { track } from './lib/analytics'
 import { challengeText } from './lib/challenge'
@@ -7,7 +8,7 @@ import { ROUND_LABELS } from './lib/practice'
 import type { DayResult } from './lib/progress'
 import { shareText, squareFor } from './lib/share'
 import { MAX_ROUND_POINTS } from './lib/timing'
-import { buttonClass, ghostClass, matchResult } from './rounds/shared'
+import { buttonClass, ghostClass, matchContext, matchResult } from './rounds/shared'
 import { Confetti, CountUp, scoreColor } from './ui'
 
 export default function Results({
@@ -38,9 +39,9 @@ export default function Results({
         <p className="glow-number mt-1 text-6xl font-extrabold">
           <CountUp to={result.total} ms={1200} />
         </p>
-        <p className="text-white/50">out of {max.toLocaleString('en-US')}</p>
-        {bonusTotal > 0 && <p className="mt-1 text-sm font-semibold text-gold">⚡ includes +{bonusTotal} speed bonus</p>}
-        <p className="mt-3 flex justify-center gap-2 text-3xl" aria-label="Round results">
+        <p className="text-white/50">{t('out of {max}', { max: max.toLocaleString('en-US') })}</p>
+        {bonusTotal > 0 && <p className="mt-1 text-sm font-semibold text-gold">{t('⚡ includes +{bonus} speed bonus', { bonus: bonusTotal })}</p>}
+        <p className="mt-3 flex justify-center gap-2 text-3xl" aria-label={t('Round results')}>
           {result.rounds.map((r, i) => (
             <span key={i} className="animate-pop" style={{ animationDelay: `${300 + i * 130}ms` }}>
               {squareFor(r.score)}
@@ -48,7 +49,7 @@ export default function Results({
           ))}
         </p>
         <p className="mt-3 inline-block rounded-full bg-gold/15 px-3 py-1 text-sm font-semibold text-gold">
-          🔥 {streak.current}-day streak · best {streak.best}
+          {t('🔥 {current}-day streak · best {best}', streak)}
         </p>
       </div>
 
@@ -59,7 +60,7 @@ export default function Results({
           setCopied((await copy(text)) ? 'ok' : 'fail')
         }}
       >
-        {copied === 'ok' ? '✓ Copied! Paste it in WhatsApp' : copied === 'fail' ? 'Could not copy' : 'Share result'}
+        {copied === 'ok' ? t('✓ Copied! Paste it in WhatsApp') : copied === 'fail' ? t('Could not copy') : t('Share result')}
       </button>
       <button
         className={ghostClass}
@@ -68,7 +69,7 @@ export default function Results({
           setChallenged((await copy(challengeText({ dayNo, total: result.total }, url))) ? 'ok' : 'fail')
         }}
       >
-        {challenged === 'ok' ? '✓ Challenge copied! Send it to a friend' : challenged === 'fail' ? 'Could not copy' : '⚔️ Challenge a friend'}
+        {challenged === 'ok' ? t('✓ Challenge copied! Send it to a friend') : challenged === 'fail' ? t('Could not copy') : t('⚔️ Challenge a friend')}
       </button>
 
       <ol className="space-y-3">
@@ -87,21 +88,21 @@ export default function Results({
             >
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-sm font-bold text-coral-bright">
-                  {squareFor(r.score)} {ROUND_LABELS[r.type]}
+                  {squareFor(r.score)} {t(ROUND_LABELS[r.type])}
                 </span>
                 <span className="text-lg font-extrabold" style={{ color: scoreColor(r.score) }}>
                   {r.score}
-                  {(r.bonus ?? 0) > 0 && <span className="ml-1.5 text-xs font-bold text-gold">⚡+{r.bonus}</span>}
+                  {(r.bonus ?? 0) > 0 && <span className="ms-1.5 text-xs font-bold text-gold">⚡+{r.bonus}</span>}
                 </span>
               </div>
               {match && (
-                <>
+                <div className="data-text">
                   <p className="mt-1 text-sm font-semibold">{matchResult(match)}</p>
                   <p className="text-xs text-white/55">
-                    {match.competition} {match.stage}, {match.year}
+                    {matchContext(match)}
                   </p>
                   {match.funFact && <p className="mt-1.5 text-sm italic text-white/80">💡 {match.funFact}</p>}
-                </>
+                </div>
               )}
             </li>
           )
@@ -110,10 +111,10 @@ export default function Results({
 
       <div className="flex gap-3">
         <button className={ghostClass} onClick={onPractice}>
-          Practice
+          {t('Practice')}
         </button>
         <button className={ghostClass} onClick={onHome}>
-          Home
+          {t('Home')}
         </button>
       </div>
     </div>

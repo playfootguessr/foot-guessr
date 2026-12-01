@@ -1,3 +1,4 @@
+import { getLang, t } from './lib/i18n'
 import { asset } from './lib/asset'
 import { useEffect, useState } from 'react'
 import { getPlayerImage } from './lib/data'
@@ -11,44 +12,44 @@ function LessonList({ learned, onOpen, onExit }: { learned: string[]; onOpen: (i
   return (
     <div className="animate-rise space-y-4">
       <header>
-        <h2 className="eyebrow">Learn football</h2>
+        <h2 className="eyebrow">{t('Learn football')}</h2>
         <p className="mt-1 text-lg font-semibold leading-snug">
-          No football knowledge needed. Read a short lesson, answer a few questions, move on.
+          {t('No football knowledge needed. Read a short lesson, answer a few questions, move on.')}
         </p>
         <p className="mt-2 text-sm text-white/60">
-          {done} of {lessons.length} lessons done
+          {t('{done} of {all} lessons done', { done, all: lessons.length })}
         </p>
+        {getLang() === 'ar' && <p className="mt-1 text-sm text-gold">{t('Lessons are in English for now.')}</p>}
         <div className="score-track mt-2">
           <div className="score-fill" style={{ width: `${(done / lessons.length) * 100}%`, background: 'var(--color-gold, #fbbf24)' }} />
         </div>
       </header>
       {next && (
         <button className={buttonClass} onClick={() => onOpen(next.id)}>
-          {done === 0 ? 'Start with: ' : 'Continue: '}
-          {next.title}
+          {done === 0 ? t('Start with: {title}', { title: next.title }) : t('Continue: {title}', { title: next.title })}
         </button>
       )}
       <ul className="space-y-2.5">
         {lessons.map((l, i) => (
           <li key={l.id} className="animate-rise" style={{ animationDelay: `${i * 40}ms` }}>
-            <button onClick={() => onOpen(l.id)} className="choice flex items-center gap-3 text-left">
+            <button onClick={() => onOpen(l.id)} className="choice flex items-center gap-3 text-start">
               <span className="text-2xl">{l.emoji}</span>
               <span className="min-w-0 flex-1">
                 <span className="block font-bold">{l.title}</span>
                 <span className="block text-xs font-normal text-white/60">{l.summary}</span>
               </span>
-              {learned.includes(l.id) && <span className="text-lg text-green-400" aria-label="Done">✓</span>}
+              {learned.includes(l.id) && <span className="text-lg text-green-400" aria-label={t('Done')}>✓</span>}
             </button>
           </li>
         ))}
       </ul>
       {done === lessons.length && (
         <p className="card p-4 text-sm text-white/80">
-          You have finished every lesson. Time to try Practice on Easy, or Transfers, and see how much you remember.
+          {t('You have finished every lesson. Time to try Practice on Easy, or Transfers, and see how much you remember.')}
         </p>
       )}
       <button className={ghostClass} onClick={onExit}>
-        Back
+        {t('Back')}
       </button>
     </div>
   )
@@ -89,21 +90,21 @@ function LessonView({
             {correct}/{lesson.quiz.length}
           </p>
           <p className="text-white/70">
-            {passed ? 'Lesson learned. Nice work!' : 'Almost. Read it once more and try again, it only takes a minute.'}
+            {passed ? t('Lesson learned. Nice work!') : t('Almost. Read it once more and try again, it only takes a minute.')}
           </p>
         </section>
         {upcoming && passed && (
           <button className={buttonClass} onClick={() => onOpen(upcoming.id)}>
-            Next: {upcoming.title}
+            {t('Next: {title}', { title: upcoming.title })}
           </button>
         )}
         {!passed && (
           <button className={buttonClass} onClick={() => onOpen(lesson.id)}>
-            Try again
+            {t('Try again')}
           </button>
         )}
         <button className={ghostClass} onClick={onBack}>
-          All lessons
+          {t('All lessons')}
         </button>
       </div>
     )
@@ -123,10 +124,10 @@ function LessonView({
     return (
       <div>
         <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-white/50">
-          {lesson.emoji} {lesson.title} · {step + 1} of {lesson.cards.length}
+          {lesson.emoji} <bdi>{lesson.title}</bdi> · {t('{n} of {total}', { n: step + 1, total: lesson.cards.length })}
         </p>
         {bar}
-        <article key={step} className="card animate-rise space-y-3 p-5">
+        <article key={step} dir="ltr" className="card animate-rise space-y-3 p-5">
           {img && <img src={asset(img.file)} alt={card.player} className="h-52 w-full rounded-2xl object-cover object-top" />}
           <h3 className="text-2xl font-extrabold leading-tight">{card.heading}</h3>
           <p className="text-base leading-relaxed text-white/85">{card.text}</p>
@@ -134,11 +135,11 @@ function LessonView({
         </article>
         <div className="mt-4 space-y-3">
           <button className={buttonClass} onClick={() => setStep(step + 1)}>
-            {step === lesson.cards.length - 1 ? 'Quick check' : 'Next'}
+            {step === lesson.cards.length - 1 ? t('Quick check') : t('Next')}
           </button>
           {step > 0 && (
             <button className={ghostClass} onClick={() => setStep(step - 1)}>
-              Back
+              {t('Back')}
             </button>
           )}
         </div>
@@ -152,10 +153,10 @@ function LessonView({
   return (
     <div>
       <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-white/50">
-        {lesson.emoji} {lesson.title} · question {qi + 1} of {lesson.quiz.length}
+        {lesson.emoji} <bdi>{lesson.title}</bdi> · {t('question {n} of {total}', { n: qi + 1, total: lesson.quiz.length })}
       </p>
       {bar}
-      <h3 className="mb-4 animate-rise text-xl font-bold leading-snug">{q.q}</h3>
+      <h3 dir="ltr" className="mb-4 animate-rise text-xl font-bold leading-snug">{q.q}</h3>
       <ChoiceList
         key={qi}
         options={options}
@@ -169,9 +170,9 @@ function LessonView({
       {picked !== null && (
         <section className="card mt-4 animate-rise space-y-3 p-4">
           <p className={`font-bold ${picked === q.answer ? 'text-green-400' : 'text-coral-bright'}`}>
-            {picked === q.answer ? 'Correct!' : 'Not quite.'}
+            {picked === q.answer ? t('Correct!') : t('Not quite.')}
           </p>
-          <p className="text-sm text-white/80">{q.explain}</p>
+          <p dir="ltr" className="text-sm text-white/80">{q.explain}</p>
           <button
             className={buttonClass}
             onClick={() => {
@@ -179,7 +180,7 @@ function LessonView({
               setStep(step + 1)
             }}
           >
-            {qi === lesson.quiz.length - 1 ? 'See result' : 'Next question'}
+            {qi === lesson.quiz.length - 1 ? t('See result') : t('Next question')}
           </button>
         </section>
       )}

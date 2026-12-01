@@ -1,6 +1,7 @@
+import { ltr, t } from '../lib/i18n'
 import { useState } from 'react'
 import { scoreOrder } from '../lib/scoring'
-import { Reveal, RoundHeader, buttonClass, matchContext, matchTitle } from './shared'
+import { Reveal, RoundHeader, buttonClass, matchTitle } from './shared'
 import type { RoundProps } from './types'
 
 export default function OrderThese({ matches, onComplete }: RoundProps) {
@@ -23,7 +24,7 @@ export default function OrderThese({ matches, onComplete }: RoundProps) {
 
   return (
     <div>
-      <RoundHeader title="Put them in order">Oldest at the top, most recent at the bottom.</RoundHeader>
+      <RoundHeader title={t('Put in order')}>{t('Oldest at the top, most recent at the bottom.')}</RoundHeader>
       <ol className="mb-5 space-y-2.5">
         {order.map((id, i) => {
           const m = byId.get(id)!
@@ -51,17 +52,17 @@ export default function OrderThese({ matches, onComplete }: RoundProps) {
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{matchTitle(m)}</p>
                 <p className="truncate text-xs text-white/60">
-                  {m.competition} {m.stage}
-                  {locked && ` · ${m.date}`}
+                  {ltr(`${m.competition} ${m.stage}`)}
+                  {locked && ` · ${ltr(m.date)}`}
                 </p>
               </div>
               {!locked && (
                 <div className="flex gap-1.5">
-                  <button aria-label="Move up" className={arrow} disabled={i === 0} onClick={() => move(i, i - 1)}>
+                  <button aria-label={t('Move up')} className={arrow} disabled={i === 0} onClick={() => move(i, i - 1)}>
                     ↑
                   </button>
                   <button
-                    aria-label="Move down"
+                    aria-label={t('Move down')}
                     className={arrow}
                     disabled={i === order.length - 1}
                     onClick={() => move(i, i + 1)}
@@ -76,12 +77,12 @@ export default function OrderThese({ matches, onComplete }: RoundProps) {
       </ol>
       {score === null ? (
         <button className={buttonClass} onClick={() => setScore(scoreOrder(order, matches))}>
-          Lock in
+          {t('Lock in')}
         </button>
       ) : (
         <Reveal score={score} matches={correctOrder} onContinue={() => onComplete({ score, answer: order })}>
           <p className="text-sm text-white/70">
-            Correct order: {correctOrder.map((m) => matchContext(m)).join(' → ')}
+            {t('Correct order: {list}', { list: ltr(correctOrder.map((m) => `${m.competition} ${m.stage}, ${m.year}`).join(' → ')) })}
           </p>
         </Reveal>
       )}

@@ -1,3 +1,4 @@
+import { ltr, t } from '../lib/i18n'
 import { useMemo, useState } from 'react'
 import { playerOptions } from '../lib/options'
 import { createRng, hashSeed } from '../lib/rng'
@@ -16,10 +17,10 @@ export default function WhoScored({ matches, allMatches, onComplete }: RoundProp
 
   return (
     <div>
-      <RoundHeader title="Who scored?">
+      <RoundHeader title={t('Who scored?')}>
         {matchResult(match)}
         <p className="text-sm font-normal text-white/60">{matchContext(match)}</p>
-        <p className="mt-2 text-base font-normal">Which of these players scored in this match?</p>
+        <p className="mt-2 text-base font-normal">{t('Which of these players scored in this match?')}</p>
       </RoundHeader>
       <ChoiceList
         options={options.map((o) => ({ value: o, label: o }))}
@@ -34,7 +35,7 @@ export default function WhoScored({ matches, allMatches, onComplete }: RoundProp
           onContinue={() => onComplete({ score, answer: picked })}
         >
           <p className="text-sm text-white/70">
-            Scorers: {match.scorers.map((s) => `${s.player} ${s.minute}'`).join(', ')}
+            {t('Scorers: {list}', { list: ltr(match.scorers.map((s) => `${s.player} ${s.minute}'`).join(', ')) })}
           </p>
         </Reveal>
       )}

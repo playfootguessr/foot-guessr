@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n'
 import { useMemo, useState } from 'react'
 import { distinctVenues } from '../lib/options'
 import { createRng, hashSeed, shuffle } from '../lib/rng'
@@ -16,7 +17,7 @@ export default function NameStadium({ matches, image, allMatches, onComplete }: 
 
   return (
     <div>
-      <RoundHeader title="Name the stadium">Which stadium is this?</RoundHeader>
+      <RoundHeader title={t('Name the stadium')}>{t('Which stadium is this?')}</RoundHeader>
       <RoundPhoto image={image} />
       <ChoiceList
         options={options.map((m) => ({ value: m.id, label: `${m.venue}, ${m.city}` }))}

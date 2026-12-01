@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n'
 import { useMemo, useState } from 'react'
 import { plausibleMatches } from '../lib/options'
 import { createRng, hashSeed, shuffle } from '../lib/rng'
@@ -16,7 +17,7 @@ export default function WhichFinal({ matches, image, allMatches, onComplete }: R
 
   return (
     <div>
-      <RoundHeader title="Which match is this?">Which match does this photo show?</RoundHeader>
+      <RoundHeader title={t('Which match is this?')}>{t('Which match does this photo show?')}</RoundHeader>
       <RoundPhoto image={image} />
       <ChoiceList
         options={options.map((m) => ({ value: m.id, label: `${matchTitle(m)} · ${matchContext(m)}` }))}

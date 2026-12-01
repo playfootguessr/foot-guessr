@@ -1,3 +1,4 @@
+import { ltr, t } from '../lib/i18n'
 import { useState } from 'react'
 import { scoreGuessScore } from '../lib/scoring'
 import { Reveal, RoundHeader, buttonClass, matchContext } from './shared'
@@ -22,10 +23,10 @@ function Stepper({
         {value}
       </p>
       <div className="mt-3 flex justify-center gap-3">
-        <button aria-label={`Decrease ${label}`} className={round} disabled={disabled} onClick={() => onChange(Math.max(0, value - 1))}>
+        <button aria-label={t('Decrease {team}', { team: label })} className={round} disabled={disabled} onClick={() => onChange(Math.max(0, value - 1))}>
           −
         </button>
-        <button aria-label={`Increase ${label}`} className={round} disabled={disabled} onClick={() => onChange(Math.min(20, value + 1))}>
+        <button aria-label={t('Increase {team}', { team: label })} className={round} disabled={disabled} onClick={() => onChange(Math.min(20, value + 1))}>
           +
         </button>
       </div>
@@ -41,27 +42,27 @@ export default function GuessScore({ matches, onComplete }: RoundProps) {
 
   return (
     <div>
-      <RoundHeader title="Guess the score">
-        {match.home} v {match.away}
+      <RoundHeader title={t('Guess the score')}>
+        {ltr(`${match.home} v ${match.away}`)}
         <p className="text-sm font-normal text-white/60">
           {matchContext(match)} · {match.venue}
         </p>
         <p className="mt-2 text-sm font-normal text-white/60">
-          Score at the end of play, including extra time but not penalties.
+          {t('Score at the end of play, including extra time but not penalties.')}
         </p>
       </RoundHeader>
-      <div className="mb-5 flex gap-3">
+      <div dir="ltr" className="mb-5 flex gap-3">
         <Stepper label={match.home} value={home} onChange={setHome} disabled={score !== null} />
         <Stepper label={match.away} value={away} onChange={setAway} disabled={score !== null} />
       </div>
       {score === null ? (
         <button className={buttonClass} onClick={() => setScore(scoreGuessScore({ home, away }, match.score))}>
-          Lock in
+          {t('Lock in')}
         </button>
       ) : (
         <Reveal score={score} matches={[match]} onContinue={() => onComplete({ score, answer: { home, away } })}>
           <p className="text-sm text-white/70">
-            You guessed {home}-{away}.
+            {t('You guessed {guess}.', { guess: ltr(`${home}-${away}`) })}
           </p>
         </Reveal>
       )}

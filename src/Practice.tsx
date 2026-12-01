@@ -1,8 +1,9 @@
+import { t } from './lib/i18n'
 import { useMemo, useRef, useState } from 'react'
 import { ProgressBar, RoundHost } from './Game'
 import { ALL_ROUND_TYPES } from './lib/daily'
 import { images, matches } from './lib/data'
-import type { Difficulty } from './lib/difficulty'
+import { DIFFICULTIES, type Difficulty } from './lib/difficulty'
 import { ROUND_LABELS, competitionGroups, practiceQuestion } from './lib/practice'
 import { createRng } from './lib/rng'
 import { roundPoints } from './lib/timing'
@@ -41,31 +42,31 @@ export default function Practice({ onExit, difficulty }: { onExit: () => void; d
     return (
       <div className="animate-rise space-y-6">
         <section>
-          <h2 className="eyebrow mb-3">Competitions</h2>
+          <h2 className="eyebrow mb-3">{t('Competitions')}</h2>
           <div className="flex flex-wrap gap-2">
-            <Toggle label="Recent (2025–26)" on={recent} onChange={() => setRecent(!recent)} />
-            <Toggle label="Real Madrid & Barcelona" on={featuredClubs} onChange={() => setFeaturedClubs(!featuredClubs)} />
+            <Toggle label={t('Recent (2025–26)')} on={recent} onChange={() => setRecent(!recent)} />
+            <Toggle label={t('Real Madrid & Barcelona')} on={featuredClubs} onChange={() => setFeaturedClubs(!featuredClubs)} />
             {groups.map((g) => (
               <Toggle key={g} label={g} on={competitions.includes(g)} onChange={() => setCompetitions(toggle(competitions, g))} />
             ))}
           </div>
-          <p className="mt-2 text-xs text-white/45">None selected = all.</p>
+          <p className="mt-2 text-xs text-white/45">{t('None selected = all.')}</p>
         </section>
         <section>
-          <h2 className="eyebrow mb-3">Round types</h2>
+          <h2 className="eyebrow mb-3">{t('Round types')}</h2>
           <div className="flex flex-wrap gap-2">
-            {ALL_ROUND_TYPES.map((t) => (
-              <Toggle key={t} label={ROUND_LABELS[t]} on={types.includes(t)} onChange={() => setTypes(toggle(types, t))} />
+            {ALL_ROUND_TYPES.map((type) => (
+              <Toggle key={type} label={t(ROUND_LABELS[type])} on={types.includes(type)} onChange={() => setTypes(toggle(types, type))} />
             ))}
           </div>
-          <p className="mt-2 text-xs text-white/45">None selected = all.</p>
+          <p className="mt-2 text-xs text-white/45">{t('None selected = all.')}</p>
         </section>
         <div className="space-y-3">
           <button className={buttonClass} onClick={start}>
-            Start practice
+            {t('Start practice')}
           </button>
           <button className={ghostClass} onClick={onExit}>
-            Back
+            {t('Back')}
           </button>
         </div>
       </div>
@@ -76,17 +77,16 @@ export default function Practice({ onExit, difficulty }: { onExit: () => void; d
   return (
     <div>
       <div className="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-widest text-white/50">
-        <span>Practice · {difficulty} · round {round}</span>
+        <span>{t('Practice · {difficulty} · round {n}', { difficulty: t(DIFFICULTIES.find((d) => d.id === difficulty)!.label), n: round })}</span>
         <button className="underline" onClick={() => setPlaying(false)}>
-          Filters
+          {t('Filters')}
         </button>
       </div>
       {/* Bars fill in blocks of five rounds; the pill shows the whole session total. */}
       <ProgressBar total={5} scores={scores.slice(Math.floor(scores.length / 5) * 5)} totalPoints={points} />
       {empty || !question ? (
         <p className="text-white/70">
-          No questions match these filters (some round types need more matches or photos than one competition has). Try
-          loosening them.
+          {t('No questions match these filters (some round types need more matches or photos than one competition has). Try loosening them.')}
         </p>
       ) : (
         <RoundHost

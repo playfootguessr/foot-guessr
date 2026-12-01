@@ -1,3 +1,4 @@
+import { t } from './lib/i18n'
 import { useEffect, useMemo, useState } from 'react'
 import { createRng } from './lib/rng'
 
@@ -59,7 +60,7 @@ export function Confetti({ count = 40 }: { count?: number }) {
 export const scoreColor = (s: number) => (s >= 700 ? '#22c55e' : s >= 300 ? '#fbbf24' : '#db5049')
 
 export const verdict = (s: number) =>
-  s >= 1000 ? 'Perfect!' : s >= 700 ? 'Great!' : s >= 300 ? 'Not bad' : s > 0 ? 'Close-ish' : 'Unlucky'
+  t(s >= 1000 ? 'Perfect!' : s >= 700 ? 'Great!' : s >= 300 ? 'Not bad' : s > 0 ? 'Close-ish' : 'Unlucky')
 
 export function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange: () => void }) {
   return (

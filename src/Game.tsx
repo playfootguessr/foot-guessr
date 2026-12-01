@@ -1,3 +1,4 @@
+import { t } from './lib/i18n'
 import { asset } from './lib/asset'
 import { useState } from 'react'
 import { contextImage } from './lib/daily'
@@ -18,7 +19,7 @@ export function RoundHost({ question, onComplete }: { question: Question; onComp
     <>
       {context && (
         <figure className="card mb-4 animate-rise overflow-hidden p-0">
-          <img src={asset(context.file)} alt="The match venue" className="h-40 w-full object-cover md:h-56" />
+          <img src={asset(context.file)} alt={t('The match venue')} className="h-40 w-full object-cover md:h-56" />
           <figcaption className="px-3 py-1.5 text-[10px] text-white/50">
             Photo: {context.author} ·{' '}
             <a className="underline" href={context.sourceUrl} target="_blank" rel="noreferrer">
@@ -56,7 +57,7 @@ export function ProgressBar({ total, scores, totalPoints }: { total: number; sco
           />
         ))}
       </div>
-      <span className="card px-3 py-1 text-sm font-bold">
+      <span dir="ltr" className="card px-3 py-1 text-sm font-bold">
         <span className="text-gold">★</span> {points.toLocaleString('en-US')}
       </span>
     </div>
@@ -86,7 +87,7 @@ export default function Game({
   return (
     <div>
       <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-white/50">
-        Round {index + 1} of {questions.length}
+        {t('Round {n} of {total}', { n: index + 1, total: questions.length })}
       </p>
       <ProgressBar
         total={questions.length}
