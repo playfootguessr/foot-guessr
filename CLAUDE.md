@@ -136,3 +136,6 @@ Run it after every data change. The script lives in `/scripts` because it uses t
 ## Conventions
 - Keep game logic (scoring, daily picker) in pure functions under `src/lib/` with unit tests (Vitest).
 - Content is data, not code: adding a match or image should never require touching components.
+
+## Test before live
+Every change is built on a branch, never straight on `main`. Run `npm run staging` (tests, build, then the production build served at http://localhost:4173/), then `npm run staging:shots` (Playwright screenshots into the git-ignored `staging-shots/`), review the screenshots and show them to the owner. Only after the owner approves is anything pushed or merged to `main` (a push deploys). Playwright is a devDependency used by that script only; the game itself still has no backend and no test hooks. `npm test` uses the `vmThreads` pool in `vite.config.ts` because the default pools crash on Node 26.

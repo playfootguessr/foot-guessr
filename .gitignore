@@ -27,3 +27,6 @@ dist-ssr
 *.pdf
 scripts/verify-report.md
 .claude/
+
+# Staging screenshots (never committed)
+staging-shots/
