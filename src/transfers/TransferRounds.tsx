@@ -1,7 +1,7 @@
 import { t } from '../lib/i18n'
 import { asset } from '../lib/asset'
-import { useMemo, useState } from 'react'
-import { type Difficulty, faceCrop, feeTolerance, showPortraitHint } from '../lib/difficulty'
+import { useEffect, useMemo, useState } from 'react'
+import { type Difficulty, faceCrop, feeTolerance, scoreFace, showPortraitHint } from '../lib/difficulty'
 import { getPlayerImage, getTransfer } from '../lib/data'
 import { feeFromSlider, formatFee, scoreFee, sliderFromFee, SLIDER_MAX, transferLine } from '../lib/transfers'
 import { ChoiceList, PhotoCredit, Reveal, RoundHeader, buttonClass } from '../rounds/shared'
@@ -155,36 +155,60 @@ export function TransferPlayer({ question, difficulty, onComplete }: Props) {
   )
 }
 
-/** Who is this?: only the top of the head and face, cropped tighter and greyer as difficulty rises. */
+/**
+ * Who is this?: starts as a very tight crop of part of the face and widens every few seconds.
+ * Each stage shown costs points (like lineup-reveal), so early recognition is worth the most.
+ */
 export function TransferFace({ question, difficulty, onComplete }: Props) {
   const move = getTransfer(question.transferId)
   const img = getPlayerImage(move.player)!
-  const { zoom, grey } = faceCrop(difficulty)
+  const { zooms, stepMs, penalty, grey } = faceCrop(difficulty)
   const options = useMemo(
     () => (question.options ?? []).map((id) => ({ value: id, label: getTransfer(id).player })),
     [question.options],
   )
+  const [stage, setStage] = useState(0)
   const [picked, setPicked] = useState<string | null>(null)
-  const score = picked === null ? null : picked === move.id ? 1000 : 0
+  const [score, setScore] = useState<number | null>(null)
+
+  useEffect(() => {
+    if (picked !== null || stage >= zooms.length - 1) return
+    const id = setTimeout(() => setStage((s) => s + 1), stepMs)
+    return () => clearTimeout(id)
+  }, [stage, picked, zooms.length, stepMs])
+
+  const pick = (id: string) => {
+    setPicked(id)
+    setScore(scoreFace(id === move.id, stage, difficulty))
+  }
+  // After the answer the whole photo is shown.
+  const done = picked !== null
   return (
     <div>
-      <RoundHeader title={t('Who is this?')}>{t('Name the player from the face.')}</RoundHeader>
+      <RoundHeader title={t('Who is this?')}>
+        {t('Name the player from the face.')}
+        <p className="text-sm font-normal text-white/60">{t('The photo widens every few seconds. Each step costs points.')}</p>
+      </RoundHeader>
       <figure className="card mb-4 aspect-square animate-rise overflow-hidden p-0">
         <img
           src={asset(img.file)}
-          alt={t('Footballer to identify')}
+          alt={done ? move.player : t('Footballer to identify')}
           className="h-full w-full object-cover"
           style={{
             objectPosition: '50% 12%',
-            transform: `scale(${zoom})`,
-            transformOrigin: '50% 18%',
-            filter: grey ? 'grayscale(1) contrast(1.1)' : undefined,
+            transform: `scale(${done ? 1 : zooms[stage]})`,
+            transformOrigin: '50% 24%',
+            transition: 'transform 0.9s ease-out, filter 0.9s ease-out',
+            filter: grey && !done ? 'grayscale(1) contrast(1.1)' : undefined,
           }}
         />
       </figure>
-      <ChoiceList options={options} correct={move.id} picked={picked} onPick={setPicked} />
+      <p className="mb-3 text-center text-xs text-white/50" dir="ltr">
+        {t('Step {n} of {total} (−{penalty} per step)', { n: stage + 1, total: zooms.length, penalty })}
+      </p>
+      <ChoiceList options={options} correct={move.id} picked={picked} onPick={pick} />
       {score !== null && (
-        <Reveal score={score} matches={[]} onContinue={() => onComplete({ score, answer: picked })}>
+        <Reveal score={score} matches={[]} onContinue={() => onComplete({ score, answer: { picked, stage } })}>
           <TransferFacts move={move} />
         </Reveal>
       )}

@@ -29,8 +29,8 @@ function TimerBar({ limitMs, startedAt, locked }: { limitMs: number; startedAt: 
   const color = left > 0.5 ? '#34d399' : left > 0.2 ? '#fbbf24' : '#db5049'
   return (
     <div className="mb-4 flex items-center gap-3" role="timer" aria-label={t('Time for this question')}>
-      <span dir="ltr" className="w-14 text-sm font-bold tabular-nums" style={{ color }}>
-        {locked ? '⏱' : '⚡'} {(elapsed / 1000).toFixed(locked ? 1 : 0)}s
+      <span dir="ltr" className={`w-14 text-sm font-bold tabular-nums ${!locked && limitMs - elapsed <= 5000 ? 'animate-pulse' : ''}`} style={{ color }}>
+        {locked ? '⏱' : '⚡'} {locked ? (elapsed / 1000).toFixed(1) : Math.ceil((limitMs - elapsed) / 1000)}s
       </span>
       <div className="score-track flex-1">
         <div className="score-fill" style={{ width: `${left * 100}%`, background: color, transition: locked ? 'none' : 'width 0.1s linear' }} />

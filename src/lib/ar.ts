@@ -13,7 +13,7 @@ export const AR: Record<string, string> = {
   Hard: 'صعب',
   'Famous matches and moves, forgiving fee scoring, player photos.': 'مباريات وانتقالات مشهورة، وتنقيط متسامح للأسعار، مع صور اللاعبين.',
   'Everything, standard scoring.': 'كل المحتوى بتنقيط عادي.',
-  'No famous headline moves, strict fee scoring, no photo hints.': 'بدون الانتقالات المشهورة، وتنقيط صارم للأسعار، وبدون صور مساعدة.',
+  'No famous headline moves, strict fee scoring, no photo hints, black-and-white face crops that start tiny and widen slowly.': 'بدون الانتقالات المشهورة، وتنقيط صارم للأسعار، وبدون صور مساعدة، وصور وجوه بالأبيض والأسود تبدأ صغيرة جدًا وتتسع ببطء.',
   'Applies to Practice and Transfers. Daily is the same for everyone.': 'يسري على التدريب والانتقالات. التحدي اليومي واحد للجميع.',
   Daily: 'التحدي اليومي',
   "Done · {total} / {max}. Tap to see your result": 'أنهيته · {total} / {max}. اضغط لرؤية نتيجتك',
@@ -141,6 +141,8 @@ export const AR: Record<string, string> = {
   'Reported fee: {fee}.': 'القيمة المعلنة: {fee}.',
   'Who is this?': 'من هذا؟',
   'Name the player from the face.': 'تعرّف على اللاعب من وجهه.',
+  'The photo widens every few seconds. Each step costs points.': 'تتسع الصورة كل بضع ثوانٍ، وكل خطوة تكلّفك نقاطًا.',
+  'Step {n} of {total} (−{penalty} per step)': 'الخطوة {n} من {total} (−{penalty} لكل خطوة)',
   'Footballer to identify': 'لاعب للتعرّف عليه',
 
   // Learn

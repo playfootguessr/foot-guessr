@@ -25,9 +25,9 @@ export function scoreGuessScore(guess: Score, actual: Score): number {
 
 /**
  * guess-number: linear in percentage error. 0% error = 1000,
- * `tolerance` (default 50%) or more = 0.
+ * `tolerance` (default 35%) or more = 0.
  */
-export function scoreNumber(guess: number, actual: number, tolerance = 0.5): number {
+export function scoreNumber(guess: number, actual: number, tolerance = 0.35): number {
   if (actual === 0) return guess === 0 ? MAX_SCORE : 0
   const pct = Math.abs(guess - actual) / Math.abs(actual)
   return Math.round(MAX_SCORE * clamp(1 - pct / tolerance, 0, 1))

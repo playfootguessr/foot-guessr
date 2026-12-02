@@ -5,10 +5,11 @@ import transfersJson from '../data/transfers.json'
 import type { Transfer } from '../types'
 import { getPlayerImage, playerImages } from './data'
 import { createRng } from './rng'
-import { LEAGUES, focusTransfers, transferLeagues } from './leagues'
-import { DIFFICULTIES, feeTolerance, matchesFor, transfersFor } from './difficulty'
+import { leagueOf as leagueOfClub, LEAGUES, focusTransfers, transferLeagues } from './leagues'
+import { DIFFICULTIES, faceCrop, feeTolerance, scoreFace, matchesFor, transfersFor } from './difficulty'
 import { matches } from './data'
-import { CLUB_POOL, feeFromSlider, pickTransferSession, scoreFee, sliderFromFee } from './transfers'
+import { limitMs } from './timing'
+import { clubOptions, playerOptions, CLUB_POOL, feeFromSlider, pickTransferSession, scoreFee, sliderFromFee } from './transfers'
 
 const transfers = transfersJson as Transfer[]
 const hasPhoto = (p: string) => !!getPlayerImage(p)
@@ -131,5 +132,50 @@ describe('leagues and recent focus', () => {
     const t = transfers.find((x) => x.id === 'barcola-liverpool-2026')!
     expect(transferLeagues(t).sort()).toEqual(['Ligue 1', 'Premier League'])
     expect(LEAGUES).toContain('Saudi Pro League')
+  })
+})
+
+
+describe('face reveal', () => {
+  it('starts tight, widens every step and gets tighter with difficulty', () => {
+    for (const { id } of DIFFICULTIES) {
+      const { zooms } = faceCrop(id)
+      expect(zooms[0]).toBeGreaterThanOrEqual(3.5)
+      for (let i = 1; i < zooms.length; i++) expect(zooms[i]).toBeLessThan(zooms[i - 1])
+    }
+    expect(faceCrop('hard').zooms[0]).toBeGreaterThan(faceCrop('normal').zooms[0])
+    expect(faceCrop('normal').zooms[0]).toBeGreaterThan(faceCrop('easy').zooms[0])
+    expect(faceCrop('hard').grey).toBe(true)
+  })
+  it('the clock covers every step', () => {
+    for (const { id } of DIFFICULTIES) {
+      const c = faceCrop(id)
+      expect(limitMs('transfer-face')).toBe(c.zooms.length * c.stepMs)
+    }
+  })
+  it('costs points per step and never rewards a wrong answer', () => {
+    expect(scoreFace(true, 0, 'normal')).toBe(1000)
+    expect(scoreFace(true, 3, 'normal')).toBe(700)
+    expect(scoreFace(true, 5, 'hard')).toBe(400)
+    expect(scoreFace(false, 0, 'easy')).toBe(0)
+    expect(scoreFace(true, 2, 'hard')).toBeLessThan(scoreFace(true, 2, 'easy'))
+  })
+})
+
+describe('plausible distractors', () => {
+  it('club options stay in the buying club league', () => {
+    const t = transfers.find((x) => x.id === 'wirtz-liverpool-2025')!
+    for (let seed = 0; seed < 50; seed++) {
+      const o = clubOptions(t, createRng(seed))
+      expect(o.filter((c) => leagueOfClub(c) === 'Premier League').length).toBeGreaterThanOrEqual(3)
+    }
+  })
+  it('player options prefer the same position', () => {
+    const t = transfers.find((x) => x.id === 'wirtz-liverpool-2025')!
+    for (let seed = 0; seed < 50; seed++) {
+      const ids = playerOptions(t, transfers, createRng(seed))
+      const same = ids.filter((id) => transfers.find((x) => x.id === id)!.position === t.position)
+      expect(same.length).toBe(4)
+    }
   })
 })

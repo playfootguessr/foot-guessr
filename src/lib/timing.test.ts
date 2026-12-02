@@ -7,7 +7,7 @@ describe('timeBonus', () => {
     expect(timeBonus(1000, 20_000, 20_000)).toBe(0)
     expect(timeBonus(1000, 90_000, 20_000)).toBe(0)
   })
-  it('halves at half the time', () => expect(timeBonus(1000, 10_000, 20_000)).toBe(50))
+  it('is curved: half the time left is worth about a third', () => expect(timeBonus(1000, 10_000, 20_000)).toBe(35))
   it('never rewards a wrong answer', () => expect(timeBonus(0, 100, 20_000)).toBe(0))
   it('scales with accuracy', () => expect(timeBonus(500, 0, 20_000)).toBe(50))
   it('has no bonus when the round has no timer', () => expect(timeBonus(1000, 0, null)).toBe(0))
@@ -20,7 +20,7 @@ describe('limits and totals', () => {
   it('every round type has a limit entry, and lineup-reveal has none', () => {
     expect(Object.keys(TIME_LIMITS_S)).toHaveLength(12)
     expect(limitMs('lineup-reveal')).toBeNull()
-    expect(limitMs('who-scored')).toBe(15_000)
+    expect(limitMs('who-scored')).toBe(10_000)
   })
   it('adds the bonus to the score', () => {
     expect(roundPoints({ score: 1000, bonus: 80 })).toBe(1080)
