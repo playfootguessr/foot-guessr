@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "verify": "node scripts/verify.mjs",
     "staging": "npm test && npm run build && echo Staging build ready: http://localhost:4173/ && vite preview --port 4173 --strictPort --host",
-    "staging:shots": "node scripts/staging-shots.mjs"
+    "staging:shots": "node scripts/staging-shots.mjs",
+    "okf:check": "node scripts/okf/check.mjs"
   },
   "dependencies": {
     "leaflet": "^1.9.4",

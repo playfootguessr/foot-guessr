@@ -26,7 +26,8 @@ dist-ssr
 # Private notes and generated files
 *.pdf
 scripts/verify-report.md
-.claude/
+.claude/*
+!.claude/settings.json
 
 # Staging screenshots (never committed)
 staging-shots/

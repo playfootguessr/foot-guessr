@@ -139,3 +139,10 @@ Run it after every data change. The script lives in `/scripts` because it uses t
 
 ## Test before live
 Every change is built on a branch, never straight on `main`. Run `npm run staging` (tests, build, then the production build served at http://localhost:4173/), then `npm run staging:shots` (Playwright screenshots into the git-ignored `staging-shots/`), review the screenshots and show them to the owner. Only after the owner approves is anything pushed or merged to `main` (a push deploys). Playwright is a devDependency used by that script only; the game itself still has no backend and no test hooks. `npm test` uses the `vmThreads` pool in `vite.config.ts` because the default pools crash on Node 26.
+
+## Knowledge base (OKF)
+`knowledge/` is an Open Knowledge Format v0.3 bundle (architecture, rounds, systems, data schemas, workflows, decisions), derived from the code and linked to source files. It does not repeat this file.
+- Read `knowledge/index.md` before significant changes.
+- In the same change as any code, architecture, data schema or business-logic change, update the matching concept and add a line to its `log.md` (newest date first).
+- Run `npm run okf:check` (official validator in strict mode, resource paths, staleness, duplicate titles, unlinked concepts). It needs Python and `pip install pyyaml`.
+- `.claude/settings.json` has a non-blocking hook (`scripts/okf/hook.mjs`) that reminds you which concept to update after edits in `src/` or `scripts/`, and runs the check after edits in `knowledge/`.
