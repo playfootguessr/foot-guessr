@@ -41,6 +41,15 @@ body::before {
   animation: drift 22s ease-in-out infinite alternate;
 }
 
+@keyframes season-float {
+  50% {
+    transform: translateY(-10px) rotate(4deg);
+  }
+}
+.season-float {
+  animation: season-float 4s ease-in-out infinite;
+}
+
 @keyframes shimmer {
   to {
     background-position: -200% 0;

@@ -17,10 +17,12 @@ import Learn from './Learn'
 import { lessons } from './lib/learn'
 import { MAX_ROUND_POINTS, roundPoints } from './lib/timing'
 import Transfers from './Transfers'
+import Season from './Season'
+import { endings } from './lib/season'
 import { Facts, NextDaily, RotatingLine } from './HomeLive'
 import { DIFFICULTIES, type Difficulty } from './lib/difficulty'
 
-type View = 'home' | 'daily' | 'results' | 'practice' | 'transfers' | 'learn' | 'room'
+type View = 'home' | 'daily' | 'results' | 'practice' | 'transfers' | 'learn' | 'room' | 'season'
 
 function loadDaily(key: string): { questions: Question[] } | { error: string } {
   try {
@@ -316,6 +318,13 @@ export default function App() {
             badge={learned.length === 0 ? t('START HERE') : undefined}
             onClick={() => setView('learn')}
           />
+          <ModeCard
+            title={t('One season')}
+            subtitle={progress.season?.best ? t('Best ending: {ending}', { ending: endings.find((e) => e.id === progress.season?.best)?.label ?? '' }) : t('A fictional career story. Ten choices, one season.')}
+            delay={480}
+            badge={t('NEW')}
+            onClick={() => setView('season')}
+          />
           </div>
         </div>
       )}
@@ -336,6 +345,20 @@ export default function App() {
 
           {view === 'learn' && <Learn learned={learned} onLearned={markLearned} onExit={() => setView('home')} />}
 
+          {view === 'season' && (
+            <Season
+              best={progress.season?.best}
+              onExit={() => setView('home')}
+              onFinished={(id) => {
+                const order = ['youth', 'squad', 'rising', 'rep', 'fans', 'form', 'legend']
+                const prev = progress.season
+                const best = prev?.best && order.indexOf(prev.best) > order.indexOf(id) ? prev.best : id
+                const next = { ...progress, season: { plays: (prev?.plays ?? 0) + 1, best } }
+                saveProgress(next)
+                setProgress(next)
+              }}
+            />
+          )}
           {view === 'transfers' && <Transfers onExit={() => setView('home')} difficulty={difficulty} />}
         </div>
       )}

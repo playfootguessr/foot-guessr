@@ -13,6 +13,8 @@ export type GameEvent =
   | 'challenge-opened'
   | 'transfers-finished'
   | 'transfers-shared'
+  | 'season-finished'
+  | 'season-shared'
 
 type Counter = { count?: (v: { path: string; title: string; event: true }) => void }
 

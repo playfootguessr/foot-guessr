@@ -75,7 +75,9 @@ export default function Game({
   const [index, setIndex] = useState(0)
   const [results, setResults] = useState<RoundResult[]>([])
 
-  useEffect(() => window.scrollTo(0, 0), [index])
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [index])
 
   const complete = (r: RoundResult) => {
     const next = [...results, r]
