@@ -1,15 +1,23 @@
 import { t } from './lib/i18n'
 import { asset } from './lib/asset'
-import { useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { contextImage } from './lib/daily'
 import { getImage, getMatch, images as allImages, matches as allMatches } from './lib/data'
-import { roundComponents } from './rounds/registry'
+import { loadMapYear, roundComponents } from './rounds/registry'
 import type { Question, RoundResult } from './types'
 import { limitMs, roundPoints } from './lib/timing'
 import { TimedRound } from './timer'
 import { scoreColor } from './ui'
 import { hotStreak } from './lib/rank'
 import { ROUND_LABELS } from './lib/practice'
+
+/** Warms the browser cache with the photos a question will show. */
+function preloadImages(q: Question | undefined) {
+  if (!q) return
+  const match = getMatch((q.matchIds ?? [q.matchId])[0])
+  const files = [q.imageId ? getImage(q.imageId)?.file : undefined, contextImage(q.type, match, allImages)?.file]
+  for (const f of files) if (f) new Image().src = asset(f)
+}
 
 /** Renders one question with the right round component. Key it by round index. */
 export function RoundHost({ question, onComplete }: { question: Question; onComplete: (r: RoundResult) => void }) {
@@ -33,13 +41,15 @@ export function RoundHost({ question, onComplete }: { question: Question; onComp
       )}
       <TimedRound limitMs={limitMs(question.type)} onComplete={onComplete}>
         {(done) => (
-          <Round
-            question={question}
-            matches={matches}
-            image={question.imageId ? getImage(question.imageId) : undefined}
-            allMatches={allMatches}
-            onComplete={done}
-          />
+          <Suspense fallback={<p className="py-10 text-center text-white/65">{t('Loading…')}</p>}>
+            <Round
+              question={question}
+              matches={matches}
+              image={question.imageId ? getImage(question.imageId) : undefined}
+              allMatches={allMatches}
+              onComplete={done}
+            />
+          </Suspense>
         )}
       </TimedRound>
     </div>
@@ -83,6 +93,12 @@ export default function Game({
 }) {
   const [index, setIndex] = useState(0)
   const [results, setResults] = useState<RoundResult[]>([])
+
+  // While the player answers this round, fetch the next round's photo and, if a map round is coming, its code.
+  useEffect(() => {
+    preloadImages(questions[index + 1])
+    if (questions.some((q, i) => i > index && q.type === 'map-year')) void loadMapYear()
+  }, [questions, index])
 
   const complete = (r: RoundResult) => {
     const next = [...results, r]

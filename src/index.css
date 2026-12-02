@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@import 'leaflet/dist/leaflet.css';
 
 /* Self-hosted, subsetted fonts (SIL Open Font License): no request to a font service. */
 @font-face {

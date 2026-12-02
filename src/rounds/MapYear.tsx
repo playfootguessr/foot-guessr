@@ -1,5 +1,6 @@
 import { t } from '../lib/i18n'
 import { useEffect, useState } from 'react'
+import 'leaflet/dist/leaflet.css'
 import { CircleMarker, MapContainer, Polyline, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import { haversineKm, scoreMapYear } from '../lib/scoring'
 import { Reveal, RoundHeader, RoundPhoto, buttonClass } from './shared'
