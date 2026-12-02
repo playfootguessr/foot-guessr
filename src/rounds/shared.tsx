@@ -1,6 +1,6 @@
 import { ltr, t } from '../lib/i18n'
 import { asset } from '../lib/asset'
-import { type ReactNode, useEffect } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { useRoundTimer } from '../timer'
 import type { Match, MatchImage } from '../types'
 import { Confetti, CountUp, scoreColor, verdict } from '../ui'
@@ -66,12 +66,15 @@ export function Reveal({
   score,
   matches,
   image,
+  headline,
   children,
   onContinue,
 }: {
   score: number
   matches: Match[]
   image?: MatchImage
+  /** One line shown in the collapsed sheet (defaults to the first match's result). */
+  headline?: string
   children?: ReactNode
   onContinue: () => void
 }) {
@@ -80,45 +83,77 @@ export function Reveal({
   const lock = timer?.lock
   useEffect(() => lock?.(score), [lock, score])
   const bonus = timer?.locked?.bonus
+  const [open, setOpen] = useState(false)
+  const line = headline ?? (matches[0] ? matchResult(matches[0]) : null)
+  const hasMore = Boolean(children) || matches.length > 0
+  // A bottom sheet: the score, the one-line answer and Next are always on screen, so nobody has to scroll
+  // past the options to see the result. The long explanation sits behind "Details".
   return (
-    <section className="card mt-6 animate-rise space-y-3 p-4">
-      {score >= 900 && <Confetti />}
-      <div className="flex items-end justify-between">
-        <p dir="ltr" className="text-4xl font-extrabold leading-none" style={{ color }}>
-          <CountUp to={score} ms={700} />
-          <span className="ml-1 text-base font-medium text-white/50">/ 1000</span>
-        </p>
-        <p className="animate-pop text-sm font-bold" style={{ color }}>
-          {verdict(score)}
-        </p>
-      </div>
-      <div className="score-track">
-        <div className="score-fill" style={{ width: `${score / 10}%`, background: color }} />
-      </div>
-      {timer?.locked && (
-        <p className="text-sm font-semibold" style={{ color: bonus ? '#fbbf24' : undefined }}>
-          {bonus
-            ? t('⚡ Speed bonus +{bonus} · answered in {seconds}s', { bonus, seconds: (timer.locked.elapsedMs / 1000).toFixed(1) })
-            : score > 0
-              ? t('⏱ {seconds}s, too slow for a bonus', { seconds: (timer.locked.elapsedMs / 1000).toFixed(1) })
-              : null}
-        </p>
-      )}
-      {children}
-      {image && <PhotoCredit image={image} />}
-      {matches.map((m) => (
-        <div key={m.id} className="data-text text-sm text-white/70">
-          <p className="font-semibold text-white">{matchResult(m)}</p>
-          <p>
-            {matchContext(m)} · {m.venue}, {m.city}
-          </p>
-          {m.funFact && <p className="mt-1 italic text-white/85">💡 {m.funFact}</p>}
+    <>
+      <div aria-hidden className={open ? 'h-[60vh]' : 'h-48'} />
+      <section
+        className="fixed inset-x-0 bottom-0 z-30 animate-rise px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        aria-live="polite"
+      >
+        <div
+          className="card mx-auto max-w-md space-y-2 p-3 md:max-w-2xl"
+          style={{ background: 'rgba(9, 14, 28, 0.97)', boxShadow: '0 -8px 30px rgba(0,0,0,.45)' }}
+        >
+          {score >= 900 && <Confetti />}
+          <div className="flex items-end justify-between">
+            <p dir="ltr" className="text-3xl font-extrabold leading-none" style={{ color }}>
+              <CountUp to={score} ms={700} />
+              <span className="ml-1 text-sm font-medium text-white/50">/ 1000</span>
+            </p>
+            <p className="animate-pop text-sm font-bold" style={{ color }}>
+              {verdict(score)}
+            </p>
+          </div>
+          <div className="score-track">
+            <div className="score-fill" style={{ width: `${score / 10}%`, background: color }} />
+          </div>
+          {timer?.locked && (
+            <p className="text-xs font-semibold" style={{ color: bonus ? '#fbbf24' : undefined }}>
+              {bonus
+                ? t('⚡ Speed bonus +{bonus} · answered in {seconds}s', { bonus, seconds: (timer.locked.elapsedMs / 1000).toFixed(1) })
+                : score > 0
+                  ? t('⏱ {seconds}s, too slow for a bonus', { seconds: (timer.locked.elapsedMs / 1000).toFixed(1) })
+                  : null}
+            </p>
+          )}
+          {line && <p className="data-text line-clamp-2 text-sm font-semibold text-white">{line}</p>}
+          {image && <div className="text-[10px] leading-tight text-white/60"><PhotoCredit image={image} /></div>}
+          {open && (
+            <div className="max-h-[38vh] space-y-2 overflow-y-auto border-t border-white/10 pt-2">
+              {children}
+              {matches.map((m) => (
+                <div key={m.id} className="data-text text-sm text-white/70">
+                  <p>
+                    {matchContext(m)} · {m.venue}, {m.city}
+                  </p>
+                  {m.funFact && <p className="mt-1 italic text-white/85">💡 {m.funFact}</p>}
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="flex gap-2">
+            {hasMore && (
+              <button
+                type="button"
+                className="min-h-11 rounded-xl border border-white/15 px-4 text-sm font-semibold text-white/80"
+                aria-expanded={open}
+                onClick={() => setOpen((v) => !v)}
+              >
+                {open ? t('Less') : t('Details')}
+              </button>
+            )}
+            <button className={`${buttonClass} flex-1`} onClick={onContinue}>
+              {t('Next')}
+            </button>
+          </div>
         </div>
-      ))}
-      <button className={buttonClass} onClick={onContinue}>
-        {t('Next')}
-      </button>
-    </section>
+      </section>
+    </>
   )
 }
 

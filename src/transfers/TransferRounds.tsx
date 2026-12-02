@@ -70,7 +70,7 @@ export function TransferFee({ question, difficulty, onComplete }: Props) {
           {t('Lock in')}
         </button>
       ) : (
-        <Reveal score={score} matches={[]} onContinue={() => onComplete({ score, answer: guess })}>
+        <Reveal score={score} matches={[]} headline={t('Answer: {answer} · you said {guess}', { answer: formatFee(move.fee), guess: formatFee(guess) })} onContinue={() => onComplete({ score, answer: guess })}>
           <p className="text-sm text-white/70">
             {t('Answer: {answer} · you said {guess}', { answer: formatFee(move.fee), guess: formatFee(guess) })}
           </p>
@@ -100,7 +100,7 @@ function Choice({
       {portrait && showPortraitHint(difficulty) && <Portrait move={move} />}
       <ChoiceList options={options} correct={correct} picked={picked} onPick={setPicked} />
       {score !== null && (
-        <Reveal score={score} matches={[]} onContinue={() => onComplete({ score, answer: picked })}>
+        <Reveal score={score} matches={[]} headline={`${move.player} · ${transferLine(move)}`} onContinue={() => onComplete({ score, answer: picked })}>
           <TransferFacts move={move} />
         </Reveal>
       )}
@@ -208,7 +208,7 @@ export function TransferFace({ question, difficulty, onComplete }: Props) {
       </p>
       <ChoiceList options={options} correct={move.id} picked={picked} onPick={pick} />
       {score !== null && (
-        <Reveal score={score} matches={[]} onContinue={() => onComplete({ score, answer: { picked, stage } })}>
+        <Reveal score={score} matches={[]} headline={`${move.player} · ${transferLine(move)}`} onContinue={() => onComplete({ score, answer: { picked, stage } })}>
           <TransferFacts move={move} />
         </Reveal>
       )}

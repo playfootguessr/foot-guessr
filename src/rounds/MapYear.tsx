@@ -79,6 +79,7 @@ export default function MapYear({ matches, image, onComplete }: RoundProps) {
           score={result.score}
           matches={[match]}
           image={image}
+          headline={t('{km} km away · year off by {years}', { km: Math.round(result.km).toLocaleString('en-GB'), years: Math.abs(year - match.year) })}
           onContinue={() => onComplete({ score: result.score, answer: { pin, year } })}
         >
           <p className="text-sm text-white/70">

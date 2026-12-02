@@ -80,7 +80,7 @@ export default function OrderThese({ matches, onComplete }: RoundProps) {
           {t('Lock in')}
         </button>
       ) : (
-        <Reveal score={score} matches={correctOrder} onContinue={() => onComplete({ score, answer: order })}>
+        <Reveal score={score} matches={correctOrder} headline={t('Correct order: {list}', { list: ltr(correctOrder.map((m) => String(m.year)).join(' → ')) })} onContinue={() => onComplete({ score, answer: order })}>
           <p className="text-sm text-white/70">
             {t('Correct order: {list}', { list: ltr(correctOrder.map((m) => `${m.competition} ${m.stage}, ${m.year}`).join(' → ')) })}
           </p>

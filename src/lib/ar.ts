@@ -41,6 +41,8 @@ export const AR: Record<string, string> = {
   '⏱ {seconds}s, too slow for a bonus': '⏱ {seconds} ث، لا مكافأة سرعة',
   'Time for this question': 'وقت هذا السؤال',
   Next: 'التالي',
+  Details: 'التفاصيل',
+  Less: 'أقل',
   'Lock in': 'تأكيد الإجابة',
   Back: 'رجوع',
   Home: 'الرئيسية',
