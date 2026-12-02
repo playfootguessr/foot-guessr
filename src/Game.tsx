@@ -20,7 +20,7 @@ export function RoundHost({ question, onComplete }: { question: Question; onComp
       {context && (
         <figure className="card mb-4 animate-rise overflow-hidden p-0">
           <img src={asset(context.file)} alt={t('The match venue')} className="h-40 w-full object-cover md:h-56" />
-          <figcaption className="px-3 py-1.5 text-[10px] text-white/50">
+          <figcaption className="px-3 py-1.5 text-[11px] text-white/70">
             Photo: {context.author} ·{' '}
             <a className="underline" href={context.sourceUrl} target="_blank" rel="noreferrer">
               {context.license}, Wikimedia Commons

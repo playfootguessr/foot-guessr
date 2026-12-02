@@ -50,7 +50,7 @@ export default function Practice({ onExit, difficulty }: { onExit: () => void; d
               <Toggle key={g} label={g} on={competitions.includes(g)} onChange={() => setCompetitions(toggle(competitions, g))} />
             ))}
           </div>
-          <p className="mt-2 text-xs text-white/45">{t('None selected = all.')}</p>
+          <p className="mt-2 text-xs text-white/65">{t('None selected = all.')}</p>
         </section>
         <section>
           <h2 className="eyebrow mb-3">{t('Round types')}</h2>
@@ -59,7 +59,7 @@ export default function Practice({ onExit, difficulty }: { onExit: () => void; d
               <Toggle key={type} label={t(ROUND_LABELS[type])} on={types.includes(type)} onChange={() => setTypes(toggle(types, type))} />
             ))}
           </div>
-          <p className="mt-2 text-xs text-white/45">{t('None selected = all.')}</p>
+          <p className="mt-2 text-xs text-white/65">{t('None selected = all.')}</p>
         </section>
         <div className="space-y-3">
           <button className={buttonClass} onClick={start}>

@@ -78,12 +78,12 @@ function ModeCard({
         <p className="text-sm text-white/80">{subtitle}</p>
       </div>
       {collage && (
-        <span className="absolute bottom-1 end-3 max-w-[60%] truncate text-[9px] text-white/40">
+        <span className="absolute bottom-1 end-3 max-w-[60%] truncate text-[11px] text-white/75">
           {t('Photos: {authors}', { authors: [...new Set(collage.map((c) => c.author))].join(', ') })} · CC BY-SA
         </span>
       )}
       {image && (
-        <span className="absolute bottom-1 end-3 max-w-[60%] truncate text-[9px] text-white/40">
+        <span className="absolute bottom-1 end-3 max-w-[60%] truncate text-[11px] text-white/75">
           {t('Photo: {author}', { author: image.author })} · {image.license}
         </span>
       )}
@@ -179,7 +179,7 @@ export default function App() {
             <button
               onClick={switchLang}
               lang={lang === 'ar' ? 'en' : 'ar'}
-              className="card px-3 py-1.5 text-sm font-semibold text-white/80 active:scale-95"
+              className="card min-h-11 px-3 py-1.5 text-sm font-semibold text-white/80 active:scale-95"
             >
               {lang === 'ar' ? 'English' : 'العربية'}
             </button>
@@ -224,7 +224,7 @@ export default function App() {
                   role="radio"
                   aria-checked={difficulty === d.id}
                   onClick={() => setDifficulty(d.id)}
-                  className={`flex-1 rounded-full px-3 py-2 text-sm font-bold transition active:scale-95 ${
+                  className={`min-h-11 flex-1 rounded-full px-3 py-2 text-sm font-bold transition active:scale-95 ${
                     difficulty === d.id ? 'bg-coral text-white shadow-lg shadow-coral/30' : 'text-white/60 hover:text-white'
                   }`}
                 >
@@ -307,7 +307,7 @@ export default function App() {
       )}
 
       {view === 'home' && (
-        <footer className="mt-10 text-center text-xs text-white/40">
+        <footer className="mt-10 text-center text-xs text-white/65">
           <a className="underline" href={asset('/privacy.html')}>
             {t('Privacy and photo credits')}
           </a>

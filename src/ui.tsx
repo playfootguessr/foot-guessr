@@ -19,6 +19,9 @@ export function CountUp({ to, ms = 900, className }: { to: number; ms?: number; 
   return <span className={className}>{value.toLocaleString('en-US')}</span>
 }
 
+/** True when the player asked their system for less motion. */
+export const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
 const COLORS = ['#db5049', '#22c55e', '#fbbf24', '#38bdf8', '#f8fafc', '#a78bfa']
 
 /** One-shot falling confetti. Deterministic layout (no Math.random in render). */
@@ -67,7 +70,7 @@ export function Toggle({ label, on, onChange }: { label: string; on: boolean; on
     <button
       aria-pressed={on}
       onClick={onChange}
-      className={`rounded-full border px-4 py-2 text-sm font-semibold transition active:scale-95 ${
+      className={`min-h-11 rounded-full border px-4 py-2 text-sm font-semibold transition active:scale-95 ${
         on ? 'border-coral bg-coral text-white shadow-lg shadow-coral/30' : 'border-white/10 bg-white/[0.07] text-white/80 hover:bg-white/[0.14]'
       }`}
     >
