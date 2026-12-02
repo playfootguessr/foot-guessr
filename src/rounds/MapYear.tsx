@@ -67,7 +67,7 @@ export default function MapYear({ matches, image, onComplete }: RoundProps) {
         <button
           type="button"
           className="card mb-3 block w-full overflow-hidden p-0 transition-[height] duration-700 ease-out"
-          style={{ height: look ? '40vh' : '13vh' }}
+          style={{ height: result ? '0vh' : look ? '40vh' : '13vh', marginBottom: result ? 0 : undefined, borderWidth: result ? 0 : undefined }}
           aria-label={look ? t('Show map') : t('Photo to identify')}
           onClick={() => setLook((v) => !v)}
         >
@@ -77,7 +77,7 @@ export default function MapYear({ matches, image, onComplete }: RoundProps) {
       <div
         dir="ltr"
         className="card mb-3 overflow-hidden p-0 transition-[height,opacity] duration-700 ease-out"
-        style={{ height: look ? '0vh' : '26vh', opacity: look ? 0 : 1, minHeight: look ? 0 : 130, borderWidth: look ? 0 : undefined }}
+        style={{ height: look ? '0vh' : result ? '36vh' : '26vh', opacity: look ? 0 : 1, minHeight: look ? 0 : 130, borderWidth: look ? 0 : undefined }}
       >
         <MapContainer center={[30, 10]} zoom={2} minZoom={1} className="h-full w-full" worldCopyJump>
           <TileLayer
