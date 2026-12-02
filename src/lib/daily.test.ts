@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Match, MatchImage } from '../types'
-import { PHOTO_TYPES, dateKey, dayNumber, pickDaily } from './daily'
+import { MIN_SCORE_ROUNDS, PHOTO_TYPES, SCORE_TYPES, dateKey, dayNumber, pickDaily } from './daily'
 import { createRng, hashSeed, shuffle } from './rng'
 
 function makeMatch(i: number): Match {
@@ -70,6 +70,16 @@ describe('pickDaily', () => {
       expect(easy.length).toBeLessThanOrEqual(1)
       const order = qs.find((q) => q.type === 'order-these')
       if (order) expect(new Set(order.matchIds).size).toBe(4)
+    }
+  })
+
+  it('has at least 3 score/scorer rounds on 60 consecutive days', () => {
+    const start = Date.UTC(2026, 11, 2)
+    for (let d = 0; d < 60; d++) {
+      const key = dateKey(new Date(start + d * 86_400_000 + 12 * 3_600_000))
+      const qs = pickDaily(key, { matches, images })
+      expect(qs.filter((q) => SCORE_TYPES.has(q.type)).length).toBeGreaterThanOrEqual(MIN_SCORE_ROUNDS)
+      expect(qs.some((q) => q.type.startsWith('transfer'))).toBe(false)
     }
   })
 

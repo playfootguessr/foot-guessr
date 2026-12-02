@@ -1,7 +1,7 @@
 import type { Match, MatchImage, Question, RoundType } from '../types'
 import { ALL_ROUND_TYPES, buildQuestion } from './daily'
 import { type Difficulty, matchesFor } from './difficulty'
-import { isRecentMatch } from './leagues'
+import { isHotMatch, isRecentMatch } from './leagues'
 import { shuffle } from './rng'
 
 /** European Cup and Champions League are one filter for players. */
@@ -34,6 +34,9 @@ type PracticeOptions = {
   difficulty?: Difficulty
   /** Only matches from the 2025–26 season on. */
   recent?: boolean
+  /** Only matches from the last 4 months (device date). */
+  hot?: boolean
+  now?: Date
 }
 
 /** One random question honouring the filters, or null if nothing fits. */
@@ -45,6 +48,7 @@ export function practiceQuestion(rng: () => number, opts: PracticeOptions): Ques
   let pool = opts.competitions?.length ? all.filter((m) => opts.competitions!.includes(competitionGroup(m))) : all
   if (opts.featuredClubs) pool = pool.filter(involvesFeaturedClub)
   if (opts.recent) pool = pool.filter(isRecentMatch)
+  if (opts.hot) pool = pool.filter((m) => isHotMatch(m, opts.now))
   const types = opts.types?.length ? opts.types : ALL_ROUND_TYPES
   for (const type of shuffle(types, rng)) {
     const q = buildQuestion(type, { matches: pool, images: opts.images }, rng, new Set(), true)

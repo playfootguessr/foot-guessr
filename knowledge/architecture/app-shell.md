@@ -17,3 +17,4 @@ generated:
 * Language: `progress.lang`, else Arabic when `navigator.language` starts with `ar`; sets `<html lang dir>` ([Interface languages (English and Arabic)](../systems/i18n-arabic.md)).
 * Reads a `#challenge=` hash on load ([Share text and challenge links](../systems/challenge-and-share.md)).
 * Difficulty is passed to Practice and Transfers only ([Decision: Daily ignores difficulty](../decisions/daily-ignores-difficulty.md)).
+* Home mode cards are ordered Daily, Practice, Learn, Transfers (Transfers is last and has no NEW badge: the game focuses on scores and scorers).

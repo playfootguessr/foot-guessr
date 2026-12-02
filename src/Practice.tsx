@@ -19,6 +19,7 @@ export default function Practice({ onExit, difficulty }: { onExit: () => void; d
   const [types, setTypes] = useState<RoundType[]>([])
   const [featuredClubs, setFeaturedClubs] = useState(false)
   const [recent, setRecent] = useState(false)
+  const [hot, setHot] = useState(false)
   const [playing, setPlaying] = useState(false)
   const rng = useRef(createRng(Date.now()))
   const [question, setQuestion] = useState<Question | null>(null)
@@ -27,7 +28,7 @@ export default function Practice({ onExit, difficulty }: { onExit: () => void; d
   const [empty, setEmpty] = useState(false)
 
   const next = () => {
-    const q = practiceQuestion(rng.current, { matches, images, types, competitions, featuredClubs, difficulty, recent })
+    const q = practiceQuestion(rng.current, { matches, images, types, competitions, featuredClubs, difficulty, recent, hot })
     setEmpty(q === null)
     setQuestion(q)
   }
@@ -44,6 +45,7 @@ export default function Practice({ onExit, difficulty }: { onExit: () => void; d
         <section>
           <h2 className="eyebrow mb-3">{t('Competitions')}</h2>
           <div className="flex flex-wrap gap-2">
+            <Toggle label={t('Hot now (last 4 months)')} on={hot} onChange={() => setHot(!hot)} />
             <Toggle label={t('Recent (2025–26)')} on={recent} onChange={() => setRecent(!recent)} />
             <Toggle label={t('Real Madrid & Barcelona')} on={featuredClubs} onChange={() => setFeaturedClubs(!featuredClubs)} />
             {groups.map((g) => (
