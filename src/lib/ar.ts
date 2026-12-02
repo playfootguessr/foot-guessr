@@ -155,8 +155,8 @@ export const AR: Record<string, string> = {
   'Reported fee: {fee}.': 'القيمة المعلنة: {fee}.',
   'Who is this?': 'من هذا؟',
   'Name the player from the face.': 'تعرّف على اللاعب من وجهه.',
-  'The photo widens every few seconds. Each step costs points.': 'تتسع الصورة كل بضع ثوانٍ، وكل خطوة تكلّفك نقاطًا.',
-  'Step {n} of {total} (−{penalty} per step)': 'الخطوة {n} من {total} (−{penalty} لكل خطوة)',
+  'The photo zooms out slowly. The longer you wait, the fewer points.': 'تبتعد الصورة ببطء. كلما انتظرت أكثر، قلّت النقاط.',
+  'Worth {points} points now (−{penalty} every {seconds}s)': 'تساوي الآن {points} نقطة (−{penalty} كل {seconds} ثوانٍ)',
   'Footballer to identify': 'لاعب للتعرّف عليه',
 
   // Learn
