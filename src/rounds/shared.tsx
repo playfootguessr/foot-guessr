@@ -1,6 +1,6 @@
 import { ltr, t } from '../lib/i18n'
 import { asset } from '../lib/asset'
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useEffect } from 'react'
 import { useRoundTimer } from '../timer'
 import type { Match, MatchImage } from '../types'
 import { Confetti, CountUp, scoreColor, verdict } from '../ui'
@@ -43,10 +43,17 @@ export function RoundPhoto({ image }: { image?: MatchImage }) {
 }
 
 /** Author, licence and source link: required on every reveal that used a photo. */
-export function PhotoCredit({ image }: { image: Pick<MatchImage, 'author' | 'license' | 'licenseUrl' | 'sourceUrl' | 'caption'> }) {
+export function PhotoCredit({
+  image,
+  compact = false,
+}: {
+  image: Pick<MatchImage, 'author' | 'license' | 'licenseUrl' | 'sourceUrl' | 'caption'>
+  /** Credit only (author, licence, link), without the photo's story caption. */
+  compact?: boolean
+}) {
   return (
     <figure className="data-text rounded-xl bg-black/20 p-3 text-xs text-white/60">
-      {image.caption && <figcaption className="mb-1 text-sm text-white/85">{image.caption}</figcaption>}
+      {!compact && image.caption && <figcaption className="mb-1 text-sm text-white/85">{image.caption}</figcaption>}
       Photo: {image.author} ·{' '}
       {image.licenseUrl ? (
         <a className="underline" href={image.licenseUrl} target="_blank" rel="noreferrer">
@@ -68,14 +75,14 @@ export function Reveal({
   matches,
   image,
   headline,
-  children,
   onContinue,
 }: {
   score: number
   matches: Match[]
-  image?: MatchImage
+  image?: Parameters<typeof PhotoCredit>[0]['image']
   /** One line shown in the collapsed sheet (defaults to the first match's result). */
   headline?: string
+  /** Ignored: the reveal shows the answer only, no explanation (kept so rounds can still pass facts). */
   children?: ReactNode
   onContinue: () => void
 }) {
@@ -87,14 +94,12 @@ export function Reveal({
     lockInFeedback(score)
   }, [lock, score])
   const bonus = timer?.locked?.bonus
-  const [open, setOpen] = useState(false)
   const line = headline ?? (matches[0] ? matchResult(matches[0]) : null)
-  const hasMore = Boolean(children) || matches.length > 0
   // A bottom sheet: the score, the one-line answer and Next are always on screen, so nobody has to scroll
   // past the options to see the result. The long explanation sits behind "Details".
   return (
     <>
-      <div aria-hidden className={open ? 'h-[60vh]' : 'h-48'} />
+      <div aria-hidden className="h-44" />
       <section
         className={`fixed inset-x-0 bottom-0 z-30 ${score === 0 ? 'animate-shake' : 'animate-rise'} px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]`}
         aria-live="polite"
@@ -125,32 +130,13 @@ export function Reveal({
                   : null}
             </p>
           )}
-          {line && <p className="data-text line-clamp-2 text-sm font-semibold text-white">{line}</p>}
-          {image && <div className="text-[10px] leading-tight text-white/60"><PhotoCredit image={image} /></div>}
-          {open && (
-            <div className="max-h-[38vh] space-y-2 overflow-y-auto border-t border-white/10 pt-2">
-              {children}
-              {matches.map((m) => (
-                <div key={m.id} className="data-text text-sm text-white/70">
-                  <p>
-                    {matchContext(m)} · {m.venue}, {m.city}
-                  </p>
-                  {m.funFact && <p className="mt-1 italic text-white/85">💡 {m.funFact}</p>}
-                </div>
-              ))}
-            </div>
+          {line && (
+            <p className="data-text line-clamp-2 text-base font-bold" style={{ color: '#34d399' }}>
+              {line}
+            </p>
           )}
+          {image && <div className="text-[10px] leading-tight text-white/60"><PhotoCredit image={image} compact /></div>}
           <div className="flex gap-2">
-            {hasMore && (
-              <button
-                type="button"
-                className="min-h-11 rounded-xl border border-white/15 px-4 text-sm font-semibold text-white/80"
-                aria-expanded={open}
-                onClick={() => setOpen((v) => !v)}
-              >
-                {open ? t('Less') : t('Details')}
-              </button>
-            )}
             <button className={`${buttonClass} flex-1`} onClick={onContinue}>
               {t('Next')}
             </button>
