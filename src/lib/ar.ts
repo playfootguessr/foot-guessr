@@ -180,4 +180,13 @@ export const AR: Record<string, string> = {
   CODE: 'الرمز',
   'A room code has {length} letters and numbers. Check it with your friend.': 'رمز الغرفة يتكوّن من {length} حروف وأرقام. تأكد منه مع صديقك.',
   'Join room': 'انضم إلى الغرفة',
+  'Next daily in': 'اللعبة اليومية القادمة بعد',
+  'Today’s daily ends in': 'تنتهي لعبة اليوم بعد',
+  '5 rounds, one new game every day': '٥ جولات، ولعبة جديدة كل يوم',
+  'Beat the clock for a speed bonus': 'اسبق الوقت لتنال مكافأة السرعة',
+  'Same questions for everyone today': 'نفس الأسئلة للجميع اليوم',
+  'Challenge a friend with one link': 'تحدَّ صديقًا برابط واحد',
+  'iconic matches': 'مباراة أسطورية',
+  'lessons for beginners': 'درسًا للمبتدئين',
+  'points in a daily': 'نقطة في اللعبة اليومية',
 }

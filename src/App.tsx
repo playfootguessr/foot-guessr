@@ -17,6 +17,7 @@ import Learn from './Learn'
 import { lessons } from './lib/learn'
 import { MAX_ROUND_POINTS, roundPoints } from './lib/timing'
 import Transfers from './Transfers'
+import { Facts, NextDaily, RotatingLine } from './HomeLive'
 import { DIFFICULTIES, type Difficulty } from './lib/difficulty'
 
 type View = 'home' | 'daily' | 'results' | 'practice' | 'transfers' | 'learn' | 'room'
@@ -51,6 +52,16 @@ function ModeCard({
   return (
     <button
       onClick={onClick}
+      onPointerMove={(e) => {
+        if (e.pointerType !== 'mouse') return
+        const r = e.currentTarget.getBoundingClientRect()
+        const x = (e.clientX - r.left) / r.width - 0.5
+        const y = (e.clientY - r.top) / r.height - 0.5
+        e.currentTarget.style.transform = `perspective(700px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg)`
+      }}
+      onPointerLeave={(e) => {
+        e.currentTarget.style.transform = ''
+      }}
       style={{ animationDelay: `${delay}ms` }}
       className="group relative block h-44 w-full animate-rise lg:h-60 overflow-hidden rounded-3xl border border-white/10 text-start shadow-xl shadow-black/40 transition-transform duration-200 hover:-translate-y-1 active:scale-[0.98]"
     >
@@ -98,6 +109,20 @@ export default function App() {
   const [progress, setProgress] = useState<Progress>(loadProgress)
   const [view, setView] = useState<View>('home')
   const [difficulty, setDifficulty] = useState<Difficulty>('normal')
+  // Every screen starts at the top, and the phone's Back button returns to the previous screen instead of leaving the site.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    if (view === 'home') {
+      if (history.state?.view) history.back()
+    } else if (history.state?.view !== view) {
+      history.pushState({ view }, '')
+    }
+  }, [view])
+  useEffect(() => {
+    const back = (e: PopStateEvent) => setView((e.state?.view as View | undefined) ?? 'home')
+    window.addEventListener('popstate', back)
+    return () => window.removeEventListener('popstate', back)
+  }, [])
   const banner = useMemo(
     () => ['Lionel Messi', 'Neymar', 'Kylian Mbappé'].map(getPlayerImage).filter((p) => p !== undefined),
     [],
@@ -179,7 +204,7 @@ export default function App() {
             <button
               onClick={switchLang}
               lang={lang === 'ar' ? 'en' : 'ar'}
-              className="card px-3 py-1.5 text-sm font-semibold text-white/80 active:scale-95"
+              className="card min-h-11 px-3 py-1.5 text-sm font-semibold text-white/80 active:scale-95"
             >
               {lang === 'ar' ? 'English' : 'العربية'}
             </button>
@@ -195,8 +220,17 @@ export default function App() {
             <p className="text-2xl font-bold leading-snug lg:text-5xl lg:leading-tight">
               {t('Name the match.')}
               <br />
-              <span className="text-white/60">{t('Nail the moment.')}</span>
+              <span className="shimmer-text">{t('Nail the moment.')}</span>
             </p>
+            <RotatingLine />
+            <NextDaily played={!!today} />
+            <Facts
+              items={[
+                { n: matches.length, label: 'iconic matches' },
+                { n: lessons.length, label: 'lessons for beginners' },
+                { n: 5500, label: 'points in a daily' },
+              ]}
+            />
             {streak.current > 0 && (
               <p className="mt-3 inline-block animate-pop rounded-full bg-gold/15 px-3 py-1 text-sm font-semibold text-gold">
                 {t('🔥 {current}-day streak · best {best}', streak)}
@@ -224,7 +258,7 @@ export default function App() {
                   role="radio"
                   aria-checked={difficulty === d.id}
                   onClick={() => setDifficulty(d.id)}
-                  className={`flex-1 rounded-full px-3 py-2 text-sm font-bold transition active:scale-95 ${
+                  className={`min-h-11 flex-1 rounded-full px-3 py-2 text-sm font-bold transition active:scale-95 ${
                     difficulty === d.id ? 'bg-coral text-white shadow-lg shadow-coral/30' : 'text-white/60 hover:text-white'
                   }`}
                 >
@@ -308,7 +342,7 @@ export default function App() {
 
       {view === 'home' && (
         <footer className="mt-10 text-center text-xs text-white/40">
-          <a className="underline" href={asset('/privacy.html')}>
+          <a className="inline-flex min-h-11 items-center px-4 underline" href={asset('/privacy.html')}>
             {t('Privacy and photo credits')}
           </a>
         </footer>

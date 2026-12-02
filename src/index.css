@@ -41,6 +41,20 @@ body::before {
   animation: drift 22s ease-in-out infinite alternate;
 }
 
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+.shimmer-text {
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0.5) 30%, #fff 45%, #fbbf24 55%, rgba(255, 255, 255, 0.5) 70%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 5s linear infinite;
+}
+
 @keyframes drift {
   to {
     transform: translate3d(4%, 3%, 0) scale(1.08);
@@ -324,4 +338,18 @@ html[lang='ar'] *:not([dir='ltr'], [dir='ltr'] *) {
 html[dir='rtl'] .data-text {
   text-align: right;
   letter-spacing: 0;
+}
+
+/* Keyboard focus is visible; taps respond at once (no double-tap-zoom delay) */
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+button,
+a,
+[role='radio'],
+input,
+select {
+  touch-action: manipulation;
 }
