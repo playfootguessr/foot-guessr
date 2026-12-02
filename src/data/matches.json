@@ -3117,5 +3117,130 @@
     },
     "difficulty": 1,
     "funFact": "The first World Cup with 48 teams, hosted by the United States, Canada and Mexico. Defending champions Argentina were reduced to ten men when Enzo Fernández was sent off, and Emiliano Martínez kept Spain out until extra time."
+  },
+  {
+    "id": "uefa-super-cup-2026",
+    "competition": "UEFA Super Cup",
+    "stage": "Final",
+    "date": "2026-08-12",
+    "year": 2026,
+    "home": "Paris Saint-Germain",
+    "away": "Aston Villa",
+    "score": {
+      "home": 2,
+      "away": 1
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "winner": "Paris Saint-Germain",
+    "scorers": [
+      {
+        "player": "Khvicha Kvaratskhelia",
+        "team": "Paris Saint-Germain",
+        "minute": 20
+      },
+      {
+        "player": "Brian Madjo",
+        "team": "Aston Villa",
+        "minute": 45
+      },
+      {
+        "player": "Désiré Doué",
+        "team": "Paris Saint-Germain",
+        "minute": 61
+      }
+    ],
+    "venue": "Red Bull Arena",
+    "city": "Salzburg",
+    "country": "Austria",
+    "lat": 47.8167,
+    "lng": 12.9986,
+    "attendance": 27681,
+    "difficulty": 3,
+    "funFact": "Brian Madjo scored for Aston Villa at 17 years and 212 days, the youngest scorer in UEFA Super Cup history."
+  },
+  {
+    "id": "community-shield-2026",
+    "competition": "FA Community Shield",
+    "stage": "Final",
+    "date": "2026-08-16",
+    "year": 2026,
+    "home": "Arsenal",
+    "away": "Manchester City",
+    "score": {
+      "home": 3,
+      "away": 0
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "winner": "Arsenal",
+    "scorers": [
+      {
+        "player": "Riccardo Calafiori",
+        "team": "Arsenal",
+        "minute": 1
+      },
+      {
+        "player": "Kai Havertz",
+        "team": "Arsenal",
+        "minute": 28
+      },
+      {
+        "player": "Martin Ødegaard",
+        "team": "Arsenal",
+        "minute": 48
+      }
+    ],
+    "venue": "Millennium Stadium",
+    "city": "Cardiff",
+    "country": "Wales",
+    "lat": 51.4782,
+    "lng": -3.1826,
+    "attendance": 58056,
+    "difficulty": 3,
+    "funFact": "Riccardo Calafiori scored after 23 seconds, the fastest goal in Community Shield history."
+  },
+  {
+    "id": "libertadores-2026-final",
+    "competition": "Copa Libertadores",
+    "stage": "Final",
+    "date": "2026-11-28",
+    "year": 2026,
+    "home": "Palmeiras",
+    "away": "Estudiantes de La Plata",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "winner": "Palmeiras",
+    "scorers": [
+      {
+        "player": "Ramón Sosa",
+        "team": "Palmeiras",
+        "minute": 52
+      }
+    ],
+    "venue": "Estadio Centenario",
+    "city": "Montevideo",
+    "country": "Uruguay",
+    "lat": -34.8944,
+    "lng": -56.1522,
+    "attendance": null,
+    "difficulty": 3,
+    "funFact": "Palmeiras won their fourth Copa Libertadores title with a 52nd-minute goal from Ramón Sosa."
   }
 ]

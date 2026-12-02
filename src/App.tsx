@@ -2,6 +2,7 @@ import { type Lang, setLang, t } from './lib/i18n'
 import { asset } from './lib/asset'
 import { useEffect, useMemo, useState } from 'react'
 import { track } from './lib/analytics'
+import { lockInFeedback, setFeedbackEnabled } from './lib/feedback'
 import Game from './Game'
 import Room from './Room'
 import Practice from './Practice'
@@ -9,7 +10,7 @@ import Results from './Results'
 import { challengeMessage, parseChallenge } from './lib/challenge'
 import { dateKey, dayNumber, pickDaily } from './lib/daily'
 import { getPlayerImage, images, matches } from './lib/data'
-import { type DayResult, type Progress, loadProgress, saveProgress, streakInfo } from './lib/progress'
+import { type DayResult, type Progress, loadProgress, personalBest, saveProgress, streakInfo } from './lib/progress'
 import { hashSeed } from './lib/rng'
 import type { MatchImage, Question, RoundResult } from './types'
 
@@ -78,12 +79,12 @@ function ModeCard({
         <p className="text-sm text-white/80">{subtitle}</p>
       </div>
       {collage && (
-        <span className="absolute bottom-1 end-3 max-w-[60%] truncate text-[9px] text-white/40">
+        <span className="absolute bottom-1 end-3 max-w-[60%] truncate text-[11px] text-white/75">
           {t('Photos: {authors}', { authors: [...new Set(collage.map((c) => c.author))].join(', ') })} · CC BY-SA
         </span>
       )}
       {image && (
-        <span className="absolute bottom-1 end-3 max-w-[60%] truncate text-[9px] text-white/40">
+        <span className="absolute bottom-1 end-3 max-w-[60%] truncate text-[11px] text-white/75">
           {t('Photo: {author}', { author: image.author })} · {image.license}
         </span>
       )}
@@ -114,6 +115,16 @@ export default function App() {
     const next: Progress = { ...progress, lang: lang === 'ar' ? 'en' : 'ar' }
     saveProgress(next)
     setProgress(next)
+  }
+
+  const feedbackOn = progress.feedback === true
+  setFeedbackEnabled(feedbackOn)
+  const toggleFeedback = () => {
+    const next: Progress = { ...progress, feedback: !feedbackOn }
+    saveProgress(next)
+    setProgress(next)
+    setFeedbackEnabled(!feedbackOn)
+    if (!feedbackOn) lockInFeedback(1000) // a short sample so the player hears what they switched on
   }
 
   const today = progress.days[key]
@@ -177,9 +188,20 @@ export default function App() {
         <span className="flex items-center gap-2">
           {view === 'home' && (
             <button
+              onClick={toggleFeedback}
+              aria-pressed={feedbackOn}
+              aria-label={t('Sound and vibration')}
+              title={t('Sound and vibration')}
+              className={`card min-h-11 min-w-11 px-3 py-1.5 text-lg active:scale-95 ${feedbackOn ? 'border-coral/70 bg-coral/25' : 'opacity-80'}`}
+            >
+              <span aria-hidden="true">{feedbackOn ? '🔊' : '🔇'}</span>
+            </button>
+          )}
+          {view === 'home' && (
+            <button
               onClick={switchLang}
               lang={lang === 'ar' ? 'en' : 'ar'}
-              className="card px-3 py-1.5 text-sm font-semibold text-white/80 active:scale-95"
+              className="card min-h-11 px-3 py-1.5 text-sm font-semibold text-white/80 active:scale-95"
             >
               {lang === 'ar' ? 'English' : 'العربية'}
             </button>
@@ -224,7 +246,7 @@ export default function App() {
                   role="radio"
                   aria-checked={difficulty === d.id}
                   onClick={() => setDifficulty(d.id)}
-                  className={`flex-1 rounded-full px-3 py-2 text-sm font-bold transition active:scale-95 ${
+                  className={`min-h-11 flex-1 rounded-full px-3 py-2 text-sm font-bold transition active:scale-95 ${
                     difficulty === d.id ? 'bg-coral text-white shadow-lg shadow-coral/30' : 'text-white/60 hover:text-white'
                   }`}
                 >
@@ -293,7 +315,7 @@ export default function App() {
           {view === 'results' && challengeNote && <div className="mb-4">{challengeNote}</div>}
 
           {view === 'results' && today && (
-            <Results dayNo={dayNo} result={today} streak={streak} onHome={() => setView('home')} onPractice={() => setView('practice')} />
+            <Results dayNo={dayNo} result={today} streak={streak} previousBest={personalBest(progress.days, key)} onHome={() => setView('home')} onPractice={() => setView('practice')} />
           )}
 
           {view === 'room' && <Room onExit={() => setView('home')} />}
@@ -307,7 +329,7 @@ export default function App() {
       )}
 
       {view === 'home' && (
-        <footer className="mt-10 text-center text-xs text-white/40">
+        <footer className="mt-10 text-center text-xs text-white/65">
           <a className="underline" href={asset('/privacy.html')}>
             {t('Privacy and photo credits')}
           </a>

@@ -48,7 +48,7 @@ export default function Transfers({ onExit, difficulty }: { onExit: () => void; 
               <Toggle key={l} label={l} on={leagues.includes(l)} onChange={() => toggleLeague(l)} />
             ))}
           </div>
-          <p className="mt-2 text-xs text-white/45">
+          <p className="mt-2 text-xs text-white/65">
             {t('A move counts for a league if either club plays there. None selected = everything.')}{' '}
             {canStart ? t('{count} transfers match.', { count: pool.length }) : t('Too few transfers match these filters. Loosen them.')}
           </p>

@@ -7,7 +7,7 @@ export type DayResult = {
   /** `score` is accuracy (0-1000); `bonus` is the speed bonus (older saved days have none). */
   rounds: { type: RoundType; matchId: string; score: number; bonus?: number }[]
 }
-export type Progress = { days: Record<string, DayResult>; /** Ids of finished Learn lessons. */ learned?: string[]; /** Chosen interface language. */ lang?: Lang }
+export type Progress = { days: Record<string, DayResult>; /** Ids of finished Learn lessons. */ learned?: string[]; /** Chosen interface language. */ lang?: Lang; /** Sound and vibration on lock-in; off unless true. */ feedback?: boolean }
 
 const DAY_MS = 86_400_000
 const toDay = (key: string) => Math.round(Date.parse(key + 'T00:00:00Z') / DAY_MS)
@@ -28,6 +28,11 @@ export function streakInfo(days: Record<string, unknown>, today: string): { curr
     best = Math.max(best, len)
   }
   return { current, best }
+}
+
+/** Highest daily total saved, optionally ignoring one day (to ask "is today a new best?"). */
+export function personalBest(days: Record<string, { total: number }>, except?: string): number {
+  return Math.max(0, ...Object.entries(days).filter(([k]) => k !== except).map(([, d]) => d.total ?? 0))
 }
 
 const STORAGE_KEY = 'football-guessr:v1'

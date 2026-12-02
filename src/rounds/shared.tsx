@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { useRoundTimer } from '../timer'
 import type { Match, MatchImage } from '../types'
 import { Confetti, CountUp, scoreColor, verdict } from '../ui'
+import { lockInFeedback } from '../lib/feedback'
 
 export const matchTitle = (m: Match) => ltr(`${m.home} v ${m.away}`)
 
@@ -81,7 +82,10 @@ export function Reveal({
   const color = scoreColor(score)
   const timer = useRoundTimer()
   const lock = timer?.lock
-  useEffect(() => lock?.(score), [lock, score])
+  useEffect(() => {
+    lock?.(score)
+    lockInFeedback(score)
+  }, [lock, score])
   const bonus = timer?.locked?.bonus
   const [open, setOpen] = useState(false)
   const line = headline ?? (matches[0] ? matchResult(matches[0]) : null)
@@ -92,7 +96,7 @@ export function Reveal({
     <>
       <div aria-hidden className={open ? 'h-[60vh]' : 'h-48'} />
       <section
-        className="fixed inset-x-0 bottom-0 z-30 animate-rise px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        className={`fixed inset-x-0 bottom-0 z-30 ${score === 0 ? 'animate-shake' : 'animate-rise'} px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]`}
         aria-live="polite"
       >
         <div
