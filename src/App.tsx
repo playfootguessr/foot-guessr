@@ -157,6 +157,8 @@ export default function App() {
     setProgress(next)
     setView('results')
     track('daily-finished')
+    // Anonymous retention signal: this browser had already played on an earlier day.
+    if (Object.keys(progress.days).some((d) => d !== key)) track('returning-finished')
   }
 
   return (
