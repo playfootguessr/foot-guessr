@@ -24,7 +24,7 @@ const listed = [
   ...Object.values(ROUND_LABELS),
   ...DIFFICULTIES.flatMap((d) => [d.label, d.blurb]),
   ...matches.flatMap((m) => [numberTarget(m, () => 0)?.prompt, numberTarget(m, () => 0.99)?.prompt].filter((p) => p !== undefined)),
-  'Perfect!', 'Great!', 'Not bad', 'Close-ish', 'Unlucky', 'goalkeeper', 'defender', 'midfielder', 'forward',
+  'Rookie', 'Pundit', 'Legend', 'Perfect!', 'Great!', 'Not bad', 'Close-ish', 'Unlucky', 'goalkeeper', 'defender', 'midfielder', 'forward',
 ]
 const placeholders = (s: string) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort()
 

@@ -30,6 +30,11 @@ export function streakInfo(days: Record<string, unknown>, today: string): { curr
   return { current, best }
 }
 
+/** Highest daily total saved, optionally ignoring one day (to ask "is today a new best?"). */
+export function personalBest(days: Record<string, { total: number }>, except?: string): number {
+  return Math.max(0, ...Object.entries(days).filter(([k]) => k !== except).map(([, d]) => d.total ?? 0))
+}
+
 const STORAGE_KEY = 'football-guessr:v1'
 
 export function loadProgress(): Progress {

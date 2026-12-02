@@ -4,6 +4,13 @@ export const AR: Record<string, string> = {
   '🔥 {n} in a row': '🔥 {n} متتالية',
   'Sound and vibration': 'الصوت والاهتزاز',
   'Loading…': 'جارٍ التحميل…',
+  Rookie: 'مبتدئ',
+  Pundit: 'محلّل',
+  Legend: 'أسطورة',
+  '🎉 New personal best! Previous: {best}': '🎉 رقم قياسي شخصي جديد! السابق: {best}',
+  'Your first score is your personal best so far': 'نتيجتك الأولى هي أفضل نتيجة لك حتى الآن',
+  'Personal best: {best}': 'أفضل نتيجة لك: {best}',
+  'Next daily in {time}': 'التحدي اليومي القادم بعد {time}',
   // Home
   'Football Guessr home': 'الصفحة الرئيسية',
   'Name the match.': 'خمّن المباراة.',

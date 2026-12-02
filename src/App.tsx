@@ -10,7 +10,7 @@ import Results from './Results'
 import { challengeMessage, parseChallenge } from './lib/challenge'
 import { dateKey, dayNumber, pickDaily } from './lib/daily'
 import { getPlayerImage, images, matches } from './lib/data'
-import { type DayResult, type Progress, loadProgress, saveProgress, streakInfo } from './lib/progress'
+import { type DayResult, type Progress, loadProgress, personalBest, saveProgress, streakInfo } from './lib/progress'
 import { hashSeed } from './lib/rng'
 import type { MatchImage, Question, RoundResult } from './types'
 
@@ -315,7 +315,7 @@ export default function App() {
           {view === 'results' && challengeNote && <div className="mb-4">{challengeNote}</div>}
 
           {view === 'results' && today && (
-            <Results dayNo={dayNo} result={today} streak={streak} onHome={() => setView('home')} onPractice={() => setView('practice')} />
+            <Results dayNo={dayNo} result={today} streak={streak} previousBest={personalBest(progress.days, key)} onHome={() => setView('home')} onPractice={() => setView('practice')} />
           )}
 
           {view === 'room' && <Room onExit={() => setView('home')} />}
