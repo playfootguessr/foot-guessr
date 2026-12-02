@@ -4,6 +4,7 @@ import { type ReactNode, useEffect } from 'react'
 import { useRoundTimer } from '../timer'
 import type { Match, MatchImage } from '../types'
 import { Confetti, CountUp, scoreColor, verdict } from '../ui'
+import { lockInFeedback } from '../lib/feedback'
 
 export const matchTitle = (m: Match) => ltr(`${m.home} v ${m.away}`)
 
@@ -78,7 +79,10 @@ export function Reveal({
   const color = scoreColor(score)
   const timer = useRoundTimer()
   const lock = timer?.lock
-  useEffect(() => lock?.(score), [lock, score])
+  useEffect(() => {
+    lock?.(score)
+    lockInFeedback(score)
+  }, [lock, score])
   const bonus = timer?.locked?.bonus
   return (
     <section className={`card mt-6 space-y-3 p-4 ${score === 0 ? 'animate-shake' : 'animate-rise'}`}>

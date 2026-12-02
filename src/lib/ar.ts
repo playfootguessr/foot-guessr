@@ -2,6 +2,7 @@
 export const AR: Record<string, string> = {
   // Feedback
   '🔥 {n} in a row': '🔥 {n} متتالية',
+  'Sound and vibration': 'الصوت والاهتزاز',
   // Home
   'Football Guessr home': 'الصفحة الرئيسية',
   'Name the match.': 'خمّن المباراة.',

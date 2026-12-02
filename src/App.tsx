@@ -2,6 +2,7 @@ import { type Lang, setLang, t } from './lib/i18n'
 import { asset } from './lib/asset'
 import { useEffect, useMemo, useState } from 'react'
 import { track } from './lib/analytics'
+import { lockInFeedback, setFeedbackEnabled } from './lib/feedback'
 import Game from './Game'
 import Room from './Room'
 import Practice from './Practice'
@@ -116,6 +117,16 @@ export default function App() {
     setProgress(next)
   }
 
+  const feedbackOn = progress.feedback === true
+  setFeedbackEnabled(feedbackOn)
+  const toggleFeedback = () => {
+    const next: Progress = { ...progress, feedback: !feedbackOn }
+    saveProgress(next)
+    setProgress(next)
+    setFeedbackEnabled(!feedbackOn)
+    if (!feedbackOn) lockInFeedback(1000) // a short sample so the player hears what they switched on
+  }
+
   const today = progress.days[key]
   const streak = streakInfo(progress.days, key)
   const [challenge] = useState(() => parseChallenge(window.location.hash))
@@ -175,6 +186,17 @@ export default function App() {
           </span>
         </button>
         <span className="flex items-center gap-2">
+          {view === 'home' && (
+            <button
+              onClick={toggleFeedback}
+              aria-pressed={feedbackOn}
+              aria-label={t('Sound and vibration')}
+              title={t('Sound and vibration')}
+              className={`card min-h-11 min-w-11 px-3 py-1.5 text-lg active:scale-95 ${feedbackOn ? 'border-coral/70 bg-coral/25' : 'opacity-80'}`}
+            >
+              <span aria-hidden="true">{feedbackOn ? '🔊' : '🔇'}</span>
+            </button>
+          )}
           {view === 'home' && (
             <button
               onClick={switchLang}
