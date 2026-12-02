@@ -81,7 +81,7 @@ export function Reveal({
   useEffect(() => lock?.(score), [lock, score])
   const bonus = timer?.locked?.bonus
   return (
-    <section className="card mt-6 animate-rise space-y-3 p-4">
+    <section className={`card mt-6 space-y-3 p-4 ${score === 0 ? 'animate-shake' : 'animate-rise'}`}>
       {score >= 900 && <Confetti />}
       <div className="flex items-end justify-between">
         <p dir="ltr" className="text-4xl font-extrabold leading-none" style={{ color }}>

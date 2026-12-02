@@ -12,12 +12,17 @@
   --animate-rise: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-pop: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
   --animate-shake: shake 0.45s ease-in-out both;
+  --animate-slide: slide-in 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-streak: streak-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
   --animate-kenburns: kenburns 14s ease-in-out infinite alternate;
   --animate-pulse-ring: pulse-ring 1.6s ease-out infinite;
 }
 
 html {
   background: var(--color-ink);
+}
+html[dir='rtl'] {
+  --dir: -1;
 }
 
 body {
@@ -60,6 +65,38 @@ body::before {
   100% {
     transform: scale(1);
     opacity: 1;
+  }
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(28px * var(--dir, 1)));
+  }
+}
+@keyframes streak-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes flash-green {
+  0% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.85);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgba(34, 197, 94, 0);
+  }
+}
+@keyframes flash-red {
+  0% {
+    box-shadow: 0 0 0 0 rgba(219, 80, 73, 0.85);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgba(219, 80, 73, 0);
   }
 }
 @keyframes shake {
@@ -199,12 +236,16 @@ body::before {
 .choice-correct {
   background: rgba(34, 197, 94, 0.28);
   border-color: var(--color-pitch);
-  animation: var(--animate-pop);
+  animation:
+    var(--animate-pop),
+    flash-green 0.7s ease-out;
 }
 .choice-wrong {
   background: rgba(219, 80, 73, 0.3);
   border-color: var(--color-coral);
-  animation: var(--animate-shake);
+  animation:
+    var(--animate-shake),
+    flash-red 0.7s ease-out;
 }
 .choice-dim {
   opacity: 0.4;

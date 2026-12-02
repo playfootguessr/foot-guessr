@@ -1,5 +1,7 @@
 /** Arabic (Modern Standard) interface text, keyed by the English sentence. */
 export const AR: Record<string, string> = {
+  // Feedback
+  '🔥 {n} in a row': '🔥 {n} متتالية',
   // Home
   'Football Guessr home': 'الصفحة الرئيسية',
   'Name the match.': 'خمّن المباراة.',
