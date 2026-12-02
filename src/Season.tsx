@@ -1,10 +1,21 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { copy } from './copy'
 import { getLang, t } from './lib/i18n'
 import { track } from './lib/analytics'
 import { type Meters, apply, endingFor, endings, knowledgeScore, knowledgeTotal, positions, scenarios, shareText } from './lib/season'
 import { buttonClass, ghostClass } from './rounds/shared'
 import { Confetti } from './ui'
+
+// The 3D scenes (three.js) load only when the season opens; phones without WebGL keep the flat scene card.
+const Scene3D = lazy(() => import('./season3d/Scene3D'))
+const webgl = (() => {
+  try {
+    const c = document.createElement('canvas')
+    return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')))
+  } catch {
+    return false
+  }
+})()
 
 const METERS: { key: keyof Meters; label: string; icon: string; color: string }[] = [
   { key: 'form', label: 'Form', icon: '⚡', color: '#22c55e' },
@@ -43,7 +54,7 @@ function MeterBars({ meters, delta }: { meters: Meters; delta?: Meters | null })
 }
 
 /** The scene card: a gradient stage with a floating emoji, tilted slightly in 3D and settling flat on arrival. */
-function Scene({ emoji, month, title, hue }: { emoji: string; month: string; title: string; hue: number }) {
+function Scene({ id, emoji, month, title, hue }: { id: string; emoji: string; month: string; title: string; hue: number }) {
   const [flat, setFlat] = useState(false)
   useEffect(() => {
     const id = requestAnimationFrame(() => setFlat(true))
@@ -52,16 +63,25 @@ function Scene({ emoji, month, title, hue }: { emoji: string; month: string; tit
   return (
     <div style={{ perspective: 800 }}>
       <div
-        className="relative flex h-40 items-end overflow-hidden rounded-3xl border border-white/10 p-4 transition-transform duration-700 ease-out"
+        className="relative flex h-44 items-end overflow-hidden rounded-3xl border border-white/10 p-4 transition-transform duration-700 ease-out"
         style={{
           background: `radial-gradient(circle at 70% 20%, hsl(${hue} 70% 40% / .55), transparent 60%), linear-gradient(160deg, hsl(${hue} 45% 18%), #0b1020)`,
           transform: flat ? 'rotateX(0deg)' : 'rotateX(14deg) translateY(10px)',
         }}
       >
-        <span aria-hidden="true" className="season-float absolute end-5 top-3 text-7xl drop-shadow-[0_10px_18px_rgba(0,0,0,.5)]">
-          {emoji}
-        </span>
-        <div>
+        {webgl ? (
+          <div className="absolute inset-0" aria-hidden="true">
+            <Suspense fallback={null}>
+              <Scene3D id={id} />
+            </Suspense>
+            <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 to-transparent" />
+          </div>
+        ) : (
+          <span aria-hidden="true" className="season-float absolute end-5 top-3 text-7xl drop-shadow-[0_10px_18px_rgba(0,0,0,.5)]">
+            {emoji}
+          </span>
+        )}
+        <div className="relative">
           <p className="eyebrow">{t(month)}</p>
           <p className="text-2xl font-extrabold leading-tight">{title}</p>
         </div>
@@ -180,7 +200,7 @@ export default function Season({ best, onFinished, onExit }: { best?: string; on
         {t('Moment {n} of {total}', { n: i + 1, total: scenarios.length })} · {t(positions[pos].label)}
       </p>
       <MeterBars meters={meters} delta={delta} />
-      <Scene key={s.id} emoji={s.scene} month={s.month} title={s.title} hue={(i * 37 + 200) % 360} />
+      <Scene key={s.id} id={s.id} emoji={s.scene} month={s.month} title={s.title} hue={(i * 37 + 200) % 360} />
       <p key={'t' + s.id} className="animate-rise text-base leading-relaxed text-white/90">
         {s.text}
       </p>
