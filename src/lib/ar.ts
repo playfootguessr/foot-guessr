@@ -53,6 +53,7 @@ export const AR: Record<string, string> = {
   'Time for this question': 'وقت هذا السؤال',
   Next: 'التالي',
   Details: 'التفاصيل',
+  'Show map': 'أظهر الخريطة',
   Less: 'أقل',
   'Lock in': 'تأكيد الإجابة',
   Back: 'رجوع',

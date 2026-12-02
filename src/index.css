@@ -100,7 +100,7 @@
   --animate-rise: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-pop: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
   --animate-shake: shake 0.45s ease-in-out both;
-  --animate-slide: slide-in 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-slide: slide-in 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   --animate-streak: streak-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
   --animate-kenburns: kenburns 14s ease-in-out infinite alternate;
   --animate-pulse-ring: pulse-ring 1.6s ease-out infinite;

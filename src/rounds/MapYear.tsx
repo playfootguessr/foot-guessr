@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react'
 import 'leaflet/dist/leaflet.css'
 import { CircleMarker, MapContainer, Polyline, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import { haversineKm, scoreMapYear } from '../lib/scoring'
-import { Reveal, RoundHeader, RoundPhoto, buttonClass } from './shared'
+import { asset } from '../lib/asset'
+import { Reveal, RoundHeader, buttonClass } from './shared'
 import type { RoundProps } from './types'
 
 type LatLng = [number, number]
@@ -25,12 +26,33 @@ function FitBounds({ a, b }: { a: LatLng; b: LatLng }) {
   return null
 }
 
+/** Leaflet does not notice its box changing size, so tell it after the photo shrinks and the map grows. */
+function ResizeWatcher() {
+  const map = useMap()
+  useEffect(() => {
+    const el = map.getContainer()
+    const ro = new ResizeObserver(() => map.invalidateSize())
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [map])
+  return null
+}
+
+/** How long the photo stays big before it shrinks and the map opens. */
+const LOOK_MS = 3000
+
 export default function MapYear({ matches, image, onComplete }: RoundProps) {
   const match = matches[0]
   const answer: LatLng = [match.lat, match.lng]
   const [pin, setPin] = useState<LatLng | null>(null)
   const [year, setYear] = useState(1970)
   const [result, setResult] = useState<{ score: number; km: number } | null>(null)
+  // First the photo is shown big; then it shrinks and the map opens under it, so the whole round fits one screen.
+  const [look, setLook] = useState(true)
+  useEffect(() => {
+    const id = setTimeout(() => setLook(false), LOOK_MS)
+    return () => clearTimeout(id)
+  }, [])
 
   const lock = () => {
     if (!pin) return
@@ -41,13 +63,28 @@ export default function MapYear({ matches, image, onComplete }: RoundProps) {
   return (
     <div>
       <RoundHeader title={t('Map & year')}>{t('Pin where this was taken and guess the year of the match.')}</RoundHeader>
-      <RoundPhoto image={image} />
-      <div dir="ltr" className="card mb-4 h-64 overflow-hidden md:h-96 p-0">
+      {image && (
+        <button
+          type="button"
+          className="card mb-3 block w-full overflow-hidden p-0 transition-[height] duration-700 ease-out"
+          style={{ height: look ? '40vh' : '13vh' }}
+          aria-label={look ? t('Show map') : t('Photo to identify')}
+          onClick={() => setLook((v) => !v)}
+        >
+          <img src={asset(image.file)} alt={t('Photo to identify')} className="h-full w-full object-cover" />
+        </button>
+      )}
+      <div
+        dir="ltr"
+        className="card mb-3 overflow-hidden p-0 transition-[height,opacity] duration-700 ease-out"
+        style={{ height: look ? '0vh' : '26vh', opacity: look ? 0 : 1, minHeight: look ? 0 : 130, borderWidth: look ? 0 : undefined }}
+      >
         <MapContainer center={[30, 10]} zoom={2} minZoom={1} className="h-full w-full" worldCopyJump>
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
+          <ResizeWatcher />
           <ClickCatcher onPick={setPin} disabled={result !== null} />
           {pin && <CircleMarker center={pin} radius={9} pathOptions={{ color: '#ffffff', weight: 3, fillColor: '#db5049', fillOpacity: 1 }} />}
           {result && pin && (
@@ -59,10 +96,10 @@ export default function MapYear({ matches, image, onComplete }: RoundProps) {
           )}
         </MapContainer>
       </div>
-      <p className="glow-number mb-2 text-center text-5xl font-extrabold">{year}</p>
+      <p className="glow-number mb-1 text-center text-4xl font-extrabold">{year}</p>
       <input
         type="range"
-        className="mb-5 w-full"
+        className="mb-3 w-full"
         min={1900}
         max={2026}
         step={1}
