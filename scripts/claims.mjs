@@ -4,6 +4,8 @@
 // but it always means "a human should look at this one".
 export const CLAIMS = [
   // --- Lessons: rules and competitions
+  { where: 'season story', claim: 'A foul by a defender inside their own penalty area is a penalty kick', page: 'Penalty kick (association football)', all: [/penalty area/i, /direct free kick/i] },
+  { where: 'season story', claim: 'A player level with the second-last opponent is not offside', page: 'Offside (association football)', all: [/level with/i, /second-last/i] },
   { where: 'lesson rules', claim: 'Penalty kick is taken from 11 metres (12 yards)', page: 'Penalty kick (association football)', all: [/11 m|11 metres|12 yards/i] },
   { where: 'lesson knockouts', claim: 'Extra time is two periods of 15 minutes', page: 'Extra time', all: [/15 minutes/i] },
   { where: 'lesson knockouts', claim: 'Shoot-out: five kicks each, then sudden death', page: 'Penalty shoot-out (association football)', all: [/five/i, /sudden death|one kick each|equal number/i] },

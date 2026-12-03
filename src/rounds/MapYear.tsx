@@ -71,9 +71,11 @@ export default function MapYear({ matches, image, onComplete }: RoundProps) {
         onChange={(e) => setYear(Number(e.target.value))}
       />
       {result === null ? (
-        <button className={buttonClass} disabled={!pin} onClick={lock}>
-          {pin ? t('Lock in') : t('Tap the map to drop a pin')}
-        </button>
+        <div className="sticky bottom-0 z-[1100] bg-gradient-to-t from-[#0b1020] via-[#0b1020]/90 to-transparent pb-3 pt-6">
+          <button className={buttonClass} disabled={!pin} onClick={lock}>
+            {pin ? t('Lock in') : t('Tap the map to drop a pin')}
+          </button>
+        </div>
       ) : (
         <Reveal
           score={result.score}

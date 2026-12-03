@@ -67,7 +67,7 @@ export function Toggle({ label, on, onChange }: { label: string; on: boolean; on
     <button
       aria-pressed={on}
       onClick={onChange}
-      className={`rounded-full border px-4 py-2 text-sm font-semibold transition active:scale-95 ${
+      className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-semibold transition active:scale-95 ${
         on ? 'border-coral bg-coral text-white shadow-lg shadow-coral/30' : 'border-white/10 bg-white/[0.07] text-white/80 hover:bg-white/[0.14]'
       }`}
     >
