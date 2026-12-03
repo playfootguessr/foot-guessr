@@ -7,7 +7,8 @@ export type CareerScenario = { id: string; stages: string[]; month: string; scen
 export type Club = { id: string; name: string; tier: number; wage: number }
 export type CreationOption = { id: string; label: string; emoji: string; blurb: string; effects: Effects; wageMult?: number }
 export type Dream = { id: string; label: string; emoji: string; blurb: string; goal: 'league' | 'elite' | 'icon' }
-export type Nationality = { id: string; name: string; flag: string; region: string }
+/** `id` is also the file name of the flag in public/flags (an ISO code, or gb-eng for England). */
+export type Nationality = { id: string; name: string; region: string }
 export type Choices = { nationality?: string; origin: string; youth: string; entourage: string; dream: string }
 export type Story = { id: string; name: string; emoji: string; blurb: string; seed: string; position: string; choices: Choices; target: number }
 export type Stage = { id: string; from: number; to: number; label: string }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { copy } from './copy'
+import { asset } from './lib/asset'
 import { MeterBars, Scene } from './Season'
 import { track } from './lib/analytics'
 import {
@@ -22,6 +23,11 @@ const EMPTY: Stats = { plays: 0, best: 0, badges: [], pantheon: [] }
 const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(5 - n)
 const money = (n: number) => t('{n} M€', { n: n.toFixed(1) })
 const pick = <T,>(l: readonly T[]) => l[Math.floor(Math.random() * l.length)]
+/** A country flag as a bundled image: Windows has no flag emoji, so letters would show instead. */
+function Flag({ id, className = 'h-4 w-6' }: { id: string; className?: string }) {
+  return <img src={asset(`/flags/${id}.svg`)} alt="" className={`${className} inline-block rounded-[3px] object-cover shadow`} />
+}
+
 /** The player card: nationality, position, club, overall rating and the two star ratings. */
 function PlayerCard({ career }: { career: CareerState }) {
   const pos = positions.find((p) => p.id === career.position)
@@ -33,7 +39,7 @@ function PlayerCard({ career }: { career: CareerState }) {
         <span className="text-[10px] font-bold uppercase">{t('Overall')}</span>
       </div>
       <div className="min-w-0 flex-1 text-sm">
-        <p className="truncate font-bold">{nat.flag} {nat.name} · {pos ? t(pos.label) : ''}</p>
+        <p className="truncate font-bold"><Flag id={nat.id} className="me-1.5 inline-block h-3.5 w-5 align-[-1px]" />{nat.name} · {pos ? t(pos.label) : ''}</p>
         <p className="truncate text-white/60">{clubById(career.clubId).name} · {t('Age {age}', { age: career.age })}</p>
         <p className="flex gap-3 text-xs">
           <span>{t('Reputation')} <span dir="ltr" className="text-gold">{stars(reputationStars(career.meters.rep))}</span></span>
@@ -278,7 +284,7 @@ export default function Career({
                   {nationalities.filter((n) => n.region === region).map((n) => (
                     <li key={n.id}>
                       <button className="choice flex min-h-20 w-full flex-col items-center justify-center gap-1 p-2 text-center" onClick={() => next({ ...draft, choices: { ...draft.choices, nationality: n.id } })}>
-                        <span className="text-3xl">{n.flag}</span>
+                        <Flag id={n.id} className="h-8 w-12" />
                         <span className="text-xs font-bold leading-tight">{n.name}</span>
                       </button>
                     </li>
