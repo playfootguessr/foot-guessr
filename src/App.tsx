@@ -17,7 +17,9 @@ import Learn from './Learn'
 import { lessons } from './lib/learn'
 import { MAX_ROUND_POINTS, roundPoints } from './lib/timing'
 import Transfers from './Transfers'
+import Career from './Career'
 import Season from './Season'
+import { parseCareerLink } from './lib/career'
 import { endings } from './lib/season'
 import { Facts, NextDaily, RotatingLine } from './HomeLive'
 import { DIFFICULTIES, type Difficulty } from './lib/difficulty'
@@ -42,7 +44,7 @@ function LiveCover() {
   )
 }
 
-type View = 'home' | 'daily' | 'results' | 'practice' | 'transfers' | 'learn' | 'room' | 'season'
+type View = 'home' | 'daily' | 'results' | 'practice' | 'transfers' | 'learn' | 'room' | 'season' | 'career'
 
 function loadDaily(key: string): { questions: Question[] } | { error: string } {
   try {
@@ -178,6 +180,10 @@ export default function App() {
   const today = progress.days[key]
   const streak = streakInfo(progress.days, key)
   const [challenge] = useState(() => parseChallenge(window.location.hash))
+  const [careerLink] = useState(() => parseCareerLink(window.location.hash))
+  useEffect(() => {
+    if (careerLink) setView('career')
+  }, [careerLink])
   useEffect(() => {
     if (challenge) track('challenge-opened')
   }, [challenge])
@@ -383,11 +389,31 @@ export default function App() {
             <Season
               best={progress.season?.best}
               onExit={() => setView('home')}
+              onCareer={() => setView('career')}
               onFinished={(id) => {
                 const order = ['youth', 'squad', 'rising', 'rep', 'fans', 'form', 'legend']
                 const prev = progress.season
                 const best = prev?.best && order.indexOf(prev.best) > order.indexOf(id) ? prev.best : id
                 const next = { ...progress, season: { plays: (prev?.plays ?? 0) + 1, best } }
+                saveProgress(next)
+                setProgress(next)
+              }}
+            />
+          )}
+          {view === 'career' && (
+            <Career
+              stats={progress.careerStats}
+              saved={progress.career}
+              today={key}
+              link={careerLink}
+              onExit={() => setView('home')}
+              onSave={(c) => {
+                const next = { ...progress, career: c ?? undefined }
+                saveProgress(next)
+                setProgress(next)
+              }}
+              onFinished={(_c, stat) => {
+                const next = { ...progress, career: undefined, careerStats: stat }
                 saveProgress(next)
                 setProgress(next)
               }}

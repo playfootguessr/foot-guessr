@@ -23,7 +23,7 @@ const METERS: { key: keyof Meters; label: string; icon: string; color: string }[
   { key: 'rep', label: 'Respect', icon: '🛡️', color: '#5b8cff' },
 ]
 
-function MeterBars({ meters, delta }: { meters: Meters; delta?: Meters | null }) {
+export function MeterBars({ meters, delta }: { meters: Meters; delta?: Meters | null }) {
   return (
     <div className="card grid grid-cols-3 gap-3 p-3">
       {METERS.map((m) => {
@@ -54,7 +54,7 @@ function MeterBars({ meters, delta }: { meters: Meters; delta?: Meters | null })
 }
 
 /** The scene card: a gradient stage with a floating emoji, tilted slightly in 3D and settling flat on arrival. */
-function Scene({ id, emoji, month, title, hue }: { id: string; emoji: string; month: string; title: string; hue: number }) {
+export function Scene({ id, emoji, month, title, hue }: { id?: string; emoji: string; month: string; title: string; hue: number }) {
   const [flat, setFlat] = useState(false)
   useEffect(() => {
     const id = requestAnimationFrame(() => setFlat(true))
@@ -69,7 +69,7 @@ function Scene({ id, emoji, month, title, hue }: { id: string; emoji: string; mo
           transform: flat ? 'rotateX(0deg)' : 'rotateX(14deg) translateY(10px)',
         }}
       >
-        {webgl ? (
+        {webgl && id ? (
           <div className="absolute inset-0" aria-hidden="true">
             <Suspense fallback={null}>
               <Scene3D id={id} />
@@ -90,7 +90,7 @@ function Scene({ id, emoji, month, title, hue }: { id: string; emoji: string; mo
   )
 }
 
-export default function Season({ best, onFinished, onExit }: { best?: string; onFinished: (endingId: string) => void; onExit: () => void }) {
+export default function Season({ best, onFinished, onExit, onCareer }: { best?: string; onFinished: (endingId: string) => void; onExit: () => void; onCareer?: () => void }) {
   const [pos, setPos] = useState<number | null>(null)
   const [i, setI] = useState(0)
   const [meters, setMeters] = useState<Meters>({ form: 50, fans: 50, rep: 50 })
@@ -130,6 +130,11 @@ export default function Season({ best, onFinished, onExit }: { best?: string; on
             </p>
           )}
         </header>
+        {onCareer && (
+          <button className={buttonClass} onClick={onCareer}>
+            {t('Play a full career')} →
+          </button>
+        )}
         <p className="eyebrow">{t('Choose your position')}</p>
         <ul className="space-y-2.5">
           {positions.map((p, n) => (
