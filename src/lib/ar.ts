@@ -325,4 +325,9 @@ export const AR: Record<string, string> = {
   "Americas": "الأمريكتان",
   "Africa": "أفريقيا",
   "Asia": "آسيا",
+  "Continue: age {age}": "أكمل: العمر {age}",
+  "Best career: {n} points": "أفضل مسيرة: {n} نقطة",
+  "A fictional football career, from age 16 to retirement.": "مسيرة كروية خيالية، من سن ١٦ حتى الاعتزال.",
+  "Play a single season": "العب موسمًا واحدًا",
+  "Daily career, stories and Panthéon": "مسيرة اليوم والقصص وقاعة الأساطير",
 }

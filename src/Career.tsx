@@ -5,7 +5,7 @@ import { MeterBars, Scene } from './Season'
 import { track } from './lib/analytics'
 import {
   BADGES, type CareerState, type Choices, type CreationOption, addToPantheon, badgesFor, canRetire, careerLink, careerScore, careerShareText,
-  clubById, clubOffers, clubs, creation, nationalities, nationalityById, overall, dailySeed, defaultChoices, dreamFulfilled, moveTo, mustRetire, pantheonEntry, playSeason, randomSetup,
+  clubById, clubOffers, creation, nationalities, nationalityById, overall, dailySeed, defaultChoices, dreamFulfilled, moveTo, mustRetire, pantheonEntry, playSeason, randomSetup,
   STEPS, STEP_HINT, STEP_TITLE, reputationStars, seasonScenarios, startCareer, stories, storyTarget, stageFor,
 } from './lib/career'
 import { t } from './lib/i18n'
@@ -123,7 +123,7 @@ function Journey({ career }: { career: CareerState }) {
 }
 
 export default function Career({
-  stats = EMPTY, saved, today, link, onSave, onFinished, onExit,
+  stats = EMPTY, saved, today, link, onSave, onFinished, onExit, onSeason,
 }: {
   stats?: Stats
   saved?: CareerState
@@ -133,8 +133,12 @@ export default function Career({
   onSave: (career: CareerState | null) => void
   onFinished: (career: CareerState, stats: Stats) => void
   onExit: () => void
+  /** The one-season story, offered from the modes screen. */
+  onSeason: () => void
 }) {
-  const [phase, setPhase] = useState<Phase>('home')
+  // First visit: straight into creating a player. A saved career or a friend's link shows the modes screen first.
+  const [phase, setPhase] = useState<Phase>(saved || link ? 'home' : 'create')
+  const [fromHome, setFromHome] = useState(!!(saved || link))
   const [career, setCareer] = useState<CareerState | null>(null)
   const [step, setStep] = useState(0)
   const [draft, setDraft] = useState<Setup>({ position: positions[0].id, choices: defaultChoices() })
@@ -237,6 +241,7 @@ export default function Career({
             )}
           </section>
         )}
+        <button className={ghostClass} onClick={onSeason}>{t('Play a single season')}</button>
         <button className={ghostClass} onClick={onExit}>{t('Back')}</button>
       </div>
     )
@@ -245,29 +250,20 @@ export default function Career({
   // ---------------------------------------------------------------- creation
   if (phase === 'create') {
     const key = STEPS[step]
+    const finish = (d: Setup) => begin(startCareer(`career:${newRoomCode()}`, d.position, d.choices))
     const next = (d: Setup) => {
-      if (step + 1 >= STEPS.length) return
+      if (step + 1 >= STEPS.length) return finish(d)
       setDraft(d)
       setStep(step + 1)
     }
-    const finish = (clubId: string, d: Setup) => {
-      const seed = `career:${newRoomCode()}`
-      begin(startCareer(seed, d.position, d.choices, clubId))
-    }
     const randomise = () => {
-      if (key === 'nationality') {
-        // "Randomise all": every step is drawn, then only the club is left to pick
-        const r = randomSetup(`rnd:${Math.random()}`)
-        setDraft(r)
-        setStep(STEPS.length - 1)
-        return
-      }
+      // "Randomise all" starts the career at once
+      if (key === 'nationality') return finish(randomSetup(`rnd:${Math.random()}`))
       if (key === 'position') return next({ ...draft, position: pick(positions).id })
-      if (key === 'club') return finish(pick(clubs.filter((c) => c.tier === 1)).id, draft)
       next({ ...draft, choices: { ...draft.choices, [key]: pick<{ id: string }>(creation[key as 'origin' | 'youth' | 'entourage' | 'dream']).id } })
     }
     const options: { id: string; emoji: string; label: string; blurb: string; effects?: { form: number; fans: number; rep: number } }[] =
-      key === 'nationality' ? [] : key === 'position' ? positions : key === 'club' ? clubs.filter((c) => c.tier === 1).map((c) => ({ id: c.id, emoji: '🏟️', label: c.name, blurb: t('Youth academy') })) : (creation[key as 'origin' | 'youth' | 'entourage' | 'dream'] as CreationOption[])
+      key === 'nationality' ? [] : key === 'position' ? positions : (creation[key as 'origin' | 'youth' | 'entourage' | 'dream'] as CreationOption[])
     return (
       <div className="animate-rise space-y-4">
         <p className="text-xs font-semibold uppercase tracking-widest text-white/50">{t('Step {n} of {total}', { n: step + 1, total: STEPS.length })}</p>
@@ -301,14 +297,13 @@ export default function Career({
                 className="choice flex min-h-16 items-center gap-3 text-start"
                 onClick={() => {
                   if (key === 'position') next({ ...draft, position: o.id })
-                  else if (key === 'club') finish(o.id, draft)
                   else next({ ...draft, choices: { ...draft.choices, [key]: o.id } })
                 }}
               >
                 <span className="text-3xl">{o.emoji}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-bold">{key === 'club' ? o.label : t(o.label)}</span>
-                  <span className="block text-xs font-normal text-white/60">{key === 'club' ? o.blurb : t(o.blurb)}</span>
+                  <span className="block font-bold">{t(o.label)}</span>
+                  <span className="block text-xs font-normal text-white/60">{t(o.blurb)}</span>
                   {o.effects && <Tradeoff effects={o.effects} />}
                 </span>
               </button>
@@ -316,7 +311,10 @@ export default function Career({
           ))}
         </ul>
         <button className={ghostClass} onClick={randomise}>🎲 {key === 'nationality' ? t('Randomise all') : t('Random')}</button>
-        <button className={ghostClass} onClick={() => (step === 0 ? setPhase('home') : setStep(step - 1))}>{t('Back')}</button>
+        {step === 0 && (
+          <button className={ghostClass} onClick={() => { setFromHome(true); setPhase('home') }}>{t('Daily career, stories and Panthéon')}</button>
+        )}
+        <button className={ghostClass} onClick={() => (step > 0 ? setStep(step - 1) : fromHome ? setPhase('home') : onExit())}>{t('Back')}</button>
       </div>
     )
   }
