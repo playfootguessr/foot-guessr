@@ -37,6 +37,7 @@ ${items}
 </ul>
 <h1>3D character</h1>
 <p>The animated figure in the season story is from the Universal Animation Library by <a href="https://quaternius.com" rel="noreferrer">Quaternius</a>, released under CC0 (public domain). It is trimmed to the clips we use and recoloured in the game.</p>
+<p>The country flags in Career mode are from <a href="https://github.com/lipis/flag-icons" rel="noreferrer">flag-icons</a>, released under the MIT licence.</p>
 </body>
 </html>
 `,

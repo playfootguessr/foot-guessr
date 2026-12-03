@@ -1638,181 +1638,151 @@
     {
       "id": "fr",
       "name": "France",
-      "flag": "🇫🇷",
       "region": "Europe"
     },
     {
       "id": "de",
       "name": "Germany",
-      "flag": "🇩🇪",
       "region": "Europe"
     },
     {
       "id": "es",
       "name": "Spain",
-      "flag": "🇪🇸",
       "region": "Europe"
     },
     {
       "id": "it",
       "name": "Italy",
-      "flag": "🇮🇹",
       "region": "Europe"
     },
     {
       "id": "gb-eng",
       "name": "England",
-      "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
       "region": "Europe"
     },
     {
       "id": "nl",
       "name": "Netherlands",
-      "flag": "🇳🇱",
       "region": "Europe"
     },
     {
       "id": "pt",
       "name": "Portugal",
-      "flag": "🇵🇹",
       "region": "Europe"
     },
     {
       "id": "be",
       "name": "Belgium",
-      "flag": "🇧🇪",
       "region": "Europe"
     },
     {
       "id": "hr",
       "name": "Croatia",
-      "flag": "🇭🇷",
       "region": "Europe"
     },
     {
       "id": "ch",
       "name": "Switzerland",
-      "flag": "🇨🇭",
       "region": "Europe"
     },
     {
       "id": "pl",
       "name": "Poland",
-      "flag": "🇵🇱",
       "region": "Europe"
     },
     {
       "id": "se",
       "name": "Sweden",
-      "flag": "🇸🇪",
       "region": "Europe"
     },
     {
       "id": "br",
       "name": "Brazil",
-      "flag": "🇧🇷",
       "region": "Americas"
     },
     {
       "id": "ar",
       "name": "Argentina",
-      "flag": "🇦🇷",
       "region": "Americas"
     },
     {
       "id": "uy",
       "name": "Uruguay",
-      "flag": "🇺🇾",
       "region": "Americas"
     },
     {
       "id": "mx",
       "name": "Mexico",
-      "flag": "🇲🇽",
       "region": "Americas"
     },
     {
       "id": "co",
       "name": "Colombia",
-      "flag": "🇨🇴",
       "region": "Americas"
     },
     {
       "id": "us",
       "name": "United States",
-      "flag": "🇺🇸",
       "region": "Americas"
     },
     {
       "id": "ma",
       "name": "Morocco",
-      "flag": "🇲🇦",
       "region": "Africa"
     },
     {
       "id": "sn",
       "name": "Senegal",
-      "flag": "🇸🇳",
       "region": "Africa"
     },
     {
       "id": "ng",
       "name": "Nigeria",
-      "flag": "🇳🇬",
       "region": "Africa"
     },
     {
       "id": "eg",
       "name": "Egypt",
-      "flag": "🇪🇬",
       "region": "Africa"
     },
     {
       "id": "ci",
       "name": "Ivory Coast",
-      "flag": "🇨🇮",
       "region": "Africa"
     },
     {
       "id": "gh",
       "name": "Ghana",
-      "flag": "🇬🇭",
       "region": "Africa"
     },
     {
       "id": "dz",
       "name": "Algeria",
-      "flag": "🇩🇿",
       "region": "Africa"
     },
     {
       "id": "tn",
       "name": "Tunisia",
-      "flag": "🇹🇳",
       "region": "Africa"
     },
     {
       "id": "jp",
       "name": "Japan",
-      "flag": "🇯🇵",
       "region": "Asia"
     },
     {
       "id": "kr",
       "name": "South Korea",
-      "flag": "🇰🇷",
       "region": "Asia"
     },
     {
       "id": "sa",
       "name": "Saudi Arabia",
-      "flag": "🇸🇦",
       "region": "Asia"
     },
     {
       "id": "au",
       "name": "Australia",
-      "flag": "🇦🇺",
       "region": "Asia"
     }
   ]
