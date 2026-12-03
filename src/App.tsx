@@ -1,6 +1,6 @@
 import { type Lang, setLang, t } from './lib/i18n'
 import { asset } from './lib/asset'
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { track } from './lib/analytics'
 import Game from './Game'
 import Room from './Room'
@@ -22,6 +22,26 @@ import { endings } from './lib/season'
 import { Facts, NextDaily, RotatingLine } from './HomeLive'
 import { DIFFICULTIES, type Difficulty } from './lib/difficulty'
 
+// The live 3D cover loads only on desktop with a pointer and WebGL; phones keep the still poster.
+const Scene3D = lazy(() => import('./season3d/Scene3D'))
+function LiveCover() {
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    const ok = matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches && !!document.createElement('canvas').getContext('webgl')
+    if (!ok) return
+    const id = window.setTimeout(() => setOn(true), 1200)
+    return () => window.clearTimeout(id)
+  }, [])
+  if (!on) return null
+  return (
+    <div className="absolute inset-0 animate-fade-in" aria-hidden="true">
+      <Suspense fallback={null}>
+        <Scene3D id="final" />
+      </Suspense>
+    </div>
+  )
+}
+
 type View = 'home' | 'daily' | 'results' | 'practice' | 'transfers' | 'learn' | 'room' | 'season'
 
 function loadDaily(key: string): { questions: Question[] } | { error: string } {
@@ -41,6 +61,8 @@ function ModeCard({
   onClick,
   badge,
   collage,
+  cover,
+  featured,
 }: {
   title: string
   subtitle: string
@@ -50,6 +72,10 @@ function ModeCard({
   badge?: string
   /** Several portraits side by side instead of one photo. */
   collage?: { file: string; author: string; license: string }[]
+  /** A picture drawn in code (no photo credit), with the live 3D scene on top where the device allows it. */
+  cover?: string
+  /** Stands out from the other cards: taller, gold glow, spans both columns. */
+  featured?: boolean
 }) {
   return (
     <button
@@ -65,9 +91,15 @@ function ModeCard({
         e.currentTarget.style.transform = ''
       }}
       style={{ animationDelay: `${delay}ms` }}
-      className="group relative block h-44 w-full animate-rise lg:h-60 overflow-hidden rounded-3xl border border-white/10 text-start shadow-xl shadow-black/40 transition-transform duration-200 hover:-translate-y-1 active:scale-[0.98]"
+      className={`group relative block w-full animate-rise overflow-hidden rounded-3xl text-start ${featured ? 'season-card h-56 md:col-span-2 lg:h-80' : 'h-44 border border-white/10 lg:h-60'}  shadow-xl shadow-black/40 transition-transform duration-200 hover:-translate-y-1 active:scale-[0.98]`}
     >
-      {!image && !collage && <div className="absolute inset-0 bg-gradient-to-br from-coral/60 via-[#1b2250] to-[#060b1e]" />}
+      {cover && (
+        <>
+          <img src={asset(cover)} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <LiveCover />
+        </>
+      )}
+      {!image && !collage && !cover && <div className="absolute inset-0 bg-gradient-to-br from-coral/60 via-[#1b2250] to-[#060b1e]" />}
       {collage && (
         <div className="absolute inset-0 flex">
           {collage.map((c) => (
@@ -84,10 +116,10 @@ function ModeCard({
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
       {badge && (
-        <span className="absolute end-3 top-3 rounded-full bg-coral px-3 py-1 text-xs font-bold shadow-lg">{badge}</span>
+        <span className={`absolute end-3 top-3 rounded-full px-3 py-1 text-xs font-bold shadow-lg ${featured ? 'season-badge bg-amber-400 text-[#1b1400]' : 'bg-coral'}`}>{badge}</span>
       )}
       <div className="absolute inset-x-0 bottom-0 p-4">
-        <p className="text-3xl font-bold leading-tight">{title}</p>
+        <p className={`font-bold leading-tight ${featured ? 'text-4xl lg:text-5xl' : 'text-3xl'}`}>{title}</p>
         <p className="text-sm text-white/80">{subtitle}</p>
       </div>
       {collage && (
@@ -274,6 +306,15 @@ export default function App() {
           </div>
           </div>
           <div className="grid gap-3 md:grid-cols-2 lg:gap-5">
+          <ModeCard
+            title={t('One season')}
+            cover="/images/season-cover.png"
+            featured
+            subtitle={progress.season?.best ? t('Best ending: {ending}', { ending: endings.find((e) => e.id === progress.season?.best)?.label ?? '' }) : t('A fictional career story. Ten choices, one season.')}
+            delay={0}
+            badge={t('NEW')}
+            onClick={() => setView('season')}
+          />
           {'error' in daily ? (
             <p className="text-white/60">{t("Not enough content to build today's game ({count} matches loaded).", { count: daily.error })}</p>
           ) : today ? (
@@ -317,13 +358,6 @@ export default function App() {
             delay={380}
             badge={learned.length === 0 ? t('START HERE') : undefined}
             onClick={() => setView('learn')}
-          />
-          <ModeCard
-            title={t('One season')}
-            subtitle={progress.season?.best ? t('Best ending: {ending}', { ending: endings.find((e) => e.id === progress.season?.best)?.label ?? '' }) : t('A fictional career story. Ten choices, one season.')}
-            delay={480}
-            badge={t('NEW')}
-            onClick={() => setView('season')}
           />
           </div>
         </div>
