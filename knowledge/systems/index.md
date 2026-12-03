@@ -20,3 +20,5 @@ Cross-cutting modules: picker, rooms, progress, analytics, i18n, timer and more.
 * [Learn mode](learn-mode.md) - Lessons of cards plus a short quiz.
 * [Transfers mode](transfers-mode.md) - A separate 5-round game, not daily and not saved.
 * [Share text and challenge links](challenge-and-share.md) - Emoji summary and the #challenge fragment.
+* [Season mode (One season)](season-mode.md) - Fictional one-season career story with 10 moments and 7 endings.
+* [Season 3D scenes](season-3d.md) - Ten animated three.js scenes with a bundled CC0 figure.

@@ -11,3 +11,4 @@ Decisions recorded in CLAUDE.md or visible in the code.
 * [Decision: speed bonus kept apart from accuracy](speed-bonus-separate.md) - RoundResult.score is accuracy only; bonus is separate.
 * [Decision: vmThreads test pool](vmthreads-test-pool.md) - Default Vitest pools crash on Node 26.
 * [Decision: photo licensing rules](photo-licensing.md) - Only Commons CC or public-domain images; credit on every reveal.
+* [Decision: the 3D figure is a bundled CC0 model](cc0-figure-bundled-inline.md) - Inlined and parsed from memory, no network.
