@@ -176,3 +176,13 @@ describe('nationality and the player card', () => {
   })
 })
 const creation_default = () => ({ origin: 'street', youth: 'free', entourage: 'agent', dream: 'league' })
+
+describe('career 3D scenes', () => {
+  it('every scenario points at a scene that exists', async () => {
+    const { SCENES } = await import('../season3d/scenes')
+    for (const s of careerScenarios) {
+      expect(s.scene3d, s.id).toBeTruthy()
+      expect(Object.keys(SCENES), s.id).toContain(s.scene3d)
+    }
+  })
+})

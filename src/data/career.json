@@ -151,7 +151,8 @@
           },
           "result": "You sharpen up, but your family is not happy."
         }
-      ]
+      ],
+      "scene3d": "preseason"
     },
     {
       "id": "c-academy-backpass",
@@ -193,7 +194,8 @@
           },
           "result": "The referee blows his whistle at once."
         }
-      ]
+      ],
+      "scene3d": "penalty"
     },
     {
       "id": "c-first-contract",
@@ -225,7 +227,8 @@
           "money": 0.6,
           "result": "You earn more, but some fans call you greedy."
         }
-      ]
+      ],
+      "scene3d": "offer"
     },
     {
       "id": "c-debut",
@@ -255,7 +258,8 @@
           },
           "result": "No mistakes, no memory. A fine start."
         }
-      ]
+      ],
+      "scene3d": "preseason"
     },
     {
       "id": "c-loan",
@@ -285,7 +289,8 @@
           },
           "result": "The coach respects the attitude, but you play little."
         }
-      ]
+      ],
+      "scene3d": "offer"
     },
     {
       "id": "c-social",
@@ -316,7 +321,8 @@
           },
           "result": "Your fans love it. Everyone else is furious."
         }
-      ]
+      ],
+      "scene3d": "defeat"
     },
     {
       "id": "c-yellow",
@@ -552,7 +558,8 @@
           "money": 12,
           "result": "A huge salary. The old fans do not forgive."
         }
-      ]
+      ],
+      "scene3d": "offer"
     },
     {
       "id": "c-mentor",
@@ -582,7 +589,8 @@
           },
           "result": "You hold the shirt, but the staff notice."
         }
-      ]
+      ],
+      "scene3d": "charity-visit"
     },
     {
       "id": "c-last-contract",
@@ -613,7 +621,8 @@
           "money": 10,
           "result": "A comfortable future, a quieter farewell."
         }
-      ]
+      ],
+      "scene3d": "offer"
     },
     {
       "id": "c-youth-rival",
@@ -643,7 +652,8 @@
           },
           "result": "The team enjoys the show. The coaches do not."
         }
-      ]
+      ],
+      "scene3d": "derby"
     },
     {
       "id": "c-youth-injury-growth",
@@ -673,7 +683,8 @@
           },
           "result": "It is hard, but your name gets noticed."
         }
-      ]
+      ],
+      "scene3d": "ankle"
     },
     {
       "id": "c-youth-tournament",
@@ -703,7 +714,8 @@
           },
           "result": "Two wonder goals, a lot of lost balls."
         }
-      ]
+      ],
+      "scene3d": "final"
     },
     {
       "id": "c-rising-bench",
@@ -733,7 +745,8 @@
           },
           "result": "Headlines tonight, a cold coach tomorrow."
         }
-      ]
+      ],
+      "scene3d": "preseason"
     },
     {
       "id": "c-rising-sponsor",
@@ -766,7 +779,8 @@
           "result": "Fewer adverts, more training.",
           "money": 0.4
         }
-      ]
+      ],
+      "scene3d": "offer"
     },
     {
       "id": "c-rising-fans",
@@ -797,7 +811,8 @@
           },
           "result": "You avoid the noise, and the video spreads."
         }
-      ]
+      ],
+      "scene3d": "defeat"
     },
     {
       "id": "c-rising-penalty-taker",
@@ -828,7 +843,8 @@
           },
           "result": "Bold. If it goes in, the fans love it."
         }
-      ]
+      ],
+      "scene3d": "penalty"
     },
     {
       "id": "c-rising-coach",
@@ -859,7 +875,8 @@
           },
           "result": "Your game stays natural, but you lose trust."
         }
-      ]
+      ],
+      "scene3d": "preseason"
     },
     {
       "id": "c-prime-contract",
@@ -891,7 +908,8 @@
           "result": "You get more, but the mood turns cold.",
           "money": 8
         }
-      ]
+      ],
+      "scene3d": "offer"
     },
     {
       "id": "c-prime-streak",
@@ -921,7 +939,8 @@
           },
           "result": "The fans adore it. Some teammates roll their eyes."
         }
-      ]
+      ],
+      "scene3d": "derby"
     },
     {
       "id": "c-prime-national",
@@ -951,7 +970,8 @@
           },
           "result": "A quiet week, a loud reaction."
         }
-      ]
+      ],
+      "scene3d": "armband"
     },
     {
       "id": "c-prime-doping-test",
@@ -982,7 +1002,8 @@
           },
           "result": "People think you have something to hide."
         }
-      ]
+      ],
+      "scene3d": "ankle"
     },
     {
       "id": "c-prime-slump",
@@ -1013,7 +1034,8 @@
           },
           "result": "The slump drags on."
         }
-      ]
+      ],
+      "scene3d": "defeat"
     },
     {
       "id": "c-vet-role",
@@ -1043,7 +1065,8 @@
           },
           "result": "A public argument, and no change."
         }
-      ]
+      ],
+      "scene3d": "preseason"
     },
     {
       "id": "c-vet-media",
@@ -1074,7 +1097,8 @@
           "result": "A second career is being built.",
           "money": 2
         }
-      ]
+      ],
+      "scene3d": "defeat"
     },
     {
       "id": "c-vet-farewell",
@@ -1104,7 +1128,8 @@
           },
           "result": "Humble, and the dressing room smiles."
         }
-      ]
+      ],
+      "scene3d": "final"
     },
     {
       "id": "c-vet-coach-offer",
@@ -1134,7 +1159,8 @@
           },
           "result": "Fresh, but a little distant."
         }
-      ]
+      ],
+      "scene3d": "charity-visit"
     },
     {
       "id": "c-vet-comeback",
@@ -1165,7 +1191,8 @@
           "result": "You rest, but your legs are no better.",
           "money": 1.5
         }
-      ]
+      ],
+      "scene3d": "ankle"
     },
     {
       "id": "c-family-evening",

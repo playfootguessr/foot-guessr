@@ -243,7 +243,7 @@ export function parseCareerLink(hash: string): { seed: string; score: number } |
 
 // ----- Creation screens ----------------------------------------------------------------------------------------------
 
-export const STEPS = ['nationality', 'position', 'origin', 'youth', 'entourage', 'dream', 'club'] as const
+export const STEPS = ['nationality', 'position', 'origin', 'youth', 'entourage', 'dream'] as const
 export const STEP_TITLE: Record<(typeof STEPS)[number], string> = {
   nationality: 'Your nationality',
   position: 'Choose your position',
@@ -251,7 +251,6 @@ export const STEP_TITLE: Record<(typeof STEPS)[number], string> = {
   youth: 'How did you grow up?',
   entourage: 'Who manages your interests?',
   dream: 'Your childhood dream',
-  club: 'Clubs have spotted you',
 }
 export const STEP_HINT: Record<(typeof STEPS)[number], string> = {
   nationality: 'The country that will watch you grow up on the pitch.',
@@ -260,6 +259,5 @@ export const STEP_HINT: Record<(typeof STEPS)[number], string> = {
   youth: 'A lifestyle that forges your discipline and reputation.',
   entourage: 'An agent, your family or an old coach.',
   dream: 'Fulfil it by retirement for a bonus. Miss it and it costs you.',
-  club: 'Pick the club where your story starts.',
 }
 

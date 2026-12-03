@@ -20,7 +20,6 @@ import Transfers from './Transfers'
 import Career from './Career'
 import Season from './Season'
 import { parseCareerLink } from './lib/career'
-import { endings } from './lib/season'
 import { Facts, NextDaily, RotatingLine } from './HomeLive'
 import { DIFFICULTIES, type Difficulty } from './lib/difficulty'
 
@@ -313,13 +312,19 @@ export default function App() {
           </div>
           <div className="grid gap-3 md:grid-cols-2 lg:gap-5">
           <ModeCard
-            title={t('One season')}
+            title={t('Career')}
             cover="/images/season-cover.png"
             featured
-            subtitle={progress.season?.best ? t('Best ending: {ending}', { ending: endings.find((e) => e.id === progress.season?.best)?.label ?? '' }) : t('A fictional career story. Ten choices, one season.')}
+            subtitle={
+              progress.career
+                ? t('Continue: age {age}', { age: progress.career.age })
+                : progress.careerStats?.best
+                  ? t('Best career: {n} points', { n: progress.careerStats.best.toLocaleString('en-US') })
+                  : t('A fictional football career, from age 16 to retirement.')
+            }
             delay={0}
             badge={t('NEW')}
-            onClick={() => setView('season')}
+            onClick={() => setView('career')}
           />
           {'error' in daily ? (
             <p className="text-white/60">{t("Not enough content to build today's game ({count} matches loaded).", { count: daily.error })}</p>
@@ -388,8 +393,7 @@ export default function App() {
           {view === 'season' && (
             <Season
               best={progress.season?.best}
-              onExit={() => setView('home')}
-              onCareer={() => setView('career')}
+              onExit={() => setView('career')}
               onFinished={(id) => {
                 const order = ['youth', 'squad', 'rising', 'rep', 'fans', 'form', 'legend']
                 const prev = progress.season
@@ -406,6 +410,7 @@ export default function App() {
               saved={progress.career}
               today={key}
               link={careerLink}
+              onSeason={() => setView('season')}
               onExit={() => setView('home')}
               onSave={(c) => {
                 const next = { ...progress, career: c ?? undefined }

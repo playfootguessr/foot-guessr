@@ -90,7 +90,7 @@ export function Scene({ id, emoji, month, title, hue }: { id?: string; emoji: st
   )
 }
 
-export default function Season({ best, onFinished, onExit, onCareer }: { best?: string; onFinished: (endingId: string) => void; onExit: () => void; onCareer?: () => void }) {
+export default function Season({ best, onFinished, onExit }: { best?: string; onFinished: (endingId: string) => void; onExit: () => void }) {
   const [pos, setPos] = useState<number | null>(null)
   const [i, setI] = useState(0)
   const [meters, setMeters] = useState<Meters>({ form: 50, fans: 50, rep: 50 })
@@ -130,11 +130,6 @@ export default function Season({ best, onFinished, onExit, onCareer }: { best?: 
             </p>
           )}
         </header>
-        {onCareer && (
-          <button className={buttonClass} onClick={onCareer}>
-            {t('Play a full career')} →
-          </button>
-        )}
         <p className="eyebrow">{t('Choose your position')}</p>
         <ul className="space-y-2.5">
           {positions.map((p, n) => (
