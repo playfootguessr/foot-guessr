@@ -5,6 +5,8 @@
 export const CLAIMS = [
   // --- Lessons: rules and competitions
   { where: 'season story', claim: 'A foul by a defender inside their own penalty area is a penalty kick', page: 'Penalty kick (association football)', all: [/penalty area/i, /direct free kick/i] },
+  { where: 'career mode', claim: 'A goalkeeper may not handle a ball deliberately kicked to them by a teammate; the punishment is an indirect free kick', page: 'Back-pass rule', all: [/goalkeeper/i, /indirect free kick/i] },
+  { where: 'career mode', claim: 'A second yellow card in the same match is a sending off', page: 'Yellow card (association football)', all: [/second yellow/i, /(sent off|red card)/i] },
   { where: 'season story', claim: 'A player level with the second-last opponent is not offside', page: 'Offside (association football)', all: [/level with/i, /second-last/i] },
   { where: 'lesson rules', claim: 'Penalty kick is taken from 11 metres (12 yards)', page: 'Penalty kick (association football)', all: [/11 m|11 metres|12 yards/i] },
   { where: 'lesson knockouts', claim: 'Extra time is two periods of 15 minutes', page: 'Extra time', all: [/15 minutes/i] },

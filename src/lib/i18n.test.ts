@@ -6,6 +6,7 @@ import { DIFFICULTIES } from './difficulty'
 import { setLang, t } from './i18n'
 import { numberTarget } from './numberTarget'
 import { matches } from './data'
+import { BADGES, nationalities, STEP_HINT, STEP_TITLE, creation, legacies, stages } from './career'
 import { ROUND_LABELS } from './practice'
 
 const files = (dir: string): string[] =>
@@ -24,6 +25,10 @@ const listed = [
   ...Object.values(ROUND_LABELS),
   ...DIFFICULTIES.flatMap((d) => [d.label, d.blurb]),
   ...matches.flatMap((m) => [numberTarget(m, () => 0)?.prompt, numberTarget(m, () => 0.99)?.prompt].filter((p) => p !== undefined)),
+  ...Object.values(STEP_TITLE), ...Object.values(STEP_HINT), ...BADGES.map((b) => b.label), ...legacies.flatMap((l) => [l.label, l.text]),
+  ...stages.map((x) => x.label), ...[...creation.origin, ...creation.youth, ...creation.entourage, ...creation.dream].flatMap((o) => [o.label, o.blurb]),
+  ...new Set(nationalities.map((n) => n.region)), 'Overall', 'Carries you', 'Costs you',
+  'League title', 'Continental cup', 'Stats', 'Honours', 'Seasons played', 'Trophies', 'Football rules you got right', 'Money earned', 'Childhood dream',
   'Perfect!', 'Great!', 'Not bad', 'Close-ish', 'Unlucky', 'goalkeeper', 'defender', 'midfielder', 'forward',
 ]
 const placeholders = (s: string) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort()

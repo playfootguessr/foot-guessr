@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import {
-  add, adBoard, ball, box, cameraWork, canvasTex, clamp01, cyl, floodlight, glowMat, raySprite, tacticsBoard, glowSprite, goal, lambert, lerp, plane,
+  type V3, add, adBoard, ball, box, cameraWork, canvasTex, clamp01, cyl, floodlight, glowMat, raySprite, tacticsBoard, glowSprite, goal, lambert, lerp, plane,
   seg, slowmo, sph, sprinkle, stage, stands, toon, turf, type Builder, type Kit, GOAL_Z, SKINS,
 } from './kit'
 import { actor, attach, type Actor } from './actors'
@@ -68,6 +68,90 @@ function arena(scene: THREE.Scene, colors: number[], opts: { box?: boolean; ligh
     back.update(t, ex)
     side.update(t, ex * 0.8)
   }
+}
+
+
+// ---------- off-pitch life scenes: shared helpers ----------
+const SUIT: Kit = { shirt: 0x1d2233, shorts: 0x1d2233, socks: 0x1d2233, skin: SKINS[1], hair: 0x2a1c14, boots: 0x0c0d12 }
+const GOWN: Kit = { shirt: 0xf6f1ee, shorts: 0xf6f1ee, socks: 0xf6f1ee, skin: SKINS[1], hair: 0x3a1f12, boots: 0xf6f1ee }
+const CASUAL: Kit = { shirt: 0x6b7fd7, shorts: 0x2b2f45, socks: 0x2b2f45, skin: SKINS[1], hair: 0x2a1c14, boots: 0x3a3f58 }
+const PARTNER: Kit = { shirt: 0xd9788a, shorts: 0x3a2a4a, socks: 0x3a2a4a, skin: SKINS[1], hair: 0x3a1f12, boots: 0x3a2a4a }
+/** A figure placed on the ground at (x, z), turned to `ry`, scaled by `s` (children are about 0.55 to 0.7). */
+function person(scene: THREE.Object3D, kit: Kit, x: number, z: number, ry = 0, s = 1) {
+  const a = actor(kit)
+  a.root.position.set(x, 0, z)
+  a.root.rotation.y = ry
+  a.root.scale.setScalar(s)
+  scene.add(a.root)
+  return a
+}
+const faceTo = (x: number, z: number, tx: number, tz: number) => Math.atan2(tx - x, tz - z)
+/** A cap on the head (world-size shape, positioned in the head bone's own units). */
+function hatOn(a: Actor, color: number, brim = true) {
+  const g = new THREE.Group()
+  add(g, cyl(0.082, 0.086, 0.05, toon(color), 12), 0, 0.02)
+  if (brim) add(g, box(0.12, 0.012, 0.07, toon(color)), 0, 0, -0.08)
+  const { bone, unit } = attach(a, 'head', g)
+  const len = bone.children[0] ? bone.children[0].position.length() : 0.13 * unit
+  g.position.set(0, len * 0.88, 0)
+  return g
+}
+/** An indoor room: floor plus back and left walls, with the back wall at z = -2.6. */
+function room(scene: THREE.Scene, wall: number, floor: number) {
+  add(scene, plane(14, 10, lambert(floor)), 0, 0, 0).rotation.x = -Math.PI / 2
+  add(scene, plane(14, 5, lambert(wall)), 0, 2.5, -2.6)
+  add(scene, plane(10, 5, lambert(wall)), -3.6, 2.5, 0).rotation.y = Math.PI / 2
+  add(scene, box(14, 0.12, 0.04, lambert(0xf4efe6)), 0, 0.06, -2.58)
+}
+/** A glowing window with a night sky. */
+function windowNight(parent: THREE.Object3D, x: number, y: number, z: number, w = 1.5, h = 1.1) {
+  const g = new THREE.Group()
+  add(g, plane(w, h, new THREE.MeshBasicMaterial({
+    map: canvasTex(128, 96, (c, cw, ch) => {
+      const gr = c.createLinearGradient(0, 0, 0, ch)
+      gr.addColorStop(0, '#0d1236'); gr.addColorStop(1, '#3a2a5a')
+      c.fillStyle = gr; c.fillRect(0, 0, cw, ch)
+      c.fillStyle = '#fff6d0'; c.beginPath(); c.arc(92, 26, 11, 0, 7); c.fill()
+      c.fillStyle = '#ffffff'
+      for (let i = 0; i < 18; i++) c.fillRect((i * 53) % cw, (i * 37) % (ch * 0.7), 1.5, 1.5)
+    }),
+  })), 0, 0, 0)
+  for (const [bw, bh, bx, by] of [[w + 0.1, 0.06, 0, h / 2], [w + 0.1, 0.06, 0, -h / 2], [0.06, h, -w / 2, 0], [0.06, h, w / 2, 0], [0.03, h, 0, 0], [w, 0.03, 0, 0]]) add(g, box(bw, bh, 0.05, toon(0xf4efe6)), bx, by, 0.02)
+  add(parent, g, x, y, z)
+  return g
+}
+const heartTex = () => canvasTex(64, 64, (g) => {
+  g.fillStyle = '#ff5b86'
+  g.font = '48px system-ui, sans-serif'
+  g.textAlign = 'center'
+  g.textBaseline = 'middle'
+  g.fillText('♥', 32, 34)
+})
+function hearts(scene: THREE.Object3D, n: number) {
+  const tx = heartTex()
+  const list = Array.from({ length: n }, () => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, fog: false }))
+    scene.add(s)
+    return s
+  })
+  return (t: number, origin: V3, spread = 0.4, rise = 0.9) => list.forEach((s, i) => {
+    const u = (t * 0.35 + i / n) % 1
+    s.position.set(origin[0] + Math.sin(i * 2.4 + t) * spread, origin[1] + u * rise, origin[2] + Math.cos(i * 1.9) * spread * 0.5)
+    s.scale.setScalar(0.16 * Math.sin(Math.min(1, u * 5) * Math.PI / 2) * (1 - u * 0.4))
+    ;(s.material as THREE.SpriteMaterial).opacity = 1 - u
+  })
+}
+/** Strings of warm bulbs between two points (a sagging catenary of small glows). */
+function bulbs(parent: THREE.Object3D, a: V3, b: V3, n: number, color: number, size = 0.18, sag = 0.18) {
+  for (let i = 0; i <= n; i++) {
+    const u = i / n
+    add(parent, glowSprite(color, size, 0.95), lerp(a[0], b[0], u), lerp(a[1], b[1], u) - Math.sin(u * Math.PI) * sag, lerp(a[2], b[2], u))
+  }
+}
+function tree(parent: THREE.Object3D, x: number, z: number, s = 1, leaf = 0x2f8f46) {
+  add(parent, cyl(0.07 * s, 0.1 * s, 0.9 * s, toon(0x6a4a2a), 6), x, 0.45 * s, z)
+  add(parent, sph(0.55 * s, toon(leaf), 8, 6), x, 1.3 * s, z)
+  add(parent, sph(0.38 * s, toon(leaf), 8, 6), x + 0.25 * s, 1.0 * s, z + 0.1 * s)
 }
 
 export const SCENES: Record<string, Builder> = {
@@ -813,6 +897,567 @@ export const SCENES: Record<string, Builder> = {
           { at: 2.2, from: [-0.5, 0.95, 4.6], to: [1.8, 1.5, 5.2], look: [0.3, 1.2, 0], lookTo: [0, 1.5, 0] },
           { at: 6.2, from: [-1.0, 3.4, 5.8], to: [0, 4.2, 6.4], look: [0, 1.0, 0] },
         ], t, k > 2.15 && k < 2.6 ? 0.01 : 0)
+      },
+    }
+  },
+  // Off the pitch: an evening at home with partner and child
+  'family-home'({ scene, cam }) {
+    stage(scene, { sky: 0x2a1b16, fog: [9, 24], key: 0xffd9a8, keyI: 1.5, rim: 0xff9a5a, rimI: 1.0, fill: 0xffe3c4, ground: 0x6a4a30 })
+    room(scene, 0xe8c9a0, 0x9a6a40)
+    add(scene, plane(3.2, 2.2, lambert(0xb34a45)), 0, 0.006, 0.1).rotation.x = -Math.PI / 2
+    add(scene, plane(2.6, 1.6, lambert(0xe9c9a2)), 0, 0.008, 0.1).rotation.x = -Math.PI / 2
+    // sofa against the back wall (nobody sits on it, so nothing can clip)
+    add(scene, box(2.4, 0.3, 0.8, toon(0x4a6a8a)), 0, 0.15, -2.1)
+    add(scene, box(2.4, 0.6, 0.2, toon(0x3c5974)), 0, 0.5, -2.45)
+    for (const x of [-1.25, 1.25]) add(scene, box(0.16, 0.45, 0.8, toon(0x3c5974)), x, 0.3, -2.1)
+    for (const [x, c] of [[-0.6, 0xf2c14a], [0.7, 0xd9788a]] as const) { const p = add(scene, box(0.3, 0.3, 0.1, toon(c)), x, 0.45, -1.95); p.rotation.z = 0.2 }
+    windowNight(scene, 1.6, 1.9, -2.55, 1.4, 1.1)
+    // picture frames, a lamp and a plant
+    for (const [x, y, c] of [[-1.1, 1.8, 0xd9788a], [-0.55, 1.55, 0x6a9ad9], [-0.8, 1.2, 0xf2c14a]] as const) { add(scene, box(0.34, 0.26, 0.03, toon(0xf4efe6)), x, y, -2.57); add(scene, box(0.28, 0.2, 0.03, toon(c)), x, y, -2.55) }
+    add(scene, box(0.45, 0.45, 0.4, toon(0x6a4a2a)), -1.85, 0.225, -2.25)
+    add(scene, cyl(0.02, 0.02, 0.5, toon(0x2a1a10), 6), -1.85, 0.7, -2.25)
+    add(scene, cyl(0.12, 0.17, 0.2, toon(0xfff0c0), 10), -1.85, 1.05, -2.25)
+    add(scene, glowSprite(0xffd9a0, 1.8, 0.8), -1.85, 1.05, -2.2)
+    const lampL = new THREE.PointLight(0xffd0a0, 8, 7)
+    lampL.position.set(-1.6, 1.2, -1.2)
+    scene.add(lampL)
+    add(scene, cyl(0.16, 0.12, 0.25, toon(0xb5543c), 8), 2.3, 0.125, -2.2)
+    for (let i = 0; i < 5; i++) add(scene, sph(0.18, toon(0x2f8f46), 6, 5), 2.3 + Math.sin(i * 2.4) * 0.15, 0.5 + i * 0.1, -2.2 + Math.cos(i * 2.4) * 0.1)
+    const dad = person(scene, CASUAL, -0.4, -0.4, 0.5)
+    const mum = person(scene, PARTNER, 0.65, -0.55, faceTo(0.65, -0.55, 0, -0.2))
+    const kid = person(scene, { shirt: 0xf2c14a, shorts: 0x3a8a5a, socks: 0xf4f4f4, skin: SKINS[1], hair: 0x2a1c14 }, 2.0, -0.3, -Math.PI / 2, 0.55)
+    const toy = ball(0.07)
+    scene.add(toy)
+    const beat = hearts(scene, 5)
+    const LOOP = 8
+    return {
+      update(t) {
+        const k = t % LOOP
+        // the child runs in from the right, jumps up, and the player lifts his arms to catch him
+        const run = seg(k, 0.4, 2.0)
+        const near = seg(k, 2.0, 2.6)
+        kid.root.position.set(lerp(2.0, 0.1, run), 0, lerp(-0.3, -0.4, run))
+        kid.root.rotation.y = lerp(-Math.PI / 2, -Math.PI / 2 - 0.4, near)
+        if (k < 2.0) jog(kid, k * 1.2)
+        else { idle(kid, t); armsUp(kid, 0.8 * near) }
+        kid.root.position.y = k > 2.0 ? Math.abs(Math.sin(k * 7)) * 0.05 * (1 - seg(k, 2.6, 3.2)) : 0
+        idle(dad, t)
+        const open = seg(k, 1.2, 2.0) * (1 - seg(k, 3.6, 4.4)) + seg(k, 4.4, 5.0) * 0.5 * (1 - seg(k, 7, 7.6))
+        rot(dad, 'upper_arm.R', 'x', -open * 1.3)
+        rot(dad, 'upper_arm.L', 'x', -open * 1.3)
+        rot(dad, 'spine.002', 'x', open * 0.18)
+        rot(dad, 'head', 'x', open * 0.2)
+        idle(mum, t + 1)
+        rot(mum, 'head', 'z', 0.12 + Math.sin(t * 1.5) * 0.03)
+        rot(mum, 'head', 'y', -0.2)
+        rot(mum, 'spine.002', 'x', Math.sin(k * 9) * 0.03 * seg(k, 2.4, 3))
+        toy.position.set(-0.1, 0.07, 0.6)
+        toy.rotation.y = t
+        beat(t, [0, 1.2, -0.3], 0.7, 0.8)
+        cameraWork(cam, LOOP, [
+          { at: 0, from: [2.6, 1.25, 3.0], to: [1.6, 1.15, 2.6], look: [0.3, 0.55, -0.4] },
+          { at: 4.2, from: [-1.4, 0.95, 2.6], to: [-0.6, 0.9, 2.3], look: [0.1, 0.55, -0.4] },
+        ], t)
+      },
+    }
+  },
+
+  // Off the pitch: the baby is born, a nursery at night
+  newborn({ scene, cam }) {
+    stage(scene, { sky: 0x1b2a3a, fog: [9, 24], key: 0xfff0e0, keyI: 1.5, rim: 0x9ac0ff, rimI: 0.9, fill: 0xd8e8ff, ground: 0x6a5a48 })
+    room(scene, 0xcfe8e0, 0xd9b98a)
+    windowNight(scene, 1.8, 1.9, -2.55, 1.3, 1.0)
+    // the cot: four posts, a mattress at 0.4 and bars up to 0.85, at z -0.6
+    const cot = new THREE.Group()
+    const wood = toon(0xd8cdb8)
+    for (const x of [-0.5, 0.5]) for (const z of [-0.25, 0.25]) add(cot, box(0.06, 0.95, 0.06, wood), x, 0.475, z)
+    add(cot, box(1.0, 0.05, 0.5, wood), 0, 0.3, 0)
+    add(cot, box(0.96, 0.08, 0.46, toon(0x8fb8d8)), 0, 0.36, 0)
+    for (const z of [-0.25, 0.25]) {
+      for (let i = 0; i < 9; i++) add(cot, box(0.02, 0.4, 0.02, wood), -0.4 + i * 0.1, 0.65, z)
+      add(cot, box(1.0, 0.04, 0.05, wood), 0, 0.86, z)
+    }
+    for (const x of [-0.5, 0.5]) for (let i = 0; i < 4; i++) add(cot, box(0.02, 0.4, 0.02, wood), x, 0.65, -0.15 + i * 0.1)
+    add(scene, cot, 0, 0, -0.6)
+    // baby: a wrapped bundle and a head, breathing
+    const baby = new THREE.Group()
+    add(baby, box(0.34, 0.1, 0.2, toon(0xe8d89a)), 0.04, 0, 0)
+    add(baby, sph(0.075, toon(SKINS[1]), 10, 8), -0.17, 0.04, 0)
+    add(baby, cyl(0.078, 0.078, 0.04, toon(0xffb6c8), 10), -0.17, 0.09, 0)
+    add(scene, baby, -0.15, 0.45, -0.6)
+    // a mobile on a pole over the cot
+    add(scene, cyl(0.015, 0.015, 1.2, wood, 6), 0.55, 1.25, -0.82)
+    add(scene, cyl(0.012, 0.012, 0.7, wood, 6), 0.2, 1.84, -0.82).rotation.z = Math.PI / 2
+    const mobile = new THREE.Group()
+    const hang: THREE.Mesh[] = []
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2
+      add(mobile, cyl(0.004, 0.004, 0.3, wood, 4), Math.cos(a) * 0.2, -0.15, Math.sin(a) * 0.2)
+      hang.push(add(mobile, sph(0.05, toon([0xffd36b, 0xff9ab0, 0x9ad0ff, 0xb6e8b0][i]), 8, 6), Math.cos(a) * 0.2, -0.32, Math.sin(a) * 0.2))
+    }
+    add(scene, mobile, -0.15, 1.84, -0.6)
+    // balloons, a moon night light and a soft rug
+    add(scene, plane(2.2, 1.4, lambert(0xffe6b8)), 0, 0.006, 0).rotation.x = -Math.PI / 2
+    const balloons = [0x6ab8ff, 0xff9ab0, 0xffe066].map((c, i) => {
+      const g = new THREE.Group()
+      add(g, sph(0.15, toon(c), 10, 8), 0, 0.9).scale.y = 1.2
+      add(g, cyl(0.004, 0.004, 0.9, toon(0xdddddd), 4), 0, 0.45)
+      add(scene, g, -1.9 + i * 0.28, 0, -1.2 + (i % 2) * 0.2)
+      return g
+    })
+    add(scene, glowSprite(0xffe9a8, 1.2, 0.8), -1.7, 1.6, -2.5)
+    add(scene, sph(0.14, glowMat(0xfff1c0), 12, 8), -1.7, 1.6, -2.5)
+    const warm = new THREE.PointLight(0xffe0b8, 2.5, 6)
+    warm.position.set(0.8, 1.6, 0.8)
+    scene.add(warm)
+    const dad = person(scene, CASUAL, -0.15, 0.1, Math.PI + 0.1)
+    const mum = person(scene, PARTNER, 0.75, 0.05, faceTo(0.75, 0.05, -0.1, -0.6))
+    const beat = hearts(scene, 6)
+    const LOOP = 8
+    return {
+      update(t) {
+        const k = t % LOOP
+        const lean = seg(k, 1.2, 2.6) * (1 - seg(k, 6.4, 7.6))
+        idle(dad, t)
+        rot(dad, 'spine.002', 'x', lean * 0.3)
+        rot(dad, 'head', 'x', lean * 0.35)
+        rot(dad, 'upper_arm.R', 'x', -lean * 0.7)
+        rot(dad, 'forearm.R', 'x', -lean * 0.8)
+        idle(mum, t + 0.5)
+        rot(mum, 'head', 'z', 0.1 * lean)
+        rot(mum, 'head', 'x', 0.18 * lean)
+        rot(mum, 'upper_arm.L', 'x', -lean * 0.4)
+        baby.scale.setScalar(1 + Math.sin(t * 2.2) * 0.02)
+        mobile.rotation.y = t * 0.6
+        hang.forEach((h, i) => (h.position.y = -0.32 + Math.sin(t * 2 + i) * 0.015))
+        balloons.forEach((b, i) => { b.rotation.z = Math.sin(t * 1.1 + i) * 0.05; b.position.y = Math.sin(t * 1.4 + i * 2) * 0.03 })
+        beat(t, [-0.15, 0.7, -0.6], 0.3, 1.0)
+        cameraWork(cam, LOOP, [
+          { at: 0, from: [2.4, 1.6, 3.4], to: [1.7, 1.5, 3.0], look: [0.2, 0.65, -0.3] },
+          { at: 4, from: [1.7, 1.5, 3.0], to: [1.0, 1.4, 2.5], look: [0, 0.6, -0.4] },
+        ], t)
+      },
+    }
+  },
+
+  // Off the pitch: a club night out, lights and a DJ
+  party({ scene, cam }) {
+    stage(scene, { sky: 0x0a0614, fog: [7, 17], key: 0x9a7aff, keyI: 0.5, rim: 0xff4fa8, rimI: 1.2, fill: 0x4a3a8a, ground: 0x1a1030 })
+    // the dance floor: grey tiles tinted with a colour that cycles
+    const floor = add(scene, plane(14, 10, new THREE.MeshBasicMaterial({
+      map: canvasTex(128, 128, (g, w, h) => {
+        for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { g.fillStyle = (x + y) % 2 ? '#7a7a7a' : '#d8d8d8'; g.fillRect(x * w / 8, y * h / 8, w / 8 - 2, h / 8 - 2) }
+      }),
+      color: 0x442266,
+    })), 0, 0, 0)
+    floor.rotation.x = -Math.PI / 2
+    ;(floor.material as THREE.MeshBasicMaterial).map!.repeat.set(5, 3.6)
+    ;(floor.material as THREE.MeshBasicMaterial).map!.wrapS = (floor.material as THREE.MeshBasicMaterial).map!.wrapT = THREE.RepeatWrapping
+    add(scene, plane(14, 5, lambert(0x150d2a)), 0, 2.5, -3.6)
+    // DJ booth: a table at waist height, two decks, a laptop, speakers with woofers
+    add(scene, box(2.2, 0.55, 0.5, toon(0x23203a)), 0, 0.275, -2.6)
+    add(scene, box(2.2, 0.02, 0.5, glowMat(0xff4fa8)), 0, 0.56, -2.35)
+    const decks = [-0.6, 0.6].map((x) => {
+      add(scene, box(0.4, 0.04, 0.34, toon(0x15131f)), x, 0.58, -2.6)
+      const d = add(scene, cyl(0.15, 0.15, 0.02, glowMat(x < 0 ? 0x4fe0ff : 0xff4fa8), 20), x, 0.615, -2.6)
+      add(d, box(0.02, 0.025, 0.28, toon(0x15131f)), 0, 0.005, 0)
+      return d
+    })
+    add(scene, box(0.34, 0.24, 0.02, toon(0x15131f)), 0, 0.72, -2.78).rotation.x = -0.2
+    const woofers = [-1.8, 1.8].map((x) => {
+      add(scene, box(0.55, 1.1, 0.45, toon(0x15131f)), x, 0.55, -2.6)
+      const w = add(scene, cyl(0.2, 0.2, 0.04, toon(0x2a2a3a), 16), x, 0.35, -2.36)
+      w.rotation.x = Math.PI / 2
+      const tw = add(scene, cyl(0.08, 0.08, 0.04, toon(0x2a2a3a), 12), x, 0.8, -2.36)
+      tw.rotation.x = Math.PI / 2
+      return [w, tw]
+    })
+    const dj = person(scene, { shirt: 0x2a2f45, shorts: 0x15131f, socks: 0x15131f, skin: SKINS[3], hair: 0x111111 }, 0, -3.05, 0)
+    hatOn(dj, 0x1a1a24)
+    // a truss with colour beams, a disco ball, two moving coloured lights
+    add(scene, box(6, 0.08, 0.08, toon(0x3a3a4a)), 0, 3.0, -1.2)
+    const ballD = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22, 1).toNonIndexed(), new THREE.MeshBasicMaterial({ vertexColors: true }))
+    const nF = ballD.geometry.attributes.position.count / 3
+    const cols = new Float32Array(nF * 9)
+    for (let f = 0; f < nF; f++) for (let v = 0; v < 9; v++) cols[f * 9 + v] = 0.55 + ((f * 7 + v % 3) % 5) * 0.11
+    ballD.geometry.setAttribute('color', new THREE.BufferAttribute(cols, 3))
+    add(scene, ballD, 0, 2.5, -0.2)
+    add(scene, cyl(0.006, 0.006, 0.5, toon(0x888888), 4), 0, 2.78, -0.2)
+    add(scene, glowSprite(0xffffff, 0.9, 0.7), 0, 2.5, -0.2)
+    const beamCols = [0x4fe0ff, 0xff4fa8, 0xffe066, 0x7aff9a]
+    const beams = beamCols.map((c, i) => {
+      const g = new THREE.Group()
+      add(g, new THREE.Mesh(new THREE.ConeGeometry(0.5, 3, 12, 1, true).translate(0, -1.5, 0), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })))
+      add(g, glowSprite(c, 0.5, 1), 0, 0, 0)
+      add(scene, g, -2.25 + i * 1.5, 3.0, -1.2)
+      return g
+    })
+    const l1 = new THREE.PointLight(0xff4fa8, 14, 7), l2 = new THREE.PointLight(0x4fe0ff, 14, 7)
+    scene.add(l1, l2)
+    const dancers = [0, 1, 2, 3, 4, 5].map((i) => {
+      const a = (i / 6) * Math.PI * 2 + 0.5
+      const x = Math.sin(a) * 1.3, z = Math.cos(a) * 1.0
+      const d = person(scene, { shirt: [0xff7a9a, 0x4fe0ff, 0xffe066, 0x9a7aff, 0x7aff9a, 0xffa04f][i], shorts: 0x23203a, socks: 0x23203a, skin: SKINS[(i + 1) % 4], hair: [0x2a1c14, 0x111111, 0xc9a23a, 0x5a2a1a, 0x111111, 0x2a1c14][i] }, x, z, faceTo(x, z, 0, 0.1))
+      return d
+    })
+    const me = person(scene, { ...RED, hair: 0x3a2416 }, 0, 0.1, 0, 1.1)
+    const cups = sprinkle(scene, 120, [0xff4fa8, 0x4fe0ff, 0xffe066, 0x7aff9a, 0xffffff], 0.07, 13)
+    const LOOP = 8
+    return {
+      update(t) {
+        const k = t % LOOP
+        const bt = t * Math.PI * 2 * 2 // two beats a second
+        const pulse = Math.pow(Math.max(0, Math.cos(bt)), 3)
+        const hue = (t * 0.12) % 1
+        ;(floor.material as THREE.MeshBasicMaterial).color.setHSL(hue, 0.7, 0.28 + pulse * 0.1)
+        decks.forEach((d, i) => (d.rotation.y = t * (i ? 3 : -3)))
+        woofers.forEach(([w, tw]) => { w.scale.set(1 + pulse * 0.06, 1, 1 + pulse * 0.06); tw.scale.set(1, 1, 1) })
+        ballD.rotation.y = t * 0.8
+        beams.forEach((b, i) => {
+          b.rotation.z = Math.sin(t * 1.1 + i * 1.7) * 0.55
+          b.rotation.x = Math.cos(t * 0.9 + i * 2.1) * 0.4 + 0.2
+        })
+        l1.position.set(Math.sin(t * 1.3) * 1.8, 1.8, Math.cos(t * 1.3) * 1.2 + 0.2)
+        l2.position.set(Math.sin(t * 1.1 + 3) * 1.8, 1.8, Math.cos(t * 1.1 + 3) * 1.2 + 0.2)
+        l1.intensity = 12 + pulse * 6
+        // the DJ bobs, one arm up
+        dj.at('Idle_Loop', t)
+        rot(dj, 'upper_arm.R', 'x', -2.3 + Math.sin(t * 6) * 0.25)
+        rot(dj, 'upper_arm.L', 'x', -0.9)
+        rot(dj, 'forearm.L', 'x', -0.7)
+        rot(dj, 'head', 'x', Math.cos(bt) * 0.06)
+        dancers.forEach((d, i) => {
+          d.at('Dance_Loop', t * 1.3 + i * 0.37)
+          d.root.position.y = Math.abs(Math.sin(t * 5 + i)) * 0.05
+          if (i % 2) armsUp(d, 0.8 + Math.sin(t * 6 + i) * 0.15)
+        })
+        me.at('Dance_Loop', t * 1.4)
+        armsUp(me, 0.95)
+        me.root.position.y = Math.abs(Math.sin(t * 5.2)) * 0.1
+        cups.update((k % 4) - 0.3, [0, 2.6, 0], 1.6, 5, 3, 3)
+        cameraWork(cam, LOOP, [
+          { at: 0, from: [-1.8, 1.2, 3.6], to: [0.4, 1.1, 3.2], look: [0, 0.75, 0], lookTo: [0, 0.75, 0.1] },
+          { at: 4, from: [1.9, 1.5, 3.4], to: [0.6, 1.3, 3.8], look: [0, 0.8, 0] },
+        ], t)
+      },
+    }
+  },
+
+  // Off the pitch: stopped by the police at night (a calm roadside chat, nothing more)
+  'police-stop'({ scene, cam }) {
+    stage(scene, { sky: 0x070a18, fog: [7, 18], key: 0x8fa8ff, keyI: 0.7, rim: 0x4f6fff, rimI: 0.8, fill: 0x3a4a7a, ground: 0x1a1a24 })
+    add(scene, plane(30, 6, lambert(0x23252e)), 0, 0, 1.5).rotation.x = -Math.PI / 2
+    add(scene, plane(30, 3, lambert(0x3a3c48)), 0, 0.03, -2.6).rotation.x = -Math.PI / 2
+    add(scene, box(30, 0.06, 0.2, lambert(0x4a4c58)), 0, 0.03, -1.1)
+    for (let i = -7; i < 8; i++) add(scene, plane(0.8, 0.07, glowMat(0xcfcfa0)), i * 1.3, 0.004, 2.8).rotation.x = -Math.PI / 2
+    // a night city behind
+    add(scene, plane(30, 9, new THREE.MeshBasicMaterial({
+      map: canvasTex(512, 150, (g, w, h) => {
+        g.fillStyle = '#080b1f'; g.fillRect(0, 0, w, h)
+        let s = 7
+        const r = () => ((s = (s * 16807) % 2147483647) / 2147483647)
+        for (let x = 0; x < w; x += 22) {
+          const bh = 40 + r() * 80
+          g.fillStyle = '#0d1030'; g.fillRect(x, h - bh, 21, bh)
+          for (let y = h - bh + 5; y < h - 3; y += 8) for (let xx = x + 3; xx < x + 18; xx += 6) if (r() > 0.6) { g.fillStyle = r() > 0.5 ? '#ffd27a' : '#9fc4ff'; g.fillRect(xx, y, 3, 4) }
+        }
+      }),
+    })), 0, 4.5, -5.5)
+    // a street lamp
+    add(scene, cyl(0.03, 0.04, 2.2, toon(0x2a2d3c), 6), -2.2, 1.1, -1.5)
+    add(scene, box(0.45, 0.05, 0.12, toon(0x2a2d3c)), -2.0, 2.2, -1.5)
+    add(scene, glowSprite(0xffd9a0, 1.8, 0.8), -1.85, 2.15, -1.5)
+    const lamp = new THREE.PointLight(0xffd9a0, 9, 6)
+    lamp.position.set(-1.8, 2.1, -0.8)
+    scene.add(lamp)
+    // cars: x runs along the street, wheels radius 0.17
+    const car = (body: number, stripe: number | null) => {
+      const g = new THREE.Group()
+      add(g, box(2.6, 0.34, 1.0, toon(body)), 0, 0.32)
+      add(g, box(1.35, 0.3, 0.9, toon(body)), -0.1, 0.64)
+      add(g, box(1.2, 0.2, 0.92, lambert(0x182034)), -0.1, 0.65)
+      if (stripe !== null) add(g, box(2.62, 0.08, 1.02, toon(stripe)), 0, 0.3)
+      for (const x of [-0.85, 0.85]) for (const z of [-0.5, 0.5]) { const w = add(g, cyl(0.17, 0.17, 0.12, toon(0x0c0d12), 12), x, 0.17, z); w.rotation.x = Math.PI / 2 }
+      for (const z of [-0.32, 0.32]) { add(g, box(0.04, 0.09, 0.16, glowMat(0xfff4d0)), 1.31, 0.38, z); add(g, box(0.04, 0.08, 0.14, glowMat(0xd9262c)), -1.31, 0.38, z) }
+      return g
+    }
+    add(scene, car(0x6a7a8a, null), -1.3, 0, -1.9)
+    const cop = car(0xf4f4f4, 0x2a3a8a)
+    add(scene, cop, 2.2, 0, -1.9)
+    // a light bar on the roof: red and blue, flashing; plain, no markings
+    const bar = new THREE.Group()
+    const redB = add(bar, box(0.2, 0.07, 0.4, glowMat(0xff2d3a)), 0, 0, -0.2)
+    const blueB = add(bar, box(0.2, 0.07, 0.4, glowMat(0x2d5bff)), 0, 0, 0.2)
+    add(cop, bar, -0.1, 0.84, 0)
+    const redS = add(scene, glowSprite(0xff2d3a, 1.8, 1), 2.1, 0.95, -2.3)
+    const blueS = add(scene, glowSprite(0x2d5bff, 1.8, 1), 2.1, 0.95, -1.5)
+    const redL = new THREE.PointLight(0xff2d3a, 0, 7), blueL = new THREE.PointLight(0x2d5bff, 0, 7)
+    redL.position.set(2.0, 1.2, -2.6)
+    blueL.position.set(2.0, 1.2, -1.2)
+    scene.add(redL, blueL)
+    const me = person(scene, { ...RED, shirt: 0x3a3f58, shorts: 0x23273a, socks: 0x23273a, hair: 0x3a2416 }, -0.5, -0.5, faceTo(-0.5, -0.5, 0.5, -0.5))
+    const officer = person(scene, { shirt: 0x2a3a6a, shorts: 0x1a2240, socks: 0x1a2240, skin: SKINS[2], hair: 0x111111, boots: 0x0c0d12 }, 0.5, -0.5, faceTo(0.5, -0.5, -0.5, -0.5))
+    hatOn(officer, 0x1a2240)
+    const torch = new THREE.Group()
+    add(torch, cyl(0.02, 0.025, 0.14, toon(0x15171f), 8), 0, 0.07)
+    const ta = attach(officer, 'hand.L', torch)
+    torch.position.set(0, 0.0, 0.03 * ta.unit)
+    torch.rotation.x = -1.2
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.14, 0.012), toon(0xf4efe6))
+    const pa = attach(officer, 'hand.R', pad)
+    pad.position.set(0, 0.04 * pa.unit, 0.03 * pa.unit)
+    const LOOP = 8
+    return {
+      update(t) {
+        const k = t % LOOP
+        const ph = Math.floor(t / 0.35) % 2
+        redB.visible = ph === 0; blueB.visible = ph === 1
+        redS.visible = ph === 0; blueS.visible = ph === 1
+        redL.intensity = ph === 0 ? 20 : 0; blueL.intensity = ph === 1 ? 20 : 0
+        // a short chat: the officer asks, the player explains with an open hand, then nods
+        idle(officer, t + 0.7)
+        idle(me, t)
+        const ask = seg(k, 0.6, 1.2) * (1 - seg(k, 3.0, 3.4))
+        const say = seg(k, 3.4, 4.0) * (1 - seg(k, 6.0, 6.5))
+        rot(officer, 'upper_arm.L', 'x', -0.9)
+        rot(officer, 'forearm.L', 'x', -0.5)
+        rot(officer, 'upper_arm.R', 'x', -0.5 - ask * 0.5)
+        rot(officer, 'forearm.R', 'x', -1.0)
+        rot(officer, 'head', 'y', Math.sin(t * 1.3) * 0.08)
+        rot(me, 'upper_arm.R', 'x', -say * 1.0 - 0.05)
+        rot(me, 'forearm.R', 'x', -say * 0.6)
+        rot(me, 'head', 'x', 0.18 + Math.sin(k * 4) * 0.04 * seg(k, 6.5, 7))
+        rot(me, 'spine.002', 'x', 0.05)
+        cameraWork(cam, LOOP, [
+          { at: 0, from: [1.5, 1.15, 2.2], to: [0.9, 1.1, 1.8], look: [0, 0.65, -0.8] },
+          { at: 4, from: [-0.1, 0.9, 1.6], to: [0.5, 1.0, 1.4], look: [0, 0.7, -0.6], lookTo: [0.4, 0.55, -1.3] },
+        ], t)
+      },
+    }
+  },
+
+  // Off the pitch: a charity visit, a kickabout with local kids
+  'charity-visit'({ scene, cam }) {
+    stage(scene, { sky: 0x7ec0ff, fog: [10, 28], key: 0xfff4d8, keyI: 2.4, rim: 0xffe0a0, rimI: 1.0, fill: 0xcfe6ff, ground: 0x3a6a2a })
+    scene.background = new THREE.Color(0x8fc8ff)
+    scene.fog = new THREE.Fog(0x8fc8ff, 10, 28)
+    // a small pitch: striped grass with lines, a low fence and two small goals
+    add(scene, plane(60, 40, lambert(0x2f8a3f)), 0, -0.02, 0).rotation.x = -Math.PI / 2
+    const pitch = add(scene, plane(8, 5, lambert(0xffffff, {
+      map: canvasTex(256, 160, (g, w, h) => {
+        for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#2f9847' : '#35a34d'; g.fillRect((i * w) / 8, 0, w / 8 + 1, h) }
+        g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3
+        g.strokeRect(6, 6, w - 12, h - 12)
+        g.beginPath(); g.moveTo(w / 2, 6); g.lineTo(w / 2, h - 6); g.stroke()
+        g.beginPath(); g.arc(w / 2, h / 2, 22, 0, 7); g.stroke()
+      }),
+    })), 0, 0.004, 0)
+    pitch.rotation.x = -Math.PI / 2
+    for (let i = 0; i < 14; i++) add(scene, box(0.04, 0.3, 0.04, toon(0x8a6a3a)), -4.2 + i * 0.65, 0.15, -3.0)
+    add(scene, box(9, 0.04, 0.03, toon(0xf4f4f4)), 0, 0.28, -3.0)
+    add(scene, box(9, 0.04, 0.03, toon(0xf4f4f4)), 0, 0.16, -3.0)
+    const g1 = goal(scene, 0, -2.2)
+    g1.group.scale.setScalar(0.55)
+    // a banner and a few trees, balloons
+    add(scene, plane(3.2, 0.5, new THREE.MeshBasicMaterial({
+      map: canvasTex(256, 40, (g, w, h) => {
+        g.fillStyle = '#ffd400'; g.fillRect(0, 0, w, h)
+        g.fillStyle = '#d9473f'; for (let x = 0; x < w; x += 24) g.fillRect(x, h - 8, 12, 8)
+        g.fillStyle = '#1b2a6b'; g.font = 'bold 22px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'
+        g.fillText('KIDS FOOTBALL DAY', w / 2, h / 2 - 2)
+      }),
+      side: THREE.DoubleSide,
+    })), 0, 1.4, -3.0)
+    add(scene, cyl(0.03, 0.03, 1.5, toon(0xf4f4f4), 6), -1.6, 0.75, -3.0)
+    add(scene, cyl(0.03, 0.03, 1.5, toon(0xf4f4f4), 6), 1.6, 0.75, -3.0)
+    for (const [x, z, s] of [[-3.8, -4.2, 1.5], [3.6, -4.6, 1.8], [5.2, -3.5, 1.3], [-5.5, -3.6, 1.6]] as const) tree(scene, x, z, s)
+    const ballons = [0xd9473f, 0x2f6df0, 0xffd400, 0x4be38b].map((c, i) => {
+      const g = new THREE.Group()
+      add(g, sph(0.11, toon(c), 8, 6), 0, 0.75).scale.y = 1.2
+      add(g, cyl(0.003, 0.003, 0.75, toon(0xdddddd), 4), 0, 0.37)
+      add(scene, g, -1.5 + i * 0.3, 0, -2.9)
+      return g
+    })
+    const star = person(scene, { ...RED, hair: 0x3a2416 }, 0, 0.2, 0.5)
+    const kidKits: Kit[] = [
+      { shirt: 0xf2d230, shorts: 0x2a3a8a, socks: 0xf2d230, skin: SKINS[2], hair: 0x111111 },
+      { shirt: 0x39c26a, shorts: 0xf4f4f4, socks: 0x39c26a, skin: SKINS[0], hair: 0xc9a23a },
+      { shirt: 0x2f6df0, shorts: 0x1b2a6b, socks: 0x2f6df0, skin: SKINS[3], hair: 0x111111 },
+      { shirt: 0xff7a9a, shorts: 0x3a2a4a, socks: 0xff7a9a, skin: SKINS[1], hair: 0x5a2a1a },
+      { shirt: 0xff9a3a, shorts: 0x23273a, socks: 0xff9a3a, skin: SKINS[2], hair: 0x2a1c14 },
+    ]
+    const kids = kidKits.map((k, i) => person(scene, k, 0, 0, 0, 0.55 + (i % 3) * 0.06))
+    const bl = ball(0.07)
+    scene.add(bl)
+    const conf = sprinkle(scene, 90, [0xffd400, 0xd9473f, 0x2f6df0, 0x4be38b], 0.06, 17)
+    const LOOP = 8
+    return {
+      update(t) {
+        const k = t % LOOP
+        // four kids run in circles around the star, one is the partner for the passes
+        kids.forEach((c, i) => {
+          if (i === 0) return
+          const a = t * (0.5 + i * 0.07) * (i % 2 ? 1 : -1) + i * 1.6
+          const rx = 1.3 + i * 0.28, rz = 0.8 + i * 0.12
+          const x = Math.sin(a) * rx, z = Math.cos(a) * rz - 0.2
+          c.root.position.set(x, 0, z)
+          const dx = Math.cos(a) * (i % 2 ? 1 : -1) * rx, dz = -Math.sin(a) * (i % 2 ? 1 : -1) * rz
+          c.root.rotation.y = Math.atan2(dx, dz)
+          jog(c, t * 1.1 + i)
+        })
+        // star and kid 0 pass the ball: every 2 s, alternating
+        const leg = Math.floor((k % 4) / 2), u = (k % 2) / 2
+        const kx = 1.4, kz = 0.35
+        kids[0].root.position.set(kx, 0, kz)
+        kids[0].root.rotation.y = faceTo(kx, kz, 0, 0.2)
+        star.root.rotation.y = faceTo(0, 0.2, kx, kz)
+        const from = leg === 0 ? 0 : kx, to = leg === 0 ? kx : 0
+        const fz = leg === 0 ? 0.2 : kz, tz = leg === 0 ? kz : 0.2
+        const pu = seg(u, 0.3, 1)
+        bl.position.set(lerp(from, to, pu) + (leg === 0 ? 0.25 : -0.25), 0.07 + Math.sin(pu * Math.PI) * 0.18, lerp(fz, tz, pu))
+        bl.rotation.z = t * 8
+        idle(star, t)
+        idle(kids[0], t)
+        if (leg === 0) kick(star, clamp01(u / 0.5))
+        else kick(kids[0], clamp01(u / 0.5))
+        // the star waves as the kids cheer
+        const wave = seg(k, 5.2, 5.6) * (1 - seg(k, 7.2, 7.7))
+        rot(star, 'upper_arm.L', 'x', -wave * 2.9)
+        rot(star, 'forearm.L', 'x', -0.3 + Math.sin(t * 9) * 0.3 * wave)
+        ballons.forEach((b, i) => { b.rotation.z = Math.sin(t * 1.2 + i) * 0.06 })
+        conf.update(k - 5.4, [0, 2.4, -1], 1.6, 3, 3, 3)
+        cameraWork(cam, LOOP, [
+          { at: 0, from: [-2.2, 1.0, 3.4], to: [-0.8, 0.95, 3.0], look: [0.4, 0.4, 0.2] },
+          { at: 4, from: [2.6, 1.3, 3.2], to: [1.6, 1.2, 3.8], look: [0.3, 0.5, 0] },
+        ], t)
+      },
+    }
+  },
+
+  // Off the pitch: the wedding, a small outdoor ceremony
+  wedding({ scene, cam }) {
+    stage(scene, { clouds: true, sky: 0x6a3a5a, fog: [10, 28], key: 0xffd9b0, keyI: 2.0, rim: 0xff9a7a, rimI: 1.6, fill: 0xffd8e8, ground: 0x4a7a3a })
+    add(scene, plane(60, 40, lambert(0x3f9a4a)), 0, -0.02, 0).rotation.x = -Math.PI / 2
+    // aisle runner, two blocks of small white chairs, and the flower arch
+    add(scene, plane(0.9, 6, lambert(0xf2e6d6)), 0, 0.005, 0.2).rotation.x = -Math.PI / 2
+    for (const s of [-1, 1]) for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) {
+      const x = s * (0.85 + c * 0.38), z = 1.6 - r * 0.7
+      add(scene, box(0.26, 0.04, 0.26, toon(0xf4efe6)), x, 0.3, z)
+      add(scene, box(0.26, 0.3, 0.03, toon(0xf4efe6)), x, 0.45, z + 0.14)
+      for (const dx of [-0.1, 0.1]) for (const dz of [-0.1, 0.1]) add(scene, box(0.02, 0.3, 0.02, toon(0xf4efe6)), x + dx, 0.15, z + dz)
+    }
+    const arch = new THREE.Group()
+    for (const s of [-1, 1]) add(arch, cyl(0.04, 0.04, 1.7, toon(0xf4efe6), 8), s * 0.65, 0.85)
+    const top = add(arch, new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.04, 6, 24, Math.PI), toon(0xf4efe6)), 0, 1.7)
+    void top
+    const fl = [0xff8aa8, 0xffffff, 0xffc7d6, 0xffe066, 0xff8aa8]
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 25) * Math.PI
+      add(arch, sph(0.07 + (i % 3) * 0.015, toon(fl[i % fl.length]), 6, 5), Math.cos(a) * 0.65, 1.7 + Math.sin(a) * 0.65, (i % 2) * 0.03)
+    }
+    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) add(arch, sph(0.075, toon(fl[i % fl.length]), 6, 5), s * 0.65, 0.2 + i * 0.28, (i % 2) * 0.03)
+    add(scene, arch, 0, 0, -2.2)
+    for (const s of [-1, 1]) add(scene, sph(0.22, toon(0x2f8f46), 6, 5), s * 0.9, 0.2, -2.2)
+    bulbs(scene, [-2.2, 2.4, -3.2], [2.2, 2.4, -3.2], 14, 0xffe2a8, 0.2, 0.3)
+    bulbs(scene, [-2.2, 2.4, 1.8], [-2.2, 2.4, -3.2], 10, 0xffe2a8, 0.18, 0.25)
+    bulbs(scene, [2.2, 2.4, 1.8], [2.2, 2.4, -3.2], 10, 0xffe2a8, 0.18, 0.25)
+    for (const [x, z, s] of [[-3.6, -4, 1.7], [3.6, -4.5, 1.9], [-5.5, -2, 1.5]] as const) tree(scene, x, z, s, 0x3f8f56)
+    const groom = person(scene, SUIT, -0.32, -1.75, faceTo(-0.32, -1.75, 0.32, -1.75))
+    const bride = person(scene, GOWN, 0.32, -1.75, faceTo(0.32, -1.75, -0.32, -1.75))
+    const guests = [-2.1, -1.7, 1.7, 2.1].map((x, i) => person(scene, { shirt: [0x9a7aff, 0xffb347, 0x4fb0e0, 0xe0508a][i], shorts: 0x3a3a4a, socks: 0x3a3a4a, skin: SKINS[(i + 2) % 4], hair: [0x2a1c14, 0x111111, 0xc9a23a, 0x5a2a1a][i] }, x * 1.0, 0.3 - (i % 2) * 0.1, faceTo(x, 0.3, 0, -1.75)))
+    const petals = sprinkle(scene, 140, [0xffffff, 0xffc7d6, 0xff8aa8], 0.07, 23)
+    const LOOP = 9
+    return {
+      update(t) {
+        const k = t % LOOP
+        const kiss = seg(k, 3.6, 4.6) * (1 - seg(k, 6.6, 7.4))
+        idle(groom, t); idle(bride, t + 1)
+        // hands joined, then they lean together
+        rot(groom, 'upper_arm.R', 'x', -0.5); rot(groom, 'forearm.R', 'x', -0.7)
+        rot(bride, 'upper_arm.L', 'x', -0.5); rot(bride, 'forearm.L', 'x', -0.7)
+        rot(groom, 'head', 'x', 0.08 + kiss * 0.12); rot(bride, 'head', 'x', 0.08 + kiss * 0.12)
+        rot(groom, 'spine.002', 'x', kiss * 0.12); rot(bride, 'spine.002', 'x', kiss * 0.12)
+        groom.root.position.x = -0.32 + kiss * 0.08
+        bride.root.position.x = 0.32 - kiss * 0.08
+        const clap = seg(k, 4.2, 4.8)
+        guests.forEach((g, i) => {
+          idle(g, t + i)
+          rot(g, 'upper_arm.R', 'x', -clap * 1.0); rot(g, 'upper_arm.L', 'x', -clap * 1.0)
+          rot(g, 'forearm.R', 'x', -clap * (1.2 + Math.sin(t * 14 + i) * 0.2)); rot(g, 'forearm.L', 'x', -clap * (1.2 - Math.sin(t * 14 + i) * 0.2))
+          g.root.position.y = clap * Math.abs(Math.sin(t * 5 + i)) * 0.03
+        })
+        petals.update(k - 4.4, [0, 3.0, -1.4], 1.8, 2.2, 4.2, 3.4)
+        cameraWork(cam, LOOP, [
+          { at: 0, from: [-0.8, 1.2, 3.4], to: [0.2, 1.15, 2.7], look: [0, 0.8, -1.8] },
+          { at: 4.2, from: [0.2, 1.15, 2.7], to: [0.6, 1.0, 2.0], look: [0, 0.85, -1.8] },
+        ], t)
+      },
+    }
+  },
+
+  // Off the pitch: the last day, alone in the empty stadium at dusk
+  retirement({ scene, cam }) {
+    stage(scene, { clouds: true, sky: 0x5a3a5a, fog: [9, 28], key: 0xffb27a, keyI: 1.6, rim: 0xff7a5a, rimI: 1.8, fill: 0x8a8ac0, ground: 0x2a3a2a })
+    turf(scene, false)
+    const mk = (o: { x: number; z: number; w: number; rows: number; rotY?: number; seed: number }) => {
+      const s = stands(scene, { ...o, colors: [0x59627f, 0x8b4a4a, 0x3b5b8b], flashes: 0 })
+      // the seats stay, the people are gone
+      s.group.traverse((n) => { if ((n as THREE.InstancedMesh).isInstancedMesh || (n as THREE.Sprite).isSprite) n.visible = false })
+    }
+    mk({ x: 0, z: -6.4, w: 17, rows: 5, seed: 3 })
+    mk({ x: -9.4, z: 0, w: 13, rows: 4, rotY: Math.PI / 2, seed: 9 })
+    mk({ x: 9.4, z: 0, w: 13, rows: 4, rotY: -Math.PI / 2, seed: 5 })
+    mk({ x: 0, z: 7.4, w: 17, rows: 4, rotY: Math.PI, seed: 2 })
+    adBoard(scene, 16, 0, 0.5, -5.55, ['PLAY', 'GOAL', 'THANK YOU', 'FANS', 'FOOTBALL GUESSR', 'TEAM'], [0x1f4fa8, 0xc23b3b, 0x26864a, 0x6a3fb5])
+    // the centre circle and spot
+    const ring = add(scene, new THREE.Mesh(new THREE.RingGeometry(1.45, 1.5, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })), 0, 0.012, 0)
+    ring.rotation.x = -Math.PI / 2
+    add(scene, new THREE.Mesh(new THREE.CircleGeometry(0.06, 12), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })), 0, 0.013, 0).rotation.x = -Math.PI / 2
+    const lights = [floodlight(scene, -9, -8, [0, 0, 0], 0xffd9a0, false), floodlight(scene, 9, -8, [0, 0, 0], 0xffd9a0, false), floodlight(scene, -9, 8, [0, 0, 0], 0xffd9a0, false), floodlight(scene, 9, 8, [0, 0, 0], 0xffd9a0, false)]
+    // the tunnel mouth far behind, where he walks off
+    add(scene, box(1.6, 1.3, 0.3, lambert(0x0a0c18)), 0, 0.65, -6.0)
+    const glow = add(scene, glowSprite(0xffc27a, 2.6, 0.5), 0, 0.8, -5.8)
+    const me = person(scene, { ...RED, hair: 0x3a2416 }, 0.45, 0.05, -0.7)
+    const bl = ball(0.1)
+    bl.position.set(0, 0.1, 0)
+    scene.add(bl)
+    const spot = new THREE.SpotLight(0xffe2b0, 90, 14, 0.35, 0.7)
+    spot.position.set(1.5, 6, 2.5)
+    spot.target.position.set(0, 0.6, 0)
+    scene.add(spot, spot.target)
+    const LOOP = 11
+    return {
+      update(t) {
+        const k = t % LOOP
+        const w = seg(k, 6.2, 10.2)
+        // alone with the ball, a slow look round the empty seats, a wave, then he walks to the tunnel (the ball stays on the spot)
+        const look = Math.sin(k * 0.8) * 0.7 * (1 - seg(k, 3.5, 4.2))
+        if (k < 6.2) {
+          me.root.position.set(0.45, 0, 0.05)
+          me.root.rotation.y = -0.7 + look * 0.4
+          idle(me, t)
+          rot(me, 'head', 'y', look * 0.6)
+          rot(me, 'head', 'x', 0.1)
+          const wave = seg(k, 4.2, 4.7) * (1 - seg(k, 5.8, 6.2))
+          rot(me, 'upper_arm.R', 'x', -wave * 2.8)
+          rot(me, 'forearm.R', 'x', -0.3 + Math.sin(t * 9) * 0.4 * wave)
+        } else {
+          const u = w
+          me.root.position.set(lerp(0.45, 0, u * 0.5), k < 10.2 ? 0.02 : 0, lerp(0.05, -5.0, u))
+          me.root.rotation.y = Math.PI + 0 // facing -z (away from the camera)
+          me.root.rotation.y = Math.PI
+          if (k < 10.2) walk(me, k)
+          else idle(me, t)
+        }
+        bl.rotation.set(0, 0, 0)
+        // the floodlights go out one by one as he leaves
+        lights.forEach((l, i) => (l.visible = k < 7.5 + i * 0.9))
+        ;(glow.material as THREE.SpriteMaterial).opacity = 0.35 + Math.sin(t * 2) * 0.05
+        spot.intensity = 90 * (1 - seg(k, 9.2, 10.4) * 0.8)
+        cameraWork(cam, LOOP, [
+          { at: 0, from: [-1.6, 1.0, 3.6], to: [-0.6, 0.95, 3.0], look: [0.2, 0.55, 0] },
+          { at: 6.2, from: [0.3, 0.9, 2.4], to: [0.1, 1.3, 3.4], look: [0, 0.6, -1.5], lookTo: [0, 0.7, -4.5] },
+        ], t)
       },
     }
   },
