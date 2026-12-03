@@ -25,7 +25,12 @@ const money = (n: number) => t('{n} M€', { n: n.toFixed(1) })
 const pick = <T,>(l: readonly T[]) => l[Math.floor(Math.random() * l.length)]
 /** A country flag as a bundled image: Windows has no flag emoji, so letters would show instead. */
 function Flag({ id, className = 'h-4 w-6' }: { id: string; className?: string }) {
-  return <img src={asset(`/flags/${id}.svg`)} alt="" className={`${className} inline-block rounded-[3px] object-cover shadow`} />
+  return <img src={asset(`/flags/${id}.svg`)} alt="" width={48} height={36} decoding="async" className={`${className} inline-block rounded-[3px] object-cover shadow`} />
+}
+
+/** Warm the browser cache with the flag files (small images from our own site), so the nationality step shows them at once. */
+export function preloadFlags() {
+  for (const n of nationalities) new Image().src = asset(`/flags/${n.id}.svg`)
 }
 
 /** The player card: nationality, position, club, overall rating and the two star ratings. */

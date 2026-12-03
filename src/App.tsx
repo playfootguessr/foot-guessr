@@ -17,7 +17,7 @@ import Learn from './Learn'
 import { lessons } from './lib/learn'
 import { MAX_ROUND_POINTS, roundPoints } from './lib/timing'
 import Transfers from './Transfers'
-import Career from './Career'
+import Career, { preloadFlags } from './Career'
 import Season from './Season'
 import { parseCareerLink } from './lib/career'
 import { Facts, NextDaily, RotatingLine } from './HomeLive'
@@ -179,6 +179,11 @@ export default function App() {
   const today = progress.days[key]
   const streak = streakInfo(progress.days, key)
   const [challenge] = useState(() => parseChallenge(window.location.hash))
+  // While the player reads the home page, fetch the flags the Career creation screen will show.
+  useEffect(() => {
+    const id = window.setTimeout(preloadFlags, 800)
+    return () => window.clearTimeout(id)
+  }, [])
   const [careerLink] = useState(() => parseCareerLink(window.location.hash))
   useEffect(() => {
     if (careerLink) setView('career')
