@@ -1,6 +1,6 @@
 import { ltr, t } from '../lib/i18n'
 import { asset } from '../lib/asset'
-import { type ReactNode, useEffect } from 'react'
+import { type ReactNode, useEffect, useRef } from 'react'
 import { useRoundTimer } from '../timer'
 import type { Match, MatchImage } from '../types'
 import { Confetti, CountUp, scoreColor, verdict } from '../ui'
@@ -80,8 +80,14 @@ export function Reveal({
   const lock = timer?.lock
   useEffect(() => lock?.(score), [lock, score])
   const bonus = timer?.locked?.bonus
+  const box = useRef<HTMLElement>(null)
+  // Bring the result into view after answering, so nobody has to hunt for it below the fold
+  useEffect(() => {
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    box.current?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' })
+  }, [])
   return (
-    <section className="card mt-6 animate-rise space-y-3 p-4">
+    <section ref={box} className="card mt-6 scroll-mb-6 animate-rise space-y-3 p-4">
       {score >= 900 && <Confetti />}
       <div className="flex items-end justify-between">
         <p dir="ltr" className="text-4xl font-extrabold leading-none" style={{ color }}>
@@ -115,7 +121,7 @@ export function Reveal({
           {m.funFact && <p className="mt-1 italic text-white/85">💡 {m.funFact}</p>}
         </div>
       ))}
-      <button className={buttonClass} onClick={onContinue}>
+      <button className={`${buttonClass} sticky bottom-4 z-10 mt-2`} onClick={onContinue}>
         {t('Next')}
       </button>
     </section>

@@ -1,0 +1,108 @@
+{
+  "positions": [
+    { "id": "striker", "label": "Striker", "emoji": "🎯", "blurb": "Goals decide your story. The fans love you from day one.", "start": { "form": 50, "fans": 56, "rep": 50 } },
+    { "id": "midfielder", "label": "Midfielder", "emoji": "🧠", "blurb": "You run the game. Your form starts sharp.", "start": { "form": 56, "fans": 50, "rep": 50 } },
+    { "id": "defender", "label": "Defender", "emoji": "🛡️", "blurb": "Calm and trusted. The dressing room listens to you.", "start": { "form": 50, "fans": 50, "rep": 56 } }
+  ],
+  "scenarios": [
+    {
+      "id": "preseason", "month": "August", "scene": "🏟️", "title": "The bench",
+      "text": "Pre-season. The coach tells you that you start the season on the bench. The shirt you wanted goes to a new signing.",
+      "options": [
+        { "text": "Ask the coach what you must improve", "effects": { "form": 6, "fans": 0, "rep": 4 }, "result": "He gives you three clear targets. You leave with a plan." },
+        { "text": "Say nothing and train harder", "effects": { "form": 8, "fans": 2, "rep": 0 }, "result": "Your extra sessions get noticed by the staff." },
+        { "text": "Tell the press you deserve to start", "effects": { "form": -3, "fans": 6, "rep": -8 }, "result": "Supporters like the fire. The coach does not." }
+      ]
+    },
+    {
+      "id": "penalty", "month": "September", "scene": "⚽", "title": "Inside the box", "knowledge": "Football rule: a foul by a defender inside their own penalty area is a penalty kick.",
+      "text": "Your first start. A defender drags you down, one metre inside the box. The referee waves play on. What do you do?",
+      "options": [
+        { "text": "Get up and ask calmly: the foul was inside the area, it is a penalty", "correct": true, "effects": { "form": 4, "fans": 2, "rep": 6 }, "result": "The referee checks, points to the spot and nods at you. Respect earned." },
+        { "text": "Dive to the floor and shout at him", "effects": { "form": -2, "fans": 0, "rep": -8 }, "result": "A yellow card for dissent. The coach shakes his head." },
+        { "text": "Get up and keep playing", "effects": { "form": 3, "fans": 2, "rep": 0 }, "result": "Nothing given, but you stay in the game." }
+      ]
+    },
+    {
+      "id": "defeat", "month": "October", "scene": "🎙️", "title": "After the defeat",
+      "text": "A 0-3 home loss. Microphones wait for you in the mixed zone.",
+      "options": [
+        { "text": "Blame the referee", "effects": { "form": -2, "fans": 4, "rep": -8 }, "result": "It makes the headlines. Your teammates are not impressed." },
+        { "text": "Take your share of the blame", "effects": { "form": 2, "fans": 3, "rep": 8 }, "result": "Calm and honest. The dressing room remembers it." },
+        { "text": "Say \"no comment\" and walk on", "effects": { "form": 0, "fans": -2, "rep": 0 }, "result": "Nothing said, nothing gained." }
+      ]
+    },
+    {
+      "id": "offside", "month": "November", "scene": "🚩", "title": "The flag", "knowledge": "Football rule: a player level with the second-last opponent is not offside.",
+      "text": "You score, then the assistant referee raises the flag. The replay shows you were level with the second-last defender when the pass was played. Is it offside?",
+      "options": [
+        { "text": "No: level is onside. Ask the referee to check", "correct": true, "effects": { "form": 6, "fans": 6, "rep": 3 }, "result": "The check confirms it. The goal stands and the stadium erupts." },
+        { "text": "Yes. Accept it quietly", "effects": { "form": -4, "fans": 0, "rep": 2 }, "result": "You walk back. The replay on the screen says you were right." },
+        { "text": "Protest loudly at the assistant", "effects": { "form": -2, "fans": 2, "rep": -6 }, "result": "A booking, and the goal is still ruled out." }
+      ]
+    },
+    {
+      "id": "offer", "month": "December", "scene": "💼", "title": "The big offer",
+      "text": "A bigger club asks about you. Your own club puts a new long contract on the table.",
+      "options": [
+        { "text": "Sign the new contract", "effects": { "form": 0, "fans": 10, "rep": 0 }, "result": "The supporters sing your name for a week." },
+        { "text": "Ask your agent to listen to the offer", "effects": { "form": -2, "fans": -8, "rep": 6 }, "result": "Your value rises, but some supporters feel betrayed." },
+        { "text": "Say you want to win something here first", "effects": { "form": 2, "fans": 12, "rep": 2 }, "result": "Your words are on every banner on matchday." }
+      ]
+    },
+    {
+      "id": "ankle", "month": "January", "scene": "🩹", "title": "A sore ankle",
+      "text": "A knock in training. You can play on Saturday, but the physio warns it may get worse.",
+      "options": [
+        { "text": "Play through the pain", "effects": { "form": -10, "fans": 6, "rep": 2 }, "result": "The crowd loves it. The ankle does not." },
+        { "text": "Rest for two games", "effects": { "form": 6, "fans": -3, "rep": 0 }, "result": "You miss two games and come back fresh." },
+        { "text": "Get a second medical opinion first", "effects": { "form": 2, "fans": 0, "rep": 4 }, "result": "A careful plan keeps you fit for the run-in." }
+      ]
+    },
+    {
+      "id": "derby", "month": "February", "scene": "🔥", "title": "The derby penalty",
+      "text": "Derby day, 90th minute, 1-1. You win a penalty. The regular taker is on the pitch and the captain looks at you.",
+      "options": [
+        { "text": "Take it yourself", "effects": { "form": 0, "fans": 10, "rep": 8 }, "result": "You step up and score. 2-1. The stadium shakes." },
+        { "text": "Give the ball to the regular taker", "effects": { "form": 0, "fans": 2, "rep": 6 }, "result": "He scores. The team sees you put it first." },
+        { "text": "Let the captain decide", "effects": { "form": 0, "fans": 2, "rep": 3 }, "result": "He chooses the taker. You celebrate with everyone." }
+      ]
+    },
+    {
+      "id": "post", "month": "March", "scene": "📱", "title": "The late-night post",
+      "text": "After a bad match, some fans send you abuse online. You are angry and your phone is in your hand.",
+      "options": [
+        { "text": "Reply to them", "effects": { "form": -2, "fans": -8, "rep": -6 }, "result": "The screenshots are everywhere by morning." },
+        { "text": "Ignore it and sleep", "effects": { "form": 2, "fans": 0, "rep": 4 }, "result": "Nothing happens. That is the point." },
+        { "text": "Thank the fans who stayed loyal", "effects": { "form": 0, "fans": 8, "rep": 4 }, "result": "Your message is shared thousands of times." }
+      ]
+    },
+    {
+      "id": "armband", "month": "April", "scene": "🛡️", "title": "The armband",
+      "text": "The captain is injured for the run-in. The coach offers you the armband.",
+      "options": [
+        { "text": "Accept it", "effects": { "form": -2, "fans": 4, "rep": 8 }, "result": "You lead the team out. The weight is real." },
+        { "text": "Suggest the vice-captain instead", "effects": { "form": 0, "fans": 2, "rep": 3 }, "result": "A humble answer. The coach nods." },
+        { "text": "Share the leadership with two senior players", "effects": { "form": 1, "fans": 3, "rep": 6 }, "result": "Three voices lead. The team is calmer for it." }
+      ]
+    },
+    {
+      "id": "final", "month": "May", "scene": "🏆", "title": "Final day",
+      "text": "Final day. A win decides the season. The coach asks how you want to play it.",
+      "options": [
+        { "text": "Press high from the first minute", "effects": { "form": 8, "fans": 8, "rep": 0 }, "result": "Full energy, full stadium. The crowd carries you." },
+        { "text": "Stay compact and hit on the break", "effects": { "form": 4, "fans": 0, "rep": 8 }, "result": "A disciplined game. The coach calls it a masterclass." },
+        { "text": "Trust your teammates and play your game", "effects": { "form": 6, "fans": 4, "rep": 4 }, "result": "You play free. It works more often than not." }
+      ]
+    }
+  ],
+  "endings": [
+    { "id": "legend", "label": "Club legend", "emoji": "🏆", "min": 235, "text": "A season the supporters will talk about for years." },
+    { "id": "form", "label": "Top performer", "emoji": "⚡", "min": 195, "text": "Your performances carried the team all season." },
+    { "id": "fans", "label": "Fan favourite", "emoji": "❤️", "min": 195, "text": "The stadium sings your name." },
+    { "id": "rep", "label": "Dressing-room leader", "emoji": "🛡️", "min": 195, "text": "Everyone listens when you speak." },
+    { "id": "rising", "label": "Rising star", "emoji": "🌟", "min": 150, "text": "A solid season and the future looks bright." },
+    { "id": "squad", "label": "Squad player", "emoji": "👟", "min": 110, "text": "You played your part. Next season can be bigger." },
+    { "id": "youth", "label": "Back to the youth team", "emoji": "🌱", "min": 0, "text": "A hard season. Every legend has one." }
+  ]
+}
