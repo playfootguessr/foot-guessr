@@ -63,7 +63,7 @@ function Scene({ id, emoji, month, title, hue }: { id: string; emoji: string; mo
   return (
     <div style={{ perspective: 800 }}>
       <div
-        className="relative flex h-44 items-end overflow-hidden rounded-3xl border border-white/10 p-4 transition-transform duration-700 ease-out"
+        className="relative flex h-64 items-end sm:h-80 overflow-hidden rounded-3xl border border-white/10 p-4 transition-transform duration-700 ease-out"
         style={{
           background: `radial-gradient(circle at 70% 20%, hsl(${hue} 70% 40% / .55), transparent 60%), linear-gradient(160deg, hsl(${hue} 45% 18%), #0b1020)`,
           transform: flat ? 'rotateX(0deg)' : 'rotateX(14deg) translateY(10px)',
