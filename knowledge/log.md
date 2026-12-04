@@ -2,6 +2,10 @@
 
 ## 2026-12-04
 
+* Sound: added the countdown tick, the new-badge fanfare and the streak chime to the sound feedback page (all off by default).
+
+## 2026-12-04
+
 * Career mode: added the money system (contracts, negotiation, transfers and bids, capital and investments, net worth in the score, retirement money report). Updated Career mode and CLAUDE.md.
 
 ## 2026-12-04

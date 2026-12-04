@@ -7,6 +7,7 @@ import { getMatch } from './lib/data'
 import { ROUND_LABELS } from './lib/practice'
 import type { DayResult, StreakState } from './lib/progress'
 import { DAILY_BADGES } from './lib/badges'
+import { celebrateFeedback, streakFeedback } from './lib/feedback'
 import { CARD_H, CARD_W, drawSummaryCard, saveCardImage } from './lib/shareCard'
 import { CompetitionIcon } from './Trophies'
 import { shareText, squareFor } from './lib/share'
@@ -51,6 +52,14 @@ export default function Results({
   onStats: () => void
 }) {
   const [copied, setCopied] = useState<'idle' | 'ok' | 'fail'>('idle')
+  // A new badge gets the fanfare, otherwise a streak of two days or more gets the chime. Silent unless sound is on.
+  const hasBadge = newBadges.length > 0
+  useEffect(() => {
+    if (hasBadge) celebrateFeedback()
+    else if (streak.current >= 2) streakFeedback()
+    // once, when the results first appear
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const max = result.rounds.length * MAX_ROUND_POINTS
   const bonusTotal = result.rounds.reduce((s, r) => s + (r.bonus ?? 0), 0)
   const url = window.location.origin + window.location.pathname

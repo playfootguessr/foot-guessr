@@ -31,21 +31,46 @@ export function toneFor(score: number): { freq: number; at: number }[] {
   return [{ freq: 196, at: 0 }, { freq: 147, at: 0.12 }]
 }
 
-/** Called when an answer is locked in. Does nothing unless the player switched it on. */
-export function lockInFeedback(score: number): void {
+type Note = { freq: number; at: number; length?: number }
+
+/** Plays notes through the shared audio context. Nothing happens unless the player switched sound on. */
+function play(notes: Note[], type: OscillatorType = 'sine', haptic = 0): void {
   if (!enabled) return
-  try {
-    navigator.vibrate?.(15)
-  } catch {
-    // vibration unsupported
+  if (haptic) {
+    try {
+      navigator.vibrate?.(haptic)
+    } catch {
+      // vibration unsupported
+    }
   }
   try {
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
     if (!Ctor) return
     ctx ??= new Ctor()
     void ctx.resume()
-    for (const n of toneFor(score)) beep(n.freq, n.at, 0.16, score === 0 ? 'triangle' : 'sine')
+    for (const n of notes) beep(n.freq, n.at, n.length ?? 0.16, type)
   } catch {
     // audio unavailable
   }
 }
+
+/** Called when an answer is locked in. Does nothing unless the player switched it on. */
+export function lockInFeedback(score: number): void {
+  play(toneFor(score), score === 0 ? 'triangle' : 'sine', 15)
+}
+
+const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+/** A soft tick for each of the last seconds of a timed round (skipped when the player asked for reduced motion). */
+export function tickFeedback(secondsLeft: number): void {
+  if (reducedMotion()) return
+  play([{ freq: secondsLeft <= 2 ? 880 : 660, at: 0, length: 0.05 }], 'square')
+}
+
+/** Notes of the fanfare for a perfect round or a new badge: a quick rising arpeggio. */
+export const FANFARE: Note[] = [{ freq: 523, at: 0 }, { freq: 659, at: 0.1 }, { freq: 784, at: 0.2 }, { freq: 1047, at: 0.3, length: 0.3 }]
+export const celebrateFeedback = (): void => play(FANFARE, 'sine', 30)
+
+/** Notes of the streak chime on the results screen. */
+export const CHIME: Note[] = [{ freq: 784, at: 0, length: 0.25 }, { freq: 988, at: 0.14, length: 0.3 }]
+export const streakFeedback = (): void => play(CHIME)

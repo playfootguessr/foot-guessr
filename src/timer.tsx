@@ -1,5 +1,6 @@
 import { t } from './lib/i18n'
 import { type ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { tickFeedback } from './lib/feedback'
 import { timeBonus } from './lib/timing'
 import type { RoundResult } from './types'
 
@@ -26,6 +27,11 @@ function TimerBar({ limitMs, startedAt, locked }: { limitMs: number; startedAt: 
   }, [locked, startedAt])
   const elapsed = locked ? locked.elapsedMs : startedAt === null ? 0 : Math.max(0, now - startedAt)
   const left = Math.max(0, 1 - elapsed / limitMs)
+  const secondsLeft = Math.ceil((limitMs - elapsed) / 1000)
+  const ticking = !locked && startedAt !== null && secondsLeft >= 1 && secondsLeft <= 5
+  useEffect(() => {
+    if (ticking) tickFeedback(secondsLeft)
+  }, [ticking, secondsLeft])
   const color = left > 0.5 ? '#34d399' : left > 0.2 ? '#fbbf24' : '#db5049'
   return (
     <div className="flex items-center gap-3" role="timer" aria-label={t('Time for this question')}>
