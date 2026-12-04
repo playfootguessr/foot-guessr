@@ -1,30 +1,33 @@
 import { type Lang, setLang, t } from './lib/i18n'
 import { asset } from './lib/asset'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react'
 import { track } from './lib/analytics'
 import { lockInFeedback, setFeedbackEnabled } from './lib/feedback'
 import Game from './Game'
-import Room from './Room'
-import Practice from './Practice'
 import Results from './Results'
+import { mergeBadges } from './lib/badges'
 import { challengeMessage, parseChallenge } from './lib/challenge'
 import { dateKey, dayNumber, pickDaily } from './lib/daily'
 import { getPlayerImage, images, matches } from './lib/data'
-import { type DayResult, type Progress, loadProgress, personalBest, recordDay, resumeResults, saveProgress, streakInfo, withInProgress } from './lib/progress'
+import { type DayResult, type Progress, loadProgress, personalBest, recordDay, resumeResults, saveProgress, streakWithFreeze, withInProgress } from './lib/progress'
 import { navAction } from './lib/nav'
 import { hashSeed } from './lib/rng'
 import type { Question, RoundResult } from './types'
 
-import Learn from './Learn'
 import { roundPoints } from './lib/timing'
-import Transfers from './Transfers'
-import Career, { preloadFlags } from './Career'
-import Season from './Season'
-import { parseCareerLink } from './lib/career'
+
+// Screens that are not the Daily load on demand, so the home page ships less code (Career carries its whole data set).
+const Room = lazy(() => import('./Room'))
+const Practice = lazy(() => import('./Practice'))
+const Stats = lazy(() => import('./Stats'))
+const Learn = lazy(() => import('./Learn'))
+const Transfers = lazy(() => import('./Transfers'))
+const Season = lazy(() => import('./Season'))
+const Career = lazy(() => import('./CareerEntry'))
 import Home from './Home'
 import type { Difficulty } from './lib/difficulty'
 
-type View = 'home' | 'daily' | 'results' | 'practice' | 'transfers' | 'learn' | 'room' | 'season' | 'career'
+type View = 'home' | 'stats' | 'daily' | 'results' | 'practice' | 'transfers' | 'learn' | 'room' | 'season' | 'career'
 
 function loadDaily(key: string): { questions: Question[] } | { error: string } {
   try {
@@ -93,17 +96,18 @@ export default function App() {
   }
 
   const today = progress.days[key]
-  const streak = streakInfo(progress.days, key)
+  const streak = streakWithFreeze(progress.days, key)
+  const [newBadges, setNewBadges] = useState<string[]>([])
   const [challenge] = useState(() => parseChallenge(window.location.hash))
   // While the player reads the home page, fetch the flags the Career creation screen will show.
   useEffect(() => {
-    const id = window.setTimeout(preloadFlags, 800)
+    const id = window.setTimeout(() => void import('./CareerEntry').then((m) => m.preloadFlags()), 800)
     return () => window.clearTimeout(id)
   }, [])
-  const [careerLink] = useState(() => parseCareerLink(window.location.hash))
+  const [careerHash] = useState(() => (window.location.hash.startsWith('#career=') ? window.location.hash : null))
   useEffect(() => {
-    if (careerLink) go('career')
-  }, [careerLink, go])
+    if (careerHash) go('career')
+  }, [careerHash, go])
   useEffect(() => {
     if (challenge) track('challenge-opened')
   }, [challenge])
@@ -145,7 +149,10 @@ export default function App() {
       bonus: r.bonus ?? 0,
     }))
     const result: DayResult = { total: rounds.reduce((s, r) => s + roundPoints(r), 0), squares: '', rounds }
-    const next = recordDay(progress, key, result)
+    const recorded = recordDay(progress, key, result)
+    const merged = mergeBadges(progress.badges, recorded.days)
+    const next = { ...recorded, badges: merged.all }
+    setNewBadges(merged.fresh)
     saveProgress(next)
     setProgress(next)
     go('results')
@@ -162,8 +169,8 @@ export default function App() {
       <header className={`flex items-center justify-between ${inGame ? 'mb-1' : 'mb-3 lg:mb-8'}`}>
         <button onClick={() => go('home')} className="flex min-h-11 items-center gap-2 text-start" aria-label={t('Football Guessr home')}>
           <span className="card flex h-9 w-9 items-center justify-center rounded-full text-lg">⚽</span>
-          <span dir="ltr" className="text-lg font-extrabold tracking-tight">
-            Football <span className="text-coral">Guessr</span>
+          <span dir="ltr" className="display whitespace-nowrap text-xl" style={{ textTransform: 'uppercase' }}>
+            Football <span className="text-grass-bright">Guessr</span>
           </span>
         </button>
         <span className="flex items-center gap-2">
@@ -173,7 +180,7 @@ export default function App() {
               aria-pressed={feedbackOn}
               aria-label={t('Sound and vibration')}
               title={t('Sound and vibration')}
-              className={`card min-h-11 min-w-11 px-3 py-1.5 text-lg active:scale-95 ${feedbackOn ? 'border-coral/70 bg-coral/25' : 'opacity-80'}`}
+              className={`card min-h-11 min-w-11 px-3 py-1.5 text-lg active:scale-95 ${feedbackOn ? 'border-grass/70 bg-grass/25' : 'opacity-80'}`}
             >
               <span aria-hidden="true">{feedbackOn ? '🔊' : '🔇'}</span>
             </button>
@@ -212,6 +219,7 @@ export default function App() {
 
       {view !== 'home' && (
         <div className="fill mx-auto w-full md:max-w-2xl lg:max-w-3xl">
+          <Suspense fallback={<p className="py-10 text-center text-white/65">{t('Loading…')}</p>}>
           {view === 'daily' && 'questions' in daily && (
             <Game
               questions={daily.questions}
@@ -224,8 +232,10 @@ export default function App() {
           {view === 'results' && challengeNote && <div className="mb-4">{challengeNote}</div>}
 
           {view === 'results' && today && (
-            <Results dayNo={dayNo} result={today} streak={streak} previousBest={personalBest(progress.days, key)} onHome={() => go('home')} onPractice={() => go('practice')} />
+            <Results dayNo={dayNo} result={today} streak={streak} previousBest={personalBest(progress.days, key)} newBadges={newBadges} onHome={() => go('home')} onPractice={() => go('practice')} onStats={() => go('stats')} />
           )}
+
+          {view === 'stats' && <Stats days={progress.days} today={key} badges={progress.badges ?? []} onExit={() => go('home')} />}
 
           {view === 'room' && <Room onExit={() => go('home')} />}
 
@@ -252,7 +262,7 @@ export default function App() {
               stats={progress.careerStats}
               saved={progress.career}
               today={key}
-              link={careerLink}
+              hash={careerHash}
               onSeason={() => go('season')}
               onExit={() => go('home')}
               onSave={(c) => {
@@ -268,6 +278,7 @@ export default function App() {
             />
           )}
           {view === 'transfers' && <Transfers onExit={() => go('home')} difficulty={difficulty} onDifficulty={setDifficulty} />}
+          </Suspense>
         </div>
       )}
 
@@ -276,6 +287,11 @@ export default function App() {
           <button className="inline-flex min-h-11 items-center px-3 underline lg:hidden" onClick={() => go('room')}>
             {t('Play with friends')}
           </button>
+          {Object.keys(progress.days).length > 0 && (
+            <button className="inline-flex min-h-11 items-center px-3 underline" onClick={() => go('stats')}>
+              {t('My stats')}
+            </button>
+          )}
           <a className="inline-flex min-h-11 items-center px-3 underline" href={asset('/privacy.html')}>
             {t('Privacy and photo credits')}
           </a>

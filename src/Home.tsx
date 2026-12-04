@@ -1,15 +1,17 @@
 import ModeCard from './ModeCard'
 import { Facts, NextDaily, RotatingLine } from './HomeLive'
 import { t } from './lib/i18n'
+import { StreakPill } from './ui'
+import { TrophyCover } from './Trophies'
 import { lessons } from './lib/learn'
 import { matches } from './lib/data'
 import { MAX_ROUND_POINTS } from './lib/timing'
 import type { ReactNode } from 'react'
 import type { Question, MatchImage } from './types'
 import type { CareerState } from './lib/career'
-import type { DayResult, Progress } from './lib/progress'
+import type { DayResult, Progress, StreakState } from './lib/progress'
 
-type View = 'home' | 'daily' | 'results' | 'practice' | 'transfers' | 'learn' | 'room' | 'season' | 'career'
+type View = 'home' | 'stats' | 'daily' | 'results' | 'practice' | 'transfers' | 'learn' | 'room' | 'season' | 'career'
 
 /** The home screen: today's Daily card, the other modes and the streak line. */
 export default function Home({
@@ -32,7 +34,7 @@ export default function Home({
   daily: { questions: Question[] } | { error: string }
   dayNo: number
   today: DayResult | undefined
-  streak: { current: number; best: number }
+  streak: StreakState
   /** Rounds already answered in today's unfinished Daily. */
   resumed: number
   challengeNote: ReactNode
@@ -51,7 +53,7 @@ export default function Home({
     <div className="flex flex-1 flex-col gap-2 lg:grid lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start lg:gap-10">
       <div className="space-y-2 lg:sticky lg:top-8 lg:space-y-5">
         <div className="animate-rise">
-          <p className="text-lg font-bold leading-snug lg:text-5xl lg:leading-tight">
+          <p className="display text-3xl lg:text-7xl">
             {t('Name the match.')} <br className="hidden lg:block" />
             <span className="shimmer-text">{t('Nail the moment.')}</span>
           </p>
@@ -66,11 +68,7 @@ export default function Home({
               ]}
             />
           </div>
-          {streak.current > 0 && (
-            <p className="mt-2 inline-block animate-pop rounded-full bg-gold/15 px-3 py-0.5 text-sm font-semibold text-gold">
-              {t('🔥 {current}-day streak · best {best}', streak)}
-            </p>
-          )}
+          {streak.current > 0 && <StreakPill streak={streak} className="mt-2" />}
         </div>
         {challengeNote}
         <button
@@ -108,6 +106,7 @@ export default function Home({
           <ModeCard title={t('Practice')} subtitle={t('Endless rounds, your filters')} image={practiceImg} delay={80} onClick={() => go('practice')} />
           <ModeCard
             title={t('Learn')}
+            art={learnImage ? undefined : <TrophyCover />}
             subtitle={t('New to football? {done} of {all} lessons done', { done: learnedCount, all: lessons.length })}
             image={learnImage}
             delay={140}

@@ -1,3 +1,4 @@
+import { AR_ART } from './ar-art'
 import { AR_MONEY } from './ar-money'
 /** Arabic (Modern Standard) interface text, keyed by the English sentence. */
 import { AR_UX } from './ar-ux'
@@ -351,4 +352,5 @@ export const AR: Record<string, string> = {
   "Play a single season": "العب موسمًا واحدًا",
   "Daily career, stories and Panthéon": "مسيرة اليوم والقصص وقاعة الأساطير",
   ...AR_MONEY,
+  ...AR_ART,
 }
