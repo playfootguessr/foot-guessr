@@ -54,7 +54,7 @@ export default function ModeCard({
       }}
       style={{ animationDelay: `${delay}ms` }}
       className={`group relative block w-full animate-rise overflow-hidden rounded-3xl text-start shadow-xl shadow-black/40 transition-transform duration-200 hover:-translate-y-1 active:scale-[0.98] ${
-        hero ? 'season-card h-40 md:col-span-2 lg:h-64' : 'h-[7.25rem] border border-white/10 lg:h-40'
+        hero ? 'season-card h-40 max-[700px]:h-[7.5rem] md:col-span-2 lg:h-64' : 'h-[7.25rem] max-[700px]:h-24 border border-white/10 lg:h-40'
       }`}
     >
       {cover && <img src={asset(cover)} alt="" loading="lazy" decoding="async" width={640} height={288} className="absolute inset-0 h-full w-full object-cover" />}

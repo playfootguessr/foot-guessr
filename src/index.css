@@ -181,7 +181,7 @@ body::after {
 }
 html[lang='ar'] .display {
   text-transform: none;
-  line-height: 1.25;
+  line-height: 1.12;
 }
 
 @keyframes season-float {
@@ -819,4 +819,29 @@ select {
 html[dir='rtl'] .choice bdi {
   flex: 1 1 auto;
   text-align: right;
+}
+
+/* Stats: a fixed-height panel (the list inside scrolls, the page never does). */
+.stats-panel {
+  max-height: calc(100dvh - 4.5rem);
+}
+@media (min-width: 1024px) {
+  .stats-panel {
+    max-height: calc(100dvh - 7.5rem);
+  }
+}
+
+/* Short phones (360x640): trim the gaps so even long Arabic option text keeps the primary button on screen. */
+@media (max-height: 700px) {
+  .round-shell,
+  .choice-grid {
+    gap: 0.375rem;
+  }
+  .round-photo {
+    min-height: 3rem;
+  }
+  .choice-grid .choice {
+    min-height: 2.75rem;
+    padding: 0.35rem 0.6rem;
+  }
 }

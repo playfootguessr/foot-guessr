@@ -58,7 +58,8 @@ for (const file of sources) {
   rmSync(file)
   before += bytes.length
   after += webp.length
-  renamed.set('/' + file.replace(/\/g, '/').replace(/^public\//, ''), '/' + out.replace(/\/g, '/').replace(/^public\//, ''))
+  const web = (p) => '/' + p.split(String.fromCharCode(92)).join('/').replace(/^public\//, '')
+  renamed.set(web(file), web(out))
 }
 await browser.close()
 

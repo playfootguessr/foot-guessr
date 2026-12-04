@@ -35,7 +35,7 @@ export default function Stats({ days, today, badges, onExit }: { days: Record<st
   )
 
   return (
-    <div className="round-shell animate-rise">
+    <div className="round-shell stats-panel animate-rise">
       <h1 ref={(el) => el?.focus({ preventScroll: true })} tabIndex={-1} className="eyebrow outline-none">
         {t('Daily history and stats')}
       </h1>

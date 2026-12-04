@@ -130,7 +130,9 @@ export function drawSummaryCard(canvas: HTMLCanvasElement, m: SummaryCard): void
     c.fillStyle = col
     c.font = `800 46px ${DISPLAY}`
     c.textAlign = align(true)
+    c.direction = 'ltr' // numbers read left to right even on the Arabic card
     c.fillText(String(r.score) + (r.bonus > 0 ? `  +${r.bonus}` : ''), endX + (rtl ? 30 : -30), y + h / 2 + 6)
+    c.direction = rtl ? 'rtl' : 'ltr'
   })
 
   // Footer

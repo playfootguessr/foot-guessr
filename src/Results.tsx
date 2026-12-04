@@ -193,13 +193,13 @@ export default function Results({
       </ol>
 
       <div className="flex gap-3">
-        <button className={ghostClass} onClick={onStats}>
+        <button className={`${ghostClass} !px-2 !text-base`} onClick={onStats}>
           {t('My stats')}
         </button>
-        <button className={ghostClass} onClick={onPractice}>
+        <button className={`${ghostClass} !px-2 !text-base`} onClick={onPractice}>
           {t('Practice')}
         </button>
-        <button className={ghostClass} onClick={onHome}>
+        <button className={`${ghostClass} !px-2 !text-base`} onClick={onHome}>
           {t('Home')}
         </button>
       </div>

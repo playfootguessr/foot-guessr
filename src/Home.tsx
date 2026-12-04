@@ -53,7 +53,7 @@ export default function Home({
     <div className="flex flex-1 flex-col gap-2 lg:grid lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start lg:gap-10">
       <div className="space-y-2 lg:sticky lg:top-8 lg:space-y-5">
         <div className="animate-rise">
-          <p className="display text-3xl lg:text-7xl">
+          <p className="display text-2xl min-[400px]:text-3xl lg:text-7xl">
             {t('Name the match.')} <br className="hidden lg:block" />
             <span className="shimmer-text">{t('Nail the moment.')}</span>
           </p>
