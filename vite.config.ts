@@ -8,5 +8,6 @@ export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
   assetsInclude: ['**/*.glb'],
-  test: { include: ['src/**/*.test.ts'] },
+  // vmThreads: the default threads/forks pools crash on Node 26 ("reading 'config'"); vm pool works.
+  test: { include: ['src/**/*.test.ts'], pool: 'vmThreads' },
 })

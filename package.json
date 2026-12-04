@@ -10,7 +10,9 @@
     "test": "vitest run",
     "preview": "vite preview",
     "verify": "node scripts/verify.mjs",
-    "okf:check": "node scripts/okf/check.mjs"
+    "okf:check": "node scripts/okf/check.mjs",
+    "staging": "npm test && npm run build && echo Staging build ready: http://localhost:4173/ && vite preview --port 4173 --strictPort --host",
+    "staging:shots": "node scripts/staging-shots.mjs"
   },
   "dependencies": {
     "leaflet": "^1.9.4",
@@ -28,6 +30,7 @@
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.1.2",
     "oxlint": "^1.90.0",
+    "playwright": "^1.65.2",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
     "vite": "^8.3.6",
