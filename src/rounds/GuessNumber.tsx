@@ -24,8 +24,8 @@ export default function GuessNumber({ matches, onComplete }: RoundProps) {
         <p className="text-sm font-normal text-white/70">{matchContext(match)}</p>
         <p className="mt-1 text-sm font-normal">{t(target.prompt)}</p>
       </RoundHeader>
-      <div className="card px-4 py-4">
-        <p className="glow-number mb-3 text-center text-5xl font-extrabold">
+      <div className="card px-4 py-1.5">
+        <p className="glow-number text-center text-4xl font-extrabold">
           {fmt(guess)}
           {unit}
         </p>
@@ -40,7 +40,7 @@ export default function GuessNumber({ matches, onComplete }: RoundProps) {
           aria-label={t('Your guess')}
           onChange={(e) => setGuess(Number(e.target.value))}
         />
-        <div className="mt-2 flex justify-between text-xs text-white/65">
+        <div className="flex justify-between text-xs text-white/65">
           <span>{fmt(target.min)}</span>
           <span>{fmt(target.max)}</span>
         </div>

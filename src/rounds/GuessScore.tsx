@@ -15,14 +15,14 @@ function Stepper({
   onChange: (n: number) => void
   disabled: boolean
 }) {
-  const round = 'h-12 w-14 rounded-full bg-white/10 text-2xl font-bold transition active:scale-90 disabled:opacity-30'
+  const round = 'h-11 w-14 rounded-full bg-white/10 text-2xl font-bold transition active:scale-90 disabled:opacity-30'
   return (
-    <div className="card flex-1 px-2 py-3 text-center">
+    <div className="card flex-1 px-2 py-2 text-center">
       <p className="mb-1 truncate text-sm font-semibold text-white/70">{label}</p>
-      <p key={value} className="animate-pop glow-number text-5xl font-extrabold">
+      <p key={value} className="animate-pop glow-number text-4xl font-extrabold">
         {value}
       </p>
-      <div className="mt-2 flex justify-center gap-3">
+      <div className="mt-1 flex justify-center gap-3">
         <button aria-label={t('Decrease {team}', { team: label })} className={round} disabled={disabled} onClick={() => onChange(Math.max(0, value - 1))}>
           −
         </button>

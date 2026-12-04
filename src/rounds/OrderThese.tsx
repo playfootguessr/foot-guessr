@@ -25,7 +25,7 @@ export default function OrderThese({ matches, onComplete }: RoundProps) {
   return (
     <RoundShell>
       <RoundHeader title={t('Put in order')}>{t('Oldest at the top, most recent at the bottom. Use the arrows to move a match.')}</RoundHeader>
-      <ol className="space-y-2">
+      <ol className="space-y-1.5">
         {order.map((id, i) => {
           const m = byId.get(id)!
           const right = locked && correctOrder[i].id === id
@@ -44,9 +44,9 @@ export default function OrderThese({ matches, onComplete }: RoundProps) {
                 if (dragIndex !== null) move(dragIndex, i)
                 setDragIndex(null)
               }}
-              className={`flex items-center gap-3 rounded-2xl border px-3 py-1.5 transition-colors ${tone}`}
+              className={`flex items-center gap-3 rounded-2xl border px-3 py-1 transition-colors ${tone}`}
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-coral text-sm font-bold">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-coral text-sm font-bold">
                 {i + 1}
               </span>
               <div className="min-w-0 flex-1">

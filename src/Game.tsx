@@ -30,7 +30,7 @@ export function RoundHost({ question, onComplete }: { question: Question; onComp
   return (
     <div className="fill animate-slide gap-2">
       {context && (
-        <figure className="card relative h-20 shrink-0 animate-rise overflow-hidden p-0 md:h-28">
+        <figure className="card relative h-16 shrink-0 animate-rise overflow-hidden p-0 md:h-28">
           <img src={asset(context.file)} alt={t('The match venue')} className="h-full w-full object-cover" />
           <figcaption className="data-text credit-text absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/80 to-transparent px-3 pt-3">
             Photo: {context.author} ·{' '}
