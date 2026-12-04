@@ -38,8 +38,13 @@ function TimerBar({ limitMs, startedAt, locked }: { limitMs: number; startedAt: 
       <span dir="ltr" className={`w-14 text-sm font-bold tabular-nums ${!locked && limitMs - elapsed <= 5000 ? 'animate-pulse' : ''}`} style={{ color }}>
         {locked ? '⏱' : '⚡'} {locked ? (elapsed / 1000).toFixed(1) : Math.ceil((limitMs - elapsed) / 1000)}s
       </span>
+      {/* One composited animation drains the bar smoothly; React only re-renders the seconds. */}
       <div className="score-track flex-1">
-        <div className="score-fill" style={{ width: `${left * 100}%`, background: color, transition: locked ? 'none' : 'width 0.1s linear' }} />
+        {locked || startedAt === null ? (
+          <div className="timer-fill" style={{ transform: `scaleX(${left})`, background: color }} />
+        ) : (
+          <div key={startedAt} className="timer-fill timer-draining" style={{ animationDuration: `${limitMs}ms` }} />
+        )}
       </div>
     </div>
   )

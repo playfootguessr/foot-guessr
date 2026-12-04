@@ -32,7 +32,7 @@ export const reducedMotion = () => typeof window !== 'undefined' && !!window.mat
 const COLORS = ['#db5049', '#34c46f', '#fbbf24', '#38bdf8', '#f4ecd8', '#a78bfa']
 
 /** One-shot falling confetti, clipped to a fixed full-screen layer so it can never widen the page. */
-export function Confetti({ count = 40 }: { count?: number }) {
+export function Confetti({ count = 40, colors = COLORS }: { count?: number; /** Kit colours, for a perfect answer. */ colors?: readonly string[] }) {
   const bits = useMemo(() => {
     const rng = createRng(2026)
     return Array.from({ length: count }, (_, i) => ({
@@ -41,9 +41,9 @@ export function Confetti({ count = 40 }: { count?: number }) {
       rot: (rng() - 0.5) * 900,
       delay: rng() * 0.5,
       dur: 1.6 + rng() * 1.4,
-      color: COLORS[i % COLORS.length],
+      color: colors[i % colors.length],
     }))
-  }, [count])
+  }, [count, colors])
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
       {bits.map((b, i) => (

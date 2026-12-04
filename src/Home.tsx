@@ -79,6 +79,23 @@ export default function Home({
         </button>
       </div>
       <div className="flex flex-1 flex-col gap-2 lg:gap-5">
+        <ModeCard
+          hero
+          glow
+          title={t('Career')}
+          cover="/images/career-cover.webp"
+          subtitle={
+            career
+              ? t('Continue: age {age}', { age: career.age })
+              : careerStats?.best
+                ? t('Best career: {n} points', { n: careerStats.best.toLocaleString('en-US') })
+                : t('Play your own football career: penalties, a league, a live final day.')
+          }
+          badge={t('NEW')}
+          cta={career ? t('Continue') : t('Play')}
+          delay={0}
+          onClick={() => go('career')}
+        />
         {'error' in daily ? (
           <p className="text-white/60">{t("Not enough content to build today's game ({count} matches loaded).", { count: daily.error })}</p>
         ) : today ? (
@@ -113,20 +130,9 @@ export default function Home({
             badge={newPlayer ? t('START HERE') : undefined}
             onClick={() => go('learn')}
           />
-          <ModeCard title={t('Transfers')} subtitle={t('Fees, clubs and big-money moves')} collage={banner} delay={200} onClick={() => go('transfers')} />
-          <ModeCard
-            title={t('Career')}
-            cover="/images/career-cover.webp"
-            subtitle={
-              career
-                ? t('Continue: age {age}', { age: career.age })
-                : careerStats?.best
-                  ? t('Best career: {n} points', { n: careerStats.best.toLocaleString('en-US') })
-                  : t('A fictional football career, from age 16 to retirement.')
-            }
-            delay={260}
-            onClick={() => go('career')}
-          />
+          <div className="col-span-2">
+            <ModeCard title={t('Transfers')} subtitle={t('Fees, clubs and big-money moves')} collage={banner} delay={200} onClick={() => go('transfers')} />
+          </div>
         </div>
       </div>
     </div>

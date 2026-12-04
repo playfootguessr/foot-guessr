@@ -58,7 +58,7 @@ export function TransferFee({ question, difficulty, onComplete }: Props) {
           </button>
         </ActionBar>
       ) : (
-        <Reveal score={score} matches={[]} image={getPlayerImage(move.player)} headline={t('Answer: {answer} · you said {guess}', { answer: formatFee(move.fee), guess: formatFee(guess) })} onContinue={() => onComplete({ score, answer: guess })}>
+        <Reveal score={score} matches={[]} team={move.to} image={getPlayerImage(move.player)} headline={t('Answer: {answer} · you said {guess}', { answer: formatFee(move.fee), guess: formatFee(guess) })} onContinue={() => onComplete({ score, answer: guess })}>
         </Reveal>
       )}
     </RoundShell>
@@ -84,7 +84,7 @@ function Choice({
       {portrait && showPortraitHint(difficulty) && <Portrait move={move} />}
       <ChoiceList options={options} correct={correct} picked={picked} onPick={setPicked} />
       {score !== null && (
-        <Reveal score={score} matches={[]} image={getPlayerImage(move.player)} headline={`${move.player} · ${transferLine(move)}`} onContinue={() => onComplete({ score, answer: picked })}>
+        <Reveal score={score} matches={[]} team={move.to} image={getPlayerImage(move.player)} headline={`${move.player} · ${transferLine(move)}`} onContinue={() => onComplete({ score, answer: picked })}>
         </Reveal>
       )}
     </RoundShell>
@@ -211,7 +211,7 @@ export function TransferFace({ question, difficulty, onComplete }: Props) {
       </p>
       <ChoiceList options={options} correct={move.id} picked={picked} onPick={pick} />
       {score !== null && (
-        <Reveal score={score} matches={[]} image={getPlayerImage(move.player)} headline={`${move.player} · ${transferLine(move)}`} onContinue={() => onComplete({ score, answer: { picked, stage } })}>
+        <Reveal score={score} matches={[]} team={move.to} image={getPlayerImage(move.player)} headline={`${move.player} · ${transferLine(move)}`} onContinue={() => onComplete({ score, answer: { picked, stage } })}>
         </Reveal>
       )}
     </RoundShell>

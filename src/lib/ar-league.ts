@@ -47,6 +47,8 @@ export const AR_LEAGUE: Record<string, string> = {
   Beaten: 'خسارة',
   'You scored {n}': 'سجّلت {n}',
   'See the final table': 'شاهد الترتيب النهائي',
+  NEW: 'جديد',
+  'Play your own football career: penalties, a league, a live final day.': 'العب مسيرتك الكروية: ركلات جزاء، دوري، ويوم أخير مباشر.',
   // divisions and mentalities (career-league.ts, data/league.json)
   'Regional League': 'الدوري الإقليمي',
   'Division Three': 'الدرجة الثالثة',

@@ -19,3 +19,4 @@ generated:
 ## Not verified
 
 `timer.tsx` has no handler that ends a round at zero; only the bonus formula gives 0 past the limit.
+* The bar drains with one CSS transform animation (`timer-drain`, colour steps green, amber, red at 50% and 80%), keyed by the start time; React only re-renders the seconds. It used to change its width every 100 ms, which looked jerky.
