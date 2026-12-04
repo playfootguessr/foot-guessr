@@ -146,3 +146,10 @@ Run it after every data change. The script lives in `/scripts` because it uses t
 ## Conventions
 - Keep game logic (scoring, daily picker) in pure functions under `src/lib/` with unit tests (Vitest).
 - Content is data, not code: adding a match or image should never require touching components.
+
+## Knowledge base (OKF)
+`knowledge/` is an Open Knowledge Format v0.3 bundle (architecture, rounds, systems, data schemas, workflows, decisions), derived from the code and linked to source files. It does not repeat this file.
+- Read `knowledge/index.md` before significant changes.
+- In the same change as any code, architecture, data schema or business-logic change, update the matching concept and add a line to its `log.md` (newest date first).
+- Run `npm run okf:check` (official validator in strict mode, resource paths, staleness, duplicate titles, unlinked concepts). It needs Python and `pip install pyyaml`.
+- `.claude/settings.json` has a non-blocking hook (`scripts/okf/hook.mjs`) that reminds you which concept to update after edits in `src/` or `scripts/`, and runs the check after edits in `knowledge/`.
