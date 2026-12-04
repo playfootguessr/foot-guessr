@@ -1,6 +1,6 @@
 # workflows
 
-Deploy, fact-checking, test-before-live and knowledge-base upkeep.
+Deploy, fact-checking, the privacy page and knowledge-base upkeep.
 
 * [Deploy to GitHub Pages](deploy.md) - The workflow run on every push to main.
 * [privacy.html generation](privacy-page.md) - scripts/credits.mjs writes public/privacy.html on every build.
