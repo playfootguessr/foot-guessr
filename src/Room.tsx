@@ -122,7 +122,7 @@ export default function Room({ onExit }: { onExit: () => void }) {
           placeholder={t('CODE')}
           dir="ltr"
           aria-invalid={invalid}
-          className="w-full rounded-full border border-white/15 bg-black/30 px-4 py-3 text-center text-2xl font-bold uppercase tracking-[0.3em] placeholder:text-white/25 focus:border-coral focus:outline-none"
+          className="w-full rounded-full border border-white/15 bg-black/30 px-4 py-3 text-center text-2xl font-bold uppercase tracking-[0.3em] placeholder:text-white/25 focus:border-grass focus:outline-none"
         />
         {invalid && (
           <p role="alert" className="text-sm font-semibold text-gold">

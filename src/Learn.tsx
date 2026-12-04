@@ -113,7 +113,7 @@ function LessonView({
   const bar = (
     <div className="mb-5 flex gap-1.5" role="progressbar" aria-valuemin={0} aria-valuemax={steps} aria-valuenow={step}>
       {Array.from({ length: steps }, (_, i) => (
-        <span key={i} className="round-dot" style={i <= step ? { background: i < lesson.cards.length ? 'var(--color-coral, #db5049)' : '#fbbf24' } : undefined} />
+        <span key={i} className="round-dot" style={i <= step ? { background: i < lesson.cards.length ? 'var(--color-grass)' : '#fbbf24' } : undefined} />
       ))}
     </div>
   )

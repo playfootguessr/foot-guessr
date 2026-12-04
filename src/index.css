@@ -9,6 +9,23 @@
   src: url('./fonts/cairo-arabic-400-800.woff2') format('woff2');
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
 }
+/* Matchday-programme display faces (SIL Open Font License, self-hosted): Barlow Condensed for Latin headlines, Noto Kufi Arabic for Arabic ones. */
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('./fonts/barlow-condensed-latin-800.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+@font-face {
+  font-family: 'Noto Kufi Arabic';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('./fonts/noto-kufi-arabic-800.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFC;
+}
 @font-face {
   font-family: 'Poppins';
   font-style: normal;
@@ -92,9 +109,15 @@
 
 @theme {
   --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  /* Matchday programme palette: navy ink, warm pitch green, cream paper, gold for rewards, coral only for mistakes. */
   --color-ink: #060b1e;
+  --color-navy: #0d1630;
+  --color-cream: #f6f0e0;
+  --color-grass: #2fb868;
+  --color-grass-bright: #6ee7a0;
   --color-coral: #db5049;
-  --color-coral-bright: #ec6a63;
+  --color-coral-bright: #f07a73;
   --color-pitch: #22c55e;
   --color-gold: #fbbf24;
   --animate-rise: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -104,6 +127,7 @@
   --animate-streak: streak-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
   --animate-kenburns: kenburns 14s ease-in-out infinite alternate;
   --animate-pulse-ring: pulse-ring 1.6s ease-out infinite;
+  --animate-flip: card-flip 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 html {
@@ -114,7 +138,7 @@ html[dir='rtl'] {
 }
 
 body {
-  @apply font-sans text-white antialiased;
+  @apply font-sans text-cream antialiased;
   min-height: 100vh;
   min-height: 100dvh;
   overflow-x: hidden;
@@ -122,18 +146,42 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Slow-drifting colour glow behind everything */
+/* Programme paper: a warm pitch-green glow, a navy wash, and a fine halftone dot grid (CSS only, no images). */
 body::before {
   content: '';
   position: fixed;
   inset: -20%;
-  z-index: -1;
+  z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(520px circle at 18% 12%, rgba(219, 80, 73, 0.22), transparent 60%),
-    radial-gradient(480px circle at 88% 78%, rgba(34, 197, 94, 0.14), transparent 60%),
-    radial-gradient(600px circle at 60% 40%, rgba(56, 90, 220, 0.12), transparent 60%);
+    radial-gradient(520px circle at 85% 8%, rgba(47, 184, 104, 0.2), transparent 60%),
+    radial-gradient(480px circle at 10% 90%, rgba(47, 184, 104, 0.1), transparent 60%),
+    radial-gradient(640px circle at 40% 40%, rgba(56, 90, 220, 0.12), transparent 60%);
   animation: drift 22s ease-in-out infinite alternate;
+}
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(246, 240, 224, 0.07) 0.9px, transparent 1.3px);
+  background-size: 7px 7px;
+  -webkit-mask-image: linear-gradient(to bottom, #000, rgba(0, 0, 0, 0.25));
+  mask-image: linear-gradient(to bottom, #000, rgba(0, 0, 0, 0.25));
+}
+
+/* Bold condensed programme headline. */
+.display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 0.95;
+}
+html[lang='ar'] .display {
+  text-transform: none;
+  line-height: 1.12;
 }
 
 @keyframes season-float {
@@ -151,7 +199,7 @@ body::before {
   }
 }
 .shimmer-text {
-  background: linear-gradient(100deg, rgba(255, 255, 255, 0.5) 30%, #fff 45%, #fbbf24 55%, rgba(255, 255, 255, 0.5) 70%);
+  background: linear-gradient(100deg, rgba(246, 240, 224, 0.78) 30%, #fff 45%, #fbbf24 55%, rgba(246, 240, 224, 0.78) 70%);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -262,9 +310,11 @@ body::before {
 
 /* ---------- Components ---------- */
 .card {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 1.25rem;
+  position: relative;
+  background: linear-gradient(180deg, rgba(246, 240, 224, 0.075), rgba(246, 240, 224, 0.04));
+  border: 1px solid rgba(246, 240, 224, 0.13);
+  border-radius: 1.1rem;
+  box-shadow: inset 0 1px 0 rgba(246, 240, 224, 0.07);
   backdrop-filter: blur(10px);
 }
 
@@ -274,13 +324,23 @@ body::before {
   width: 100%;
   overflow: hidden;
   border-radius: 999px;
-  padding: 0.9rem 1.25rem;
-  font-weight: 700;
+  padding: 0.85rem 1.25rem;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
   text-align: center;
+  text-transform: uppercase;
   transition:
     transform 0.15s ease,
     box-shadow 0.2s ease,
     background-color 0.2s ease;
+}
+html[lang='ar'] .btn {
+  font-family: 'Noto Kufi Arabic', 'Cairo', sans-serif;
+  font-size: 1rem;
+  text-transform: none;
 }
 .btn:active:not(:disabled) {
   transform: scale(0.97);
@@ -289,12 +349,12 @@ body::before {
   opacity: 0.4;
 }
 .btn-primary {
-  color: #fff;
-  background: var(--color-coral);
-  box-shadow: 0 10px 28px -10px rgba(219, 80, 73, 0.85);
+  color: #04130a;
+  background: var(--color-grass);
+  box-shadow: 0 10px 28px -10px rgba(47, 184, 104, 0.8);
 }
 .btn-primary:hover:not(:disabled) {
-  background: var(--color-coral-bright);
+  background: var(--color-grass-bright);
   transform: translateY(-1px);
 }
 /* light sweep across primary buttons */
@@ -302,26 +362,97 @@ body::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
   transform: translateX(-120%);
 }
 .btn-primary:hover:not(:disabled)::after {
   animation: sheen 0.7s ease;
 }
+.btn-primary:disabled {
+  opacity: 1;
+  color: rgba(246, 240, 224, 0.78);
+  background: rgba(246, 240, 224, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(246, 240, 224, 0.16);
+}
 .btn-ghost {
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.92);
+  background: rgba(246, 240, 224, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(246, 240, 224, 0.16);
+  color: var(--color-cream);
 }
 .btn-ghost:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(246, 240, 224, 0.16);
 }
 
 .eyebrow {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-coral-bright);
+  color: var(--color-grass-bright);
+}
+.eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 1.1rem;
+  height: 2px;
+  margin-inline-end: 0.45rem;
+  vertical-align: middle;
+  background: currentColor;
+  opacity: 0.7;
+}
+html[lang='ar'] .eyebrow {
+  font-family: 'Noto Kufi Arabic', 'Cairo', sans-serif;
+  font-size: 0.85rem;
+  text-transform: none;
+}
+
+/* Chips and badges share one shape: a small pill. Chip = quiet label, badge = solid highlight. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-cream);
+  background: rgba(246, 240, 224, 0.09);
+  border: 1px solid rgba(246, 240, 224, 0.16);
+}
+.chip-gold {
+  color: var(--color-gold);
+  background: rgba(251, 191, 36, 0.13);
+  border-color: rgba(251, 191, 36, 0.3);
+}
+.chip-green {
+  color: var(--color-grass-bright);
+  background: rgba(47, 184, 104, 0.14);
+  border-color: rgba(47, 184, 104, 0.35);
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.1rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #04130a;
+  background: var(--color-grass);
+}
+.badge-gold {
+  background: var(--color-gold);
+  color: #1b1400;
+}
+/* Icons share one look: a rounded cream tile holding a flat drawing. */
+.icon-tile {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.7rem;
+  background: rgba(246, 240, 224, 0.1);
+  border: 1px solid rgba(246, 240, 224, 0.16);
 }
 
 .choice {
@@ -330,8 +461,8 @@ body::before {
   padding: 0.85rem 1.1rem;
   text-align: start;
   font-weight: 500;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(246, 240, 224, 0.07);
+  border: 1px solid rgba(246, 240, 224, 0.13);
   transition:
     transform 0.15s ease,
     background-color 0.2s ease,
@@ -339,9 +470,9 @@ body::before {
     opacity 0.3s ease;
 }
 .choice:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.13);
-  border-color: rgba(255, 255, 255, 0.3);
-  transform: translateX(3px);
+  background: rgba(246, 240, 224, 0.14);
+  border-color: rgba(246, 240, 224, 0.35);
+  transform: translateX(calc(3px * var(--dir, 1)));
 }
 .choice:active:not(:disabled) {
   transform: scale(0.98);
@@ -368,7 +499,7 @@ body::before {
   height: 0.6rem;
   flex: 1;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(246, 240, 224, 0.14);
   transition: background-color 0.4s ease;
 }
 
@@ -385,7 +516,7 @@ body::before {
 }
 
 .glow-number {
-  text-shadow: 0 0 28px rgba(219, 80, 73, 0.55);
+  text-shadow: 0 0 28px rgba(47, 184, 104, 0.45);
 }
 
 .confetti-bit {
@@ -407,7 +538,7 @@ input[type='range'] {
   height: 0.6rem;
   padding: 0.85rem 0; /* 44px tall touch target around a thin track */
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(246, 240, 224, 0.18);
   background-clip: content-box;
   outline: none;
 }
@@ -416,18 +547,18 @@ input[type='range']::-webkit-slider-thumb {
   height: 1.7rem;
   width: 1.7rem;
   border-radius: 50%;
-  background: var(--color-coral);
-  border: 3px solid #fff;
-  box-shadow: 0 4px 14px rgba(219, 80, 73, 0.7);
+  background: var(--color-grass);
+  border: 3px solid var(--color-cream);
+  box-shadow: 0 4px 14px rgba(47, 184, 104, 0.6);
   cursor: grab;
 }
 input[type='range']::-moz-range-thumb {
   height: 1.7rem;
   width: 1.7rem;
   border-radius: 50%;
-  background: var(--color-coral);
-  border: 3px solid #fff;
-  box-shadow: 0 4px 14px rgba(219, 80, 73, 0.7);
+  background: var(--color-grass);
+  border: 3px solid var(--color-cream);
+  box-shadow: 0 4px 14px rgba(47, 184, 104, 0.6);
   cursor: grab;
 }
 
@@ -485,6 +616,62 @@ input[type='range']::-moz-range-thumb {
     opacity: 0;
   }
 }
+/* Motion language: count-up numbers (ui.tsx), pin drop on the map, card flip on reveal, streak flame.
+   Everything here only runs when the player has not asked for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .pin-drop {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: pin-drop 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  }
+  .card-flip {
+    transform-origin: 50% 50%;
+    animation: var(--animate-flip);
+  }
+  .flame {
+    display: inline-block;
+    transform-origin: 50% 90%;
+    animation: flame 1.4s ease-in-out infinite;
+  }
+}
+@keyframes pin-drop {
+  0% {
+    transform: translateY(-34px) scale(1.5);
+    opacity: 0;
+  }
+  55% {
+    transform: translateY(0) scale(0.85);
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(-7px) scale(1.05);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes card-flip {
+  from {
+    transform: perspective(700px) rotateY(-80deg);
+    opacity: 0;
+  }
+  to {
+    transform: perspective(700px) rotateY(0);
+    opacity: 1;
+  }
+}
+@keyframes flame {
+  0%,
+  100% {
+    transform: scale(1) rotate(-3deg);
+  }
+  35% {
+    transform: scale(1.12, 1.2) rotate(3deg);
+  }
+  70% {
+    transform: scale(0.94, 1.05) rotate(-2deg);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -501,6 +688,7 @@ input[type='range']::-moz-range-thumb {
 /* Arabic: Cairo has the letters Poppins lacks, and spacing letters apart would break the joined script. */
 html[lang='ar'] {
   --font-sans: 'Poppins', 'Cairo', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Noto Kufi Arabic', 'Cairo', ui-sans-serif, system-ui, sans-serif;
 }
 html[lang='ar'] *:not([dir='ltr'], [dir='ltr'] *) {
   letter-spacing: 0 !important;
@@ -605,4 +793,61 @@ select {
 }
 .leaflet-control-attribution {
   font-size: 0.75rem !important;
+}
+
+/* Season / Career scene frame: the 3D (or emoji) stage sits in a programme-style frame with a vignette and halftone. */
+.scene-frame {
+  border-radius: 1.5rem;
+  border: 1px solid rgba(246, 240, 224, 0.22);
+  box-shadow:
+    inset 0 0 0 4px rgba(6, 11, 30, 0.55),
+    inset 0 0 70px rgba(6, 11, 30, 0.6),
+    0 14px 30px -14px rgba(0, 0, 0, 0.7);
+}
+.scene-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(246, 240, 224, 0.1) 0.9px, transparent 1.3px);
+  background-size: 6px 6px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 45%, transparent 45%, #000 100%);
+  mask-image: radial-gradient(ellipse at 50% 45%, transparent 45%, #000 100%);
+}
+
+/* Arabic round layouts: the letter (A-D) sits on the start side, so the English option text must hug it, not float to the far side. */
+html[dir='rtl'] .choice bdi {
+  flex: 1 1 auto;
+  text-align: right;
+}
+
+/* Stats: a fixed-height panel (the list inside scrolls, the page never does). */
+.stats-panel {
+  max-height: calc(100dvh - 4.5rem);
+}
+@media (min-width: 1024px) {
+  .stats-panel {
+    max-height: calc(100dvh - 7.5rem);
+  }
+}
+
+/* Short phones (360x640): trim the gaps so even long Arabic option text keeps the primary button on screen. */
+@media (max-height: 700px) {
+  .round-shell,
+  .choice-grid {
+    gap: 0.375rem;
+  }
+  .round-photo {
+    min-height: 3rem;
+  }
+  .action-bar {
+    padding-top: 0.25rem;
+  }
+  .action-bar > .card {
+    padding: 0.5rem;
+  }
+  .choice-grid .choice {
+    min-height: 2.75rem;
+    padding: 0.35rem 0.6rem;
+  }
 }

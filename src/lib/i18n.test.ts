@@ -9,6 +9,7 @@ import { matches } from './data'
 import { BADGES, nationalities, STEP_HINT, STEP_TITLE, creation, legacies, stages } from './career'
 import { ROUND_LABELS } from './practice'
 import { ASK_TEXT, INVEST_TEXT, ODDS_TEXT } from './career-moves'
+import { DAILY_BADGES } from './badges'
 
 const files = (dir: string): string[] =>
   readdirSync(dir).flatMap((name) => {
@@ -33,6 +34,7 @@ const listed = [
   'League title', 'Continental cup', 'Stats', 'Honours', 'Seasons played', 'Trophies', 'Football rules you got right', 'Money earned', 'Childhood dream',
   ...Object.values(INVEST_TEXT).flatMap((x) => [x.label, x.blurb]), ...Object.values(ASK_TEXT), ...Object.values(ODDS_TEXT),
   'They agreed.', 'They counter with a small wage rise.', 'They walked away. The offer is withdrawn.', 'Request granted. Clubs are calling.', 'Request refused. The dressing room is cold.', 'Net worth',
+  ...DAILY_BADGES.flatMap((b) => [b.label, b.blurb]),
   'Perfect!', 'Great!', 'Not bad', 'Close-ish', 'Unlucky', 'goalkeeper', 'defender', 'midfielder', 'forward',
 ]
 const placeholders = (s: string) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort()

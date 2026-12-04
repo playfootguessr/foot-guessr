@@ -74,7 +74,7 @@ export default function MapYear({ matches, image, onComplete }: RoundProps) {
       </RoundHeader>
       <div
         dir="ltr"
-        className="card relative min-h-52 flex-1 overflow-hidden p-0"
+        className="card relative min-h-52 max-[700px]:min-h-36 flex-1 overflow-hidden p-0"
         tabIndex={0}
         role="group"
         aria-label={t('Map. Use the arrow keys to place the pin (Shift for small steps), Enter to lock in.')}
@@ -87,10 +87,10 @@ export default function MapYear({ matches, image, onComplete }: RoundProps) {
           />
           <ResizeWatcher />
           <ClickCatcher onPick={setPin} disabled={result !== null} />
-          {pin && <CircleMarker center={pin} radius={9} pathOptions={{ color: '#ffffff', weight: 3, fillColor: '#db5049', fillOpacity: 1 }} />}
+          {pin && <CircleMarker key={`${pin[0]},${pin[1]}`} center={pin} radius={9} pathOptions={{ color: '#ffffff', weight: 3, fillColor: '#db5049', fillOpacity: 1, className: 'pin-drop' }} />}
           {result && pin && (
             <>
-              <CircleMarker center={answer} radius={9} pathOptions={{ color: '#ffffff', weight: 3, fillColor: '#22c55e', fillOpacity: 1 }} />
+              <CircleMarker center={answer} radius={9} pathOptions={{ color: '#ffffff', weight: 3, fillColor: '#22c55e', fillOpacity: 1, className: 'pin-drop' }} />
               <Polyline positions={[pin, answer]} pathOptions={{ color: '#fbbf24', weight: 3, dashArray: '2 8', lineCap: 'round' }} />
               <FitBounds a={pin} b={answer} />
             </>
@@ -115,7 +115,7 @@ export default function MapYear({ matches, image, onComplete }: RoundProps) {
         </p>
       </div>
       <div className="flex items-center gap-3">
-        <p className="glow-number w-20 text-center text-3xl font-extrabold" aria-hidden="true">{year}</p>
+        <p className="glow-number display w-20 text-center text-4xl" aria-hidden="true">{year}</p>
         <input
           type="range"
           className="flex-1"

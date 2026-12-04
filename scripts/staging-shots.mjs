@@ -16,7 +16,6 @@ if (!(await up())) {
 }
 
 const matches = JSON.parse(readFileSync('src/data/matches.json', 'utf8'))
-const p2 = (n) => String(n).padStart(2, '0')
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const made = []
 

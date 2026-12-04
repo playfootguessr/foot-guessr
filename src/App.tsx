@@ -1,31 +1,33 @@
 import { type Lang, setLang, t } from './lib/i18n'
 import { asset } from './lib/asset'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react'
 import { track } from './lib/analytics'
 import { lockInFeedback, setFeedbackEnabled } from './lib/feedback'
 import Game from './Game'
-import Room from './Room'
-import Practice from './Practice'
 import Results from './Results'
+import { mergeBadges } from './lib/badges'
 import { challengeMessage, parseChallenge } from './lib/challenge'
 import { dateKey, dayNumber, pickDaily } from './lib/daily'
 import { getPlayerImage, images, matches } from './lib/data'
-import { type DayResult, type Progress, loadProgress, personalBest, recordDay, resumeResults, saveProgress, streakInfo, withInProgress } from './lib/progress'
+import { type DayResult, type Progress, loadProgress, personalBest, recordDay, resumeResults, saveProgress, streakWithFreeze, withInProgress } from './lib/progress'
 import { navAction } from './lib/nav'
 import { hashSeed } from './lib/rng'
-import type { MatchImage, Question, RoundResult } from './types'
+import type { Question, RoundResult } from './types'
 
-import Learn from './Learn'
-import { lessons } from './lib/learn'
-import { MAX_ROUND_POINTS, roundPoints } from './lib/timing'
-import Transfers from './Transfers'
-import Career, { preloadFlags } from './Career'
-import Season from './Season'
-import { parseCareerLink } from './lib/career'
-import { Facts, NextDaily, RotatingLine } from './HomeLive'
+import { roundPoints } from './lib/timing'
+
+// Screens that are not the Daily load on demand, so the home page ships less code (Career carries its whole data set).
+const Room = lazy(() => import('./Room'))
+const Practice = lazy(() => import('./Practice'))
+const Stats = lazy(() => import('./Stats'))
+const Learn = lazy(() => import('./Learn'))
+const Transfers = lazy(() => import('./Transfers'))
+const Season = lazy(() => import('./Season'))
+const Career = lazy(() => import('./CareerEntry'))
+import Home from './Home'
 import type { Difficulty } from './lib/difficulty'
 
-type View = 'home' | 'daily' | 'results' | 'practice' | 'transfers' | 'learn' | 'room' | 'season' | 'career'
+type View = 'home' | 'stats' | 'daily' | 'results' | 'practice' | 'transfers' | 'learn' | 'room' | 'season' | 'career'
 
 function loadDaily(key: string): { questions: Question[] } | { error: string } {
   try {
@@ -35,96 +37,18 @@ function loadDaily(key: string): { questions: Question[] } | { error: string } {
   }
 }
 
-/** Photo card on the home screen: a big one for Daily, small tiles for the other modes. */
-function ModeCard({
-  title,
-  subtitle,
-  image,
-  delay,
-  onClick,
-  badge,
-  collage,
-  cover,
-  hero,
-  cta,
-}: {
-  title: string
-  subtitle: string
-  image?: MatchImage
-  delay: number
-  onClick: () => void
-  badge?: string
-  /** Several portraits side by side instead of one photo. */
-  collage?: { file: string; author: string; license: string }[]
-  /** A picture drawn in code (no photo credit). */
-  cover?: string
-  /** The dominant card: Daily. */
-  hero?: boolean
-  /** Call to action shown on the hero card. */
-  cta?: string
-}) {
-  const credit = image
-    ? `${t('Photo: {author}', { author: image.author })} · ${image.license}`
-    : collage
-      ? `${t('Photos: {authors}', { authors: [...new Set(collage.map((c) => c.author))].join(', ') })} · CC BY-SA`
-      : ''
-  return (
-    <button
-      onClick={onClick}
-      onPointerMove={(e) => {
-        if (e.pointerType !== 'mouse') return
-        const r = e.currentTarget.getBoundingClientRect()
-        const x = (e.clientX - r.left) / r.width - 0.5
-        const y = (e.clientY - r.top) / r.height - 0.5
-        e.currentTarget.style.transform = `perspective(700px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg)`
-      }}
-      onPointerLeave={(e) => {
-        e.currentTarget.style.transform = ''
-      }}
-      style={{ animationDelay: `${delay}ms` }}
-      className={`group relative block w-full animate-rise overflow-hidden rounded-3xl text-start shadow-xl shadow-black/40 transition-transform duration-200 hover:-translate-y-1 active:scale-[0.98] ${
-        hero ? 'season-card h-40 md:col-span-2 lg:h-64' : 'h-[7.25rem] border border-white/10 lg:h-40'
-      }`}
-    >
-      {cover && <img src={asset(cover)} alt="" className="absolute inset-0 h-full w-full object-cover" />}
-      {!image && !collage && !cover && <div className="absolute inset-0 bg-gradient-to-br from-coral/60 via-[#1b2250] to-[#060b1e]" />}
-      {collage && (
-        <div className="absolute inset-0 flex">
-          {collage.map((c) => (
-            <img key={c.file} src={asset(c.file)} alt="" className="h-full min-w-0 flex-1 object-cover object-top transition-transform duration-500 group-hover:scale-105" />
-          ))}
-        </div>
-      )}
-      {image && (
-        <img src={asset(image.file)} alt="" className="absolute inset-0 h-full w-full animate-kenburns object-cover transition-transform duration-500 group-hover:scale-110" />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-      {badge && (
-        <span className={`absolute end-2 top-2 rounded-full px-2.5 py-0.5 text-xs font-bold shadow-lg ${hero ? 'bg-amber-400 text-[#1b1400]' : 'bg-coral'}`}>{badge}</span>
-      )}
-      <div className={`absolute inset-x-0 bottom-0 p-3 ${cta ? 'pe-28' : ''}`}>
-        <p className={`font-bold leading-tight ${hero ? 'text-3xl lg:text-5xl' : 'text-xl'}`}>{title}</p>
-        <p className={`text-white/85 ${hero ? 'line-clamp-2 text-sm' : 'line-clamp-2 text-xs leading-snug'}`}>{subtitle}</p>
-      </div>
-      {cta && (
-        <span className="absolute bottom-3 end-3 rounded-full bg-coral px-4 py-2 text-sm font-bold shadow-lg" aria-hidden="true">
-          {cta}
-        </span>
-      )}
-      {credit && (
-        <span className="absolute start-2 top-2 rounded-full bg-black/60 px-1.5 py-0.5 text-xs text-white/85" title={credit} aria-label={credit}>
-          📷
-        </span>
-      )}
-    </button>
-  )
-}
-
 export default function App() {
   const key = dateKey(new Date())
   const dayNo = dayNumber(key)
   const daily = useMemo(() => loadDaily(key), [key])
-  const [progress, setProgress] = useState<Progress>(loadProgress)
+  // The language and the sound switch are read by every child while it renders, so set them when the
+  // saved progress is first loaded (and again when the player changes them), not on every render.
+  const [progress, setProgress] = useState<Progress>(() => {
+    const saved = loadProgress()
+    setLang(saved.lang ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'))
+    setFeedbackEnabled(saved.feedback === true)
+    return saved
+  })
   const [view, setView] = useState<View>('home')
   const [difficulty, setDifficulty] = useState<Difficulty>('normal')
   // Every screen starts at the top, and the phone's Back button returns Home instead of leaving the site.
@@ -151,19 +75,18 @@ export default function App() {
 
   // Arabic for visitors whose browser is in Arabic, until they choose otherwise.
   const lang: Lang = progress.lang ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en')
-  setLang(lang)
   useEffect(() => {
     document.documentElement.lang = lang
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
   }, [lang])
   const switchLang = () => {
     const next: Progress = { ...progress, lang: lang === 'ar' ? 'en' : 'ar' }
+    setLang(next.lang!)
     saveProgress(next)
     setProgress(next)
   }
 
   const feedbackOn = progress.feedback === true
-  setFeedbackEnabled(feedbackOn)
   const toggleFeedback = () => {
     const next: Progress = { ...progress, feedback: !feedbackOn }
     saveProgress(next)
@@ -173,17 +96,18 @@ export default function App() {
   }
 
   const today = progress.days[key]
-  const streak = streakInfo(progress.days, key)
+  const streak = streakWithFreeze(progress.days, key)
+  const [newBadges, setNewBadges] = useState<string[]>([])
   const [challenge] = useState(() => parseChallenge(window.location.hash))
   // While the player reads the home page, fetch the flags the Career creation screen will show.
   useEffect(() => {
-    const id = window.setTimeout(preloadFlags, 800)
+    const id = window.setTimeout(() => void import('./CareerEntry').then((m) => m.preloadFlags()), 800)
     return () => window.clearTimeout(id)
   }, [])
-  const [careerLink] = useState(() => parseCareerLink(window.location.hash))
+  const [careerHash] = useState(() => (window.location.hash.startsWith('#career=') ? window.location.hash : null))
   useEffect(() => {
-    if (careerLink) go('career')
-  }, [careerLink, go])
+    if (careerHash) go('career')
+  }, [careerHash, go])
   useEffect(() => {
     if (challenge) track('challenge-opened')
   }, [challenge])
@@ -225,7 +149,10 @@ export default function App() {
       bonus: r.bonus ?? 0,
     }))
     const result: DayResult = { total: rounds.reduce((s, r) => s + roundPoints(r), 0), squares: '', rounds }
-    const next = recordDay(progress, key, result)
+    const recorded = recordDay(progress, key, result)
+    const merged = mergeBadges(progress.badges, recorded.days)
+    const next = { ...recorded, badges: merged.all }
+    setNewBadges(merged.fresh)
     saveProgress(next)
     setProgress(next)
     go('results')
@@ -235,7 +162,6 @@ export default function App() {
   }
 
   const inGame = view !== 'home'
-  const dailyTotal = 'questions' in daily ? daily.questions.length : 5
   const newPlayer = Object.keys(progress.days).length === 0 && learned.length === 0
 
   return (
@@ -243,8 +169,8 @@ export default function App() {
       <header className={`flex items-center justify-between ${inGame ? 'mb-1' : 'mb-3 lg:mb-8'}`}>
         <button onClick={() => go('home')} className="flex min-h-11 items-center gap-2 text-start" aria-label={t('Football Guessr home')}>
           <span className="card flex h-9 w-9 items-center justify-center rounded-full text-lg">⚽</span>
-          <span dir="ltr" className="text-lg font-extrabold tracking-tight">
-            Football <span className="text-coral">Guessr</span>
+          <span dir="ltr" className="display whitespace-nowrap text-xl" style={{ textTransform: 'uppercase' }}>
+            Football <span className="text-grass-bright">Guessr</span>
           </span>
         </button>
         <span className="flex items-center gap-2">
@@ -254,7 +180,7 @@ export default function App() {
               aria-pressed={feedbackOn}
               aria-label={t('Sound and vibration')}
               title={t('Sound and vibration')}
-              className={`card min-h-11 min-w-11 px-3 py-1.5 text-lg active:scale-95 ${feedbackOn ? 'border-coral/70 bg-coral/25' : 'opacity-80'}`}
+              className={`card min-h-11 min-w-11 px-3 py-1.5 text-lg active:scale-95 ${feedbackOn ? 'border-grass/70 bg-grass/25' : 'opacity-80'}`}
             >
               <span aria-hidden="true">{feedbackOn ? '🔊' : '🔇'}</span>
             </button>
@@ -272,93 +198,28 @@ export default function App() {
       </header>
 
       {view === 'home' && (
-        <div className="flex flex-1 flex-col gap-2 lg:grid lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start lg:gap-10">
-          <div className="space-y-2 lg:sticky lg:top-8 lg:space-y-5">
-            <div className="animate-rise">
-              <p className="text-lg font-bold leading-snug lg:text-5xl lg:leading-tight">
-                {t('Name the match.')} <br className="hidden lg:block" />
-                <span className="shimmer-text">{t('Nail the moment.')}</span>
-              </p>
-              <div className="hidden lg:block">
-                <RotatingLine />
-                <NextDaily played={!!today} />
-                <Facts
-                  items={[
-                    { n: matches.length, label: 'iconic matches' },
-                    { n: lessons.length, label: 'lessons for beginners' },
-                    { n: 5500, label: 'points in a daily' },
-                  ]}
-                />
-              </div>
-              {streak.current > 0 && (
-                <p className="mt-2 inline-block animate-pop rounded-full bg-gold/15 px-3 py-0.5 text-sm font-semibold text-gold">
-                  {t('🔥 {current}-day streak · best {best}', streak)}
-                </p>
-              )}
-            </div>
-            {challengeNote}
-            <button
-              onClick={() => go('room')}
-              className="hidden min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-white/80 underline lg:flex"
-            >
-              <span aria-hidden="true">👥</span> {t('Play with friends')}
-            </button>
-          </div>
-          <div className="flex flex-1 flex-col gap-2 lg:gap-5">
-            {'error' in daily ? (
-              <p className="text-white/60">{t("Not enough content to build today's game ({count} matches loaded).", { count: daily.error })}</p>
-            ) : today ? (
-              <ModeCard
-                hero
-                title={t('Daily #{n}', { n: dayNo })}
-                subtitle={t('Done · {total} / {max}. Tap to see your result', { total: today.total.toLocaleString('en-US'), max: (today.rounds.length * MAX_ROUND_POINTS).toLocaleString('en-US') })}
-                image={dailyImg}
-                delay={0}
-                badge={t('✓ Played')}
-                onClick={() => go('results')}
-              />
-            ) : (
-              <ModeCard
-                hero
-                title={t('Daily #{n}', { n: dayNo })}
-                subtitle={resumed.length > 0 ? t('Round {n} of {total} is waiting. Same questions for everyone today.', { n: resumed.length + 1, total: dailyTotal }) : t('Same 5 questions for everyone today.')}
-                image={dailyImg}
-                delay={0}
-                cta={resumed.length > 0 ? t('Continue') : t('Play')}
-                onClick={() => go('daily')}
-              />
-            )}
-            <div className="grid grid-cols-2 gap-2 lg:gap-5">
-              <ModeCard title={t('Practice')} subtitle={t('Endless rounds, your filters')} image={practiceImg} delay={80} onClick={() => go('practice')} />
-              <ModeCard
-                title={t('Learn')}
-                subtitle={t('New to football? {done} of {all} lessons done', { done: learned.length, all: lessons.length })}
-                image={learnImage}
-                delay={140}
-                badge={newPlayer ? t('START HERE') : undefined}
-                onClick={() => go('learn')}
-              />
-              <ModeCard title={t('Transfers')} subtitle={t('Fees, clubs and big-money moves')} collage={banner} delay={200} onClick={() => go('transfers')} />
-              <ModeCard
-                title={t('Career')}
-                cover="/images/season-cover.png"
-                subtitle={
-                  progress.career
-                    ? t('Continue: age {age}', { age: progress.career.age })
-                    : progress.careerStats?.best
-                      ? t('Best career: {n} points', { n: progress.careerStats.best.toLocaleString('en-US') })
-                      : t('A fictional football career, from age 16 to retirement.')
-                }
-                delay={260}
-                onClick={() => go('career')}
-              />
-            </div>
-          </div>
-        </div>
+        <Home
+          daily={daily}
+          dayNo={dayNo}
+          today={today}
+          streak={streak}
+          resumed={resumed.length}
+          challengeNote={challengeNote}
+          dailyImg={dailyImg}
+          practiceImg={practiceImg}
+          learnImage={learnImage}
+          banner={banner}
+          learnedCount={learned.length}
+          newPlayer={newPlayer}
+          career={progress.career}
+          careerStats={progress.careerStats}
+          go={go}
+        />
       )}
 
       {view !== 'home' && (
         <div className="fill mx-auto w-full md:max-w-2xl lg:max-w-3xl">
+          <Suspense fallback={<p className="py-10 text-center text-white/65">{t('Loading…')}</p>}>
           {view === 'daily' && 'questions' in daily && (
             <Game
               questions={daily.questions}
@@ -371,8 +232,10 @@ export default function App() {
           {view === 'results' && challengeNote && <div className="mb-4">{challengeNote}</div>}
 
           {view === 'results' && today && (
-            <Results dayNo={dayNo} result={today} streak={streak} previousBest={personalBest(progress.days, key)} onHome={() => go('home')} onPractice={() => go('practice')} />
+            <Results dayNo={dayNo} result={today} streak={streak} previousBest={personalBest(progress.days, key)} newBadges={newBadges} onHome={() => go('home')} onPractice={() => go('practice')} onStats={() => go('stats')} />
           )}
+
+          {view === 'stats' && <Stats days={progress.days} today={key} badges={progress.badges ?? []} onExit={() => go('home')} />}
 
           {view === 'room' && <Room onExit={() => go('home')} />}
 
@@ -399,7 +262,7 @@ export default function App() {
               stats={progress.careerStats}
               saved={progress.career}
               today={key}
-              link={careerLink}
+              hash={careerHash}
               onSeason={() => go('season')}
               onExit={() => go('home')}
               onSave={(c) => {
@@ -415,6 +278,7 @@ export default function App() {
             />
           )}
           {view === 'transfers' && <Transfers onExit={() => go('home')} difficulty={difficulty} onDifficulty={setDifficulty} />}
+          </Suspense>
         </div>
       )}
 
@@ -423,6 +287,11 @@ export default function App() {
           <button className="inline-flex min-h-11 items-center px-3 underline lg:hidden" onClick={() => go('room')}>
             {t('Play with friends')}
           </button>
+          {Object.keys(progress.days).length > 0 && (
+            <button className="inline-flex min-h-11 items-center px-3 underline" onClick={() => go('stats')}>
+              {t('My stats')}
+            </button>
+          )}
           <a className="inline-flex min-h-11 items-center px-3 underline" href={asset('/privacy.html')}>
             {t('Privacy and photo credits')}
           </a>

@@ -1,16 +1,19 @@
-import { t } from './lib/i18n'
+import { getLang, t } from './lib/i18n'
 import { useEffect, useState } from 'react'
 import { track } from './lib/analytics'
 import { challengeText } from './lib/challenge'
 import { copy } from './copy'
 import { getMatch } from './lib/data'
 import { ROUND_LABELS } from './lib/practice'
-import type { DayResult } from './lib/progress'
+import type { DayResult, StreakState } from './lib/progress'
+import { DAILY_BADGES } from './lib/badges'
+import { CARD_H, CARD_W, drawSummaryCard, saveCardImage } from './lib/shareCard'
+import { CompetitionIcon } from './Trophies'
 import { shareText, squareFor } from './lib/share'
 import { MAX_ROUND_POINTS } from './lib/timing'
 import { formatCountdown, msUntilNextDaily, rankFor } from './lib/rank'
 import { buttonClass, ghostClass, matchContext, matchResult } from './rounds/shared'
-import { Confetti, CountUp, scoreColor } from './ui'
+import { Confetti, CountUp, scoreColor, StreakPill } from './ui'
 
 /** Time left until the next daily appears (local midnight), ticking every second. */
 function NextDaily() {
@@ -31,16 +34,21 @@ export default function Results({
   result,
   streak,
   previousBest,
+  newBadges = [],
   onHome,
   onPractice,
+  onStats,
 }: {
   dayNo: number
   result: DayResult
-  streak: { current: number; best: number }
+  streak: StreakState
   /** Highest total on any other day (0 on the first game). */
   previousBest: number
+  /** Daily badges earned by this game (ids from DAILY_BADGES). */
+  newBadges?: string[]
   onHome: () => void
   onPractice: () => void
+  onStats: () => void
 }) {
   const [copied, setCopied] = useState<'idle' | 'ok' | 'fail'>('idle')
   const max = result.rounds.length * MAX_ROUND_POINTS
@@ -50,6 +58,33 @@ export default function Results({
   const rank = rankFor(result.total, max)
   const newBest = result.total > previousBest
   const [challenged, setChallenged] = useState<'idle' | 'ok' | 'fail'>('idle')
+  const [image, setImage] = useState<'idle' | 'busy' | 'ok' | 'fail'>('idle')
+  const saveImage = async () => {
+    setImage('busy')
+    try {
+      await document.fonts?.load('800 40px "Barlow Condensed"')
+      await document.fonts?.load('700 30px "Poppins"')
+      await document.fonts?.load('800 40px "Noto Kufi Arabic"')
+      const canvas = document.createElement('canvas')
+      canvas.width = CARD_W
+      canvas.height = CARD_H
+      drawSummaryCard(canvas, {
+        title: `#${dayNo}`,
+        total: result.total,
+        max,
+        outOf: t('out of {max}', { max: max.toLocaleString('en-US') }),
+        rank: `${rank.icon} ${t(rank.title)}`,
+        streak: streak.current >= 2 ? t('🔥 {streak}-day streak', { streak: streak.current }) : '',
+        rounds: result.rounds.map((r) => ({ label: t(ROUND_LABELS[r.type]), score: r.score, bonus: r.bonus ?? 0 })),
+        footer: window.location.host + window.location.pathname.replace(/\/$/, ''),
+        rtl: getLang() === 'ar',
+      })
+      const done = await saveCardImage(canvas, `football-guessr-${dayNo}.png`)
+      setImage(done === 'failed' ? 'fail' : 'ok')
+    } catch {
+      setImage('fail')
+    }
+  }
 
   return (
     <div className="space-y-4">
@@ -58,7 +93,7 @@ export default function Results({
         <h1 ref={(el) => el?.focus({ preventScroll: true })} tabIndex={-1} className="eyebrow outline-none">
           Football Guessr #{dayNo}
         </h1>
-        <p className="glow-number mt-1 text-6xl font-extrabold">
+        <p className="glow-number display mt-1 text-8xl">
           <CountUp to={result.total} ms={1200} />
         </p>
         <p className="text-white/65">{t('out of {max}', { max: max.toLocaleString('en-US') })}</p>
@@ -80,9 +115,19 @@ export default function Results({
             </span>
           ))}
         </p>
-        <p className="mt-3 inline-block rounded-full bg-gold/15 px-3 py-1 text-sm font-semibold text-gold">
-          {t('🔥 {current}-day streak · best {best}', streak)}
-        </p>
+        <StreakPill streak={streak} className="mt-3 justify-center" />
+        {newBadges.length > 0 && (
+          <p className="mt-3 flex flex-wrap justify-center gap-2" role="status">
+            {newBadges.map((id) => {
+              const b = DAILY_BADGES.find((x) => x.id === id)
+              return b ? (
+                <span key={id} className="badge badge-gold animate-pop">
+                  {b.icon} {t('New badge: {badge}', { badge: t(b.label) })}
+                </span>
+              ) : null
+            })}
+          </p>
+        )}
         <NextDaily />
       </div>
 
@@ -105,6 +150,10 @@ export default function Results({
         {challenged === 'ok' ? t('✓ Challenge copied! Send it to a friend') : challenged === 'fail' ? t('Could not copy') : t('⚔️ Challenge a friend')}
       </button>
 
+      <button className={ghostClass} onClick={saveImage} disabled={image === 'busy'}>
+        {image === 'ok' ? t('✓ Image ready') : image === 'fail' ? t('Could not make the image') : t('🖼️ Save as image')}
+      </button>
+
       <ol className="space-y-3">
         {result.rounds.map((r, i) => {
           let match
@@ -119,8 +168,9 @@ export default function Results({
               className="card animate-rise p-4"
               style={{ animationDelay: `${200 + i * 90}ms`, borderInlineStart: `4px solid ${scoreColor(r.score)}` }}
             >
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-sm font-bold text-coral-bright">
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2 text-sm font-bold text-grass-bright">
+                  {match && <CompetitionIcon competition={match.competition} size={20} />}
                   {squareFor(r.score)} {t(ROUND_LABELS[r.type])}
                 </span>
                 <span className="text-lg font-extrabold" style={{ color: scoreColor(r.score) }}>
@@ -143,10 +193,13 @@ export default function Results({
       </ol>
 
       <div className="flex gap-3">
-        <button className={ghostClass} onClick={onPractice}>
+        <button className={`${ghostClass} !px-2 !text-base`} onClick={onStats}>
+          {t('My stats')}
+        </button>
+        <button className={`${ghostClass} !px-2 !text-base`} onClick={onPractice}>
           {t('Practice')}
         </button>
-        <button className={ghostClass} onClick={onHome}>
+        <button className={`${ghostClass} !px-2 !text-base`} onClick={onHome}>
           {t('Home')}
         </button>
       </div>

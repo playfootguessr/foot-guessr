@@ -44,7 +44,7 @@ describe('matches.json integrity', () => {
     const ids = new Set(matches.map((m) => m.id))
     for (const i of images) {
       expect(ids.has(i.matchId)).toBe(true)
-      expect(i.file).toMatch(/^\/images\/img-\d+\.(jpg|png)$/)
+      expect(i.file).toMatch(/^\/images\/img-\d+\.(jpg|png|webp)$/)
       expect(i.sourceUrl).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/)
       expect(i.author.length).toBeGreaterThan(0)
       expect(i.license).toMatch(/^(CC BY|CC0|Public domain)/)

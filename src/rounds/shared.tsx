@@ -5,6 +5,7 @@ import { useRoundTimer } from '../timer'
 import type { Match, MatchImage } from '../types'
 import { Confetti, CountUp, scoreColor, verdict } from '../ui'
 import { lockInFeedback } from '../lib/feedback'
+import MatchCard from '../MatchCard'
 
 export const matchTitle = (m: Match) => ltr(`${m.home} v ${m.away}`)
 
@@ -100,7 +101,7 @@ export function Reveal({
 }: {
   score: number
   matches: Match[]
-  image?: Parameters<typeof PhotoCredit>[0]['image']
+  image?: Parameters<typeof PhotoCredit>[0]['image'] & { file?: string }
   /** One line shown in the collapsed drawer (defaults to the first match's result). */
   headline?: string
   /** Extra explanation, shown under Details. */
@@ -119,8 +120,8 @@ export function Reveal({
   }, [lock, score])
   const bonus = timer?.locked?.bonus
   const line = headline ?? (matches[0] ? matchResult(matches[0]) : null)
-  const fact = matches.length === 1 ? matches[0].funFact : ''
-  const hasDetails = !!(children || fact || image)
+  const single = matches.length === 1 ? matches[0] : null
+  const hasDetails = !!(children || single || image)
   const scoreLabel = t('Score {score} out of 1000. {verdict}', { score, verdict: verdict(score) })
   return (
     <>
@@ -130,7 +131,7 @@ export function Reveal({
           <div className="flex items-center gap-3">
             <div className="min-w-0">
               <p dir="ltr" className="flex items-baseline gap-1.5 leading-none">
-                <span className="text-2xl font-extrabold" style={{ color }}>
+                <span className="display text-3xl" style={{ color }}>
                   <CountUp to={score} ms={700} />
                 </span>
                 <span className="text-xs font-medium text-white/60">/ 1000</span>
@@ -174,7 +175,7 @@ export function Reveal({
           {open && (
             <div className="max-h-[32vh] space-y-2 overflow-y-auto text-sm text-white/85">
               {children}
-              {fact && <p className="data-text">{fact}</p>}
+              {single && <MatchCard match={single} image={image?.file ? { file: image.file } : null} />}
               {image && <PhotoCredit image={image} />}
             </div>
           )}
@@ -209,7 +210,7 @@ export function ChoiceList({
         return (
           <li key={o.value} className="animate-rise" style={{ animationDelay: `${i * 60}ms` }}>
             <button disabled={done} onClick={() => onPick(o.value)} className={`choice ${state}`}>
-              <span className="me-2 inline-block w-4 shrink-0 font-bold text-coral-bright">{'ABCD'[i]}</span>
+              <span className="me-2 inline-block w-4 shrink-0 font-bold text-grass-bright">{'ABCD'[i]}</span>
               <bdi dir="ltr" className="min-w-0">{o.label}</bdi>
             </button>
           </li>
