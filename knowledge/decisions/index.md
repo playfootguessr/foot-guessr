@@ -12,3 +12,4 @@ Decisions recorded in CLAUDE.md or visible in the code.
 * [Decision: vmThreads test pool](vmthreads-test-pool.md) - Default Vitest pools crash on Node 26.
 * [Decision: photo licensing rules](photo-licensing.md) - Only Commons CC or public-domain images; credit on every reveal.
 * [Decision: the 3D figure is a bundled CC0 model](cc0-figure-bundled-inline.md) - Inlined and parsed from memory, no network.
+* [Decision: scene props follow the clip pose](scene-props-follow-the-clip-pose.md) - Measure bone heights, size props to them, undo overlays each frame.

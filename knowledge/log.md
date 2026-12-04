@@ -1,5 +1,9 @@
 # Knowledge base log
 
+## 2026-12-04
+
+* Season mode and the 3D scenes are merged to `main` and live (PR #1): updated Season mode and Season 3D scenes, added Career mode and the scene-props decision, recorded the CC0 credit as done, reviewed the seven Career life scenes by eye (no placement faults found, details on the Season 3D scenes page), and wrote down the measured seat/table/bed heights, the overlay-accumulation fix and the loop-wrap reset rule.
+
 ## 2026-12-03
 
 * Added Season mode, Season 3D scenes and the CC0 figure decision (branch season-mode, not merged yet; resources point at CLAUDE.md because the source files are not on this branch).

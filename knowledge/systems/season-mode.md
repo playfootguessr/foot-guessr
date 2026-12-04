@@ -6,12 +6,12 @@ resource: "../../CLAUDE.md"
 tags: ["systems", "season"]
 generated:
   by: "claude-code/claude-sonnet-5-5"
-  at: "2026-12-03T00:00:00Z"
+  at: "2026-12-04T00:00:00Z"
 ---
 
 # Season mode (One season)
 
-Lives on branch `season-mode` (not merged to `main` until the owner approves decision d7 in the marketing admin page). Source files named below exist on that branch only.
+Merged to `main` (PR #1, commit b18ec35, 2026-12-03) and live at https://playfootguessr.github.io/foot-guessr/. Source files named below are on `main`. Career mode builds on this engine: see [Career mode](career-mode.md). The single season is reached from Career: Career, "Daily career, stories and Panthéon", "Play a single season".
 
 * UI: `src/Season.tsx`; content is data in `src/data/season.json` (3 `positions`, 10 `scenarios`, 7 `endings`: legend, form, fans, rep, rising, squad, youth). Adding a moment needs no code.
 * Three meters: Form, Fans, Respect. Each choice moves them; the ending comes from the final state.
