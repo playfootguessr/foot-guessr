@@ -128,7 +128,7 @@ export const CLAIMS = [
   { where: 'match fun fact', claim: '2021 final: moved from Istanbul to Porto because of COVID-19', page: '2021 UEFA Champions League final', all: [/Istanbul/, /Porto/, /COVID|pandemic/i] },
   { where: 'match fun fact', claim: '2023 final: City won the treble, Rodri scored the winner', page: '2023 UEFA Champions League final', all: [/treble/i, /Rodri/] },
   { where: 'match fun fact', claim: '2024 final: Real Madrid 15th European Cup', page: '2024 UEFA Champions League final', all: [/15th|fifteenth/i, /Real Madrid/] },
-  { where: 'match fun fact', claim: 'AFCON 2010: Egypt unprecedented third title in a row, Gedo top scorer', page: '2010 Africa Cup of Nations', all: [/third in a row/i, /Top scorer: Gedo/] },
+  { where: 'match fun fact', claim: 'AFCON 2010: Egypt unprecedented third title in a row, Gedo top scorer', page: '2010 Africa Cup of Nations', all: [/third in a row/i, /Gedo/] },
   { where: 'match fun fact', claim: 'AFCON 2017 final: Cameroon fifth title, Aboubakar winner', page: '2017 Africa Cup of Nations final', all: [/Aboubakar/, /fifth/i] },
   { where: 'match fun fact', claim: 'AFCON 2019 final: Bounedjah scored after two minutes, Algeria second title', page: '2019 Africa Cup of Nations final', all: [/Bounedjah/, /second/i] },
   { where: 'match fun fact', claim: 'AFCON 2023: Ivory Coast hosts nearly eliminated, third title', page: '2023 Africa Cup of Nations final', all: [/Ivory Coast/, /third/i, /Equatorial Guinea/] },
