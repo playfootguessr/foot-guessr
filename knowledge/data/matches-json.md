@@ -15,3 +15,4 @@ generated:
 * Loaded and indexed in `src/lib/data.ts` (`getMatch` throws on an unknown id).
 * Checked against Wikipedia by [Fact-checking scripts](../workflows/fact-checking.md) using `scripts/match-pages.json`.
 * Field meanings and sourcing rule: [CLAUDE.md, Content data](../../CLAUDE.md#content-data).
+* The 2026-27 Champions League league-phase matches have no Wikipedia match page, so they are not in `match-pages.json`; `npm run verify -- wikidata` checks their score, attendance, every goal and scorer against their Wikidata items, and `MATCH_CLAIMS` in `scripts/claims.mjs` tests their fun facts on the same goal list. Matches Wikidata does not have yet are left out.

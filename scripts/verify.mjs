@@ -1,10 +1,10 @@
 // Dev tool, not part of the game: checks the bundled data against Wikipedia.
 //   npm run verify            everything
-//   npm run verify -- matches | transfers | claims
+//   npm run verify -- matches | wikidata | transfers | claims
 // It uses the network on purpose, which is why it lives in /scripts and never in /src
 // (src/lib/no-backend.test.ts keeps the game itself free of network calls).
 import fs from 'node:fs'
-import { CLAIMS } from './claims.mjs'
+import { CLAIMS, MATCH_CLAIMS } from './claims.mjs'
 
 const UA = { 'User-Agent': 'FootballGuessrVerify/1.0 (personal project; data verification)' }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -88,6 +88,98 @@ async function checkMatches() {
   }
 }
 
+// ---------------------------------------------------------------- wikidata
+// Tabular cross-check: each match against its Wikidata item (CC0), found by date and teams.
+// Score, attendance, every goal (side and minute; Wikidata counts minutes within each half) and
+// the scorer's name must agree; MATCH_CLAIMS are tested on the same goal list.
+const SPARQL = 'https://query.wikidata.org/sparql'
+const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ')
+const DROP = new Set(['fc', 'cf', 'f', 'c', 'afc', 'sc', 'ssc', 'kv', 'fk', 'sk', 'club', 'football', 'de', 'national', 'association', 'team', 'men', 's'])
+const words = (s) => norm(s).split(/\s+/).filter((w) => w && !DROP.has(w))
+const sameTeam = (a, b) => { const x = words(a), y = words(b); return x.length > 0 && y.length > 0 && (x.every((w) => y.includes(w)) || y.every((w) => x.includes(w))) }
+// Match interval items: first half, second half, then the two halves of extra time.
+const HALF_START = { Q62521848: 0, Q62521875: 45, Q62521887: 90, Q62521894: 105 }
+async function sparql(query) {
+  for (let a = 0; a < 4; a++) {
+    try {
+      const r = await fetch(SPARQL, { method: 'POST', headers: { ...UA, Accept: 'application/sparql-results+json', 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ query }), signal: AbortSignal.timeout(60_000) })
+      if (r.ok) return (await r.json()).results.bindings
+    } catch { /* retry */ }
+    await sleep(5000 * (a + 1))
+  }
+  throw new Error('Wikidata query service unreachable')
+}
+async function checkWikidata() {
+  const dates = [...new Set(matches.map((m) => m.date))]
+  const rows = await sparql(`SELECT ?m ?date ?att ?team ?teamLabel ?goals ?g ?scorerLabel ?min ?half ?gteam WHERE {
+    VALUES ?date { ${dates.map((d) => `"${d}T00:00:00Z"^^xsd:dateTime`).join(' ')} }
+    ?m wdt:P585 ?date ; p:P1923 ?ps . ?ps ps:P1923 ?team ; pq:P1351 ?goals .
+    OPTIONAL { ?m wdt:P1110 ?att }
+    OPTIONAL { ?m p:P1363 ?g . ?g ps:P1363 ?scorer . OPTIONAL { ?g pq:P1390 ?min } OPTIONAL { ?g pq:P6887 ?half } OPTIONAL { ?g pq:P518 ?gteam } }
+    SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul,es,fr,de,it,pt". } }`)
+  const items = new Map()
+  for (const r of rows) {
+    const it = items.get(r.m.value) ?? { id: r.m.value.split('/').pop(), date: r.date.value.slice(0, 10), att: r.att ? +r.att.value : null, teams: new Map(), goals: new Map() }
+    items.set(r.m.value, it)
+    it.teams.set(r.team.value, { name: r.teamLabel.value, goals: +r.goals.value })
+    if (r.g) it.goals.set(r.g.value, { scorer: r.scorerLabel.value, min: r.min ? +r.min.value : null, half: r.half?.value.split('/').pop(), team: r.gteam?.value })
+  }
+  const byMatch = new Map(MATCH_CLAIMS.map((c) => [c.match, []]))
+  for (const c of MATCH_CLAIMS) byMatch.get(c.match).push(c)
+  for (const m of matches) {
+    const it = [...items.values()].find((i) => i.date === m.date && i.teams.size === 2 && [m.home, m.away].every((t) => [...i.teams.values()].some((x) => sameTeam(x.name, t))))
+    if (!it) {
+      report.skipped.push(`wikidata ${m.id}: no Wikidata match item for ${m.date}`)
+      if (byMatch.has(m.id)) warn('wikidata', `${m.id}: its match claims could not be checked (no Wikidata item)`)
+      continue
+    }
+    const sideOf = new Map([...it.teams].map(([q, t]) => [q, sameTeam(t.name, m.home) ? 'home' : 'away']))
+    const goalsFor = (s) => [...it.teams].find(([q]) => sideOf.get(q) === s)?.[1].goals
+    let bad = 0
+    const where = `${m.id} (${it.id})`
+    if (goalsFor('home') !== m.score.home || goalsFor('away') !== m.score.away) { fail('wikidata', `${where}: score ${m.score.home}-${m.score.away} but Wikidata says ${goalsFor('home')}-${goalsFor('away')}`); bad++ }
+    // Attendance figures differ between sources (official vs reported), so a difference is a warning.
+    if (it.att !== null && m.attendance !== null && it.att !== m.attendance) warn('wikidata', `${where}: attendance ${m.attendance} but Wikidata says ${it.att}`)
+    if (it.att !== null && m.attendance === null) warn('wikidata', `${where}: attendance is empty but Wikidata lists ${it.att}`)
+    // Wikidata stores the minute within its half and caps stoppage time at the half's end (90+3 is "45, second half").
+    const goals = [...it.goals.values()].map((g) => {
+      const start = HALF_START[g.half]
+      return { scorer: g.scorer, side: sideOf.get(g.team), minute: g.min !== null && start !== undefined ? start + g.min : null, capped: g.min !== null && start !== undefined && g.min === (start >= 90 ? 15 : 45) }
+    })
+    if (goals.length === 0) report.skipped.push(`wikidata ${m.id}: item has no goal list`)
+    else if (goals.length !== m.scorers.length) { fail('wikidata', `${where}: ${m.scorers.length} goals listed but Wikidata lists ${goals.length}`); bad++ }
+    else {
+      // Pair each of our goals with one of Wikidata's: same side (when Wikidata says), the same scorer
+      // when Wikidata names one, then the closest minute.
+      const left = [...goals]
+      const sideOfScorer = (s) => (s.team === m.home ? 'home' : 'away')
+      const named = (s, g) => !/^Q\d+$/.test(g.scorer) && words(s.player).some((w) => words(g.scorer).includes(w))
+      const cost = (s, g) => (named(s, g) ? 0 : 1000) + Math.abs((g.minute ?? s.minute + 500) - s.minute)
+      // Goals whose scorer Wikidata names are paired first, so an unnamed goal cannot take a named one's partner.
+      const order = [...m.scorers].sort((a, b) => Number(!goals.some((g) => named(a, g))) - Number(!goals.some((g) => named(b, g))) || a.minute - b.minute)
+      for (const s of order) {
+        const fits = left.filter((g) => !g.side || g.side === sideOfScorer(s))
+        const g = fits.sort((a, b) => cost(s, a) - cost(s, b))[0]
+        if (!g) { fail('wikidata', `${where}: no ${sideOfScorer(s)} goal on Wikidata to match ${s.player} ${s.minute}'`); bad++; continue }
+        left.splice(left.indexOf(g), 1)
+        const label = `${s.player} ${s.minute}'`
+        if (g.minute === null) warn('wikidata', `${where}: ${label}: Wikidata gives no minute`)
+        else if (g.minute !== s.minute && !(g.capped && s.minute > g.minute)) {
+          if (Math.abs(g.minute - s.minute) === 1) warn('wikidata', `${where}: ${label} but Wikidata says ${g.minute}' (one minute apart)`)
+          else { fail('wikidata', `${where}: ${label} but the nearest Wikidata goal is ${g.minute}'`); bad++ }
+        }
+        if (/^Q\d+$/.test(g.scorer)) warn('wikidata', `${where}: ${label}: the scorer has no English label on Wikidata`)
+        else if (!words(s.player).some((w) => words(g.scorer).includes(w))) { fail('wikidata', `${where}: ${label} but Wikidata's scorer is ${g.scorer}`); bad++ }
+      }
+    }
+    for (const c of byMatch.get(m.id) ?? []) {
+      if (goals.length && c.test(goals)) report.ok++
+      else { fail('wikidata', `${where}: claim "${c.claim}" does not hold on Wikidata's goal list`); bad++ }
+    }
+    if (!bad) report.ok++
+  }
+}
+
 // -------------------------------------------------------------- transfers
 const TITLE = {
   Ronaldo: 'Ronaldo (Brazilian footballer)',
@@ -150,6 +242,7 @@ async function checkClaims() {
 }
 
 if (!only || only === 'matches') await checkMatches()
+if (!only || only === 'wikidata') await checkWikidata()
 if (!only || only === 'transfers') await checkTransfers()
 if (!only || only === 'claims') await checkClaims()
 
@@ -158,7 +251,7 @@ const lines = [
   '',
   `Passed: ${report.ok} · Mismatches: ${report.fail.length} · Needs a look: ${report.warn.length} · Skipped: ${report.skipped.length}`,
   '',
-  '## Mismatches (data disagrees with Wikipedia)',
+  '## Mismatches (data disagrees with Wikipedia or Wikidata)',
   ...(report.fail.length ? report.fail.map((x) => '- ' + x) : ['- none']),
   '',
   '## Needs a look (not confirmed, not necessarily wrong)',

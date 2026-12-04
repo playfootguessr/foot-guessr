@@ -92,3 +92,20 @@ export const CLAIMS = [
   { where: 'match fun fact', claim: '2026 Copa final: Real Sociedad won their fourth Copa del Rey on penalties', page: '2026 Copa del Rey final', all: [/fourth cup title/i, /4–3 on penalties/i] },
   { where: 'match fun fact', claim: '2025 Intercontinental Cup: PSG first club world championship', page: '2025 FIFA Intercontinental Cup final', all: [/first club world championship/i] },
 ]
+
+// Claims about a match's goals, checked against the match's Wikidata item (structured data, CC0) by
+// `npm run verify -- wikidata`. `test` gets the goals Wikidata lists: { side: 'home' | 'away', minute, scorer }.
+const side = (goals, s) => goals.filter((g) => g.side === s)
+export const MATCH_CLAIMS = [
+  { match: 'ucl-2026-md4-villarreal-psg', claim: 'PSG were 4-0 up after 17 minutes', test: (g) => side(g, 'away').filter((x) => x.minute <= 17).length === 4 && !side(g, 'home').some((x) => x.minute <= 17) },
+  { match: 'ucl-2026-md4-barcelona-aston-villa', claim: 'Yamal scored after 7 minutes and Raphinha added two more', test: (g) => g.some((x) => /Yamal/.test(x.scorer) && x.minute === 7) && g.filter((x) => /Raphinha/.test(x.scorer)).length === 2 },
+  { match: 'ucl-2026-md4-aek-real-madrid', claim: 'Valverde scored the winner in stoppage time after Real Madrid had been behind twice', test: (g) => {
+    const s = [...g].sort((a, b) => a.minute - b.minute)
+    let h = 0, a = 0, behind = 0
+    for (const x of s) { x.side === 'home' ? h++ : a++; if (x.side === 'home' && h === a + 1) behind++ }
+    const last = s.at(-1)
+    return behind === 2 && last.side === 'away' && last.minute > 90 && a === h + 1
+  } },
+  { match: 'ucl-2026-md3-man-city-psg', claim: 'Haaland scored twice for Manchester City, but PSG scored four', test: (g) => side(g, 'home').filter((x) => /Haaland/.test(x.scorer)).length === 2 && side(g, 'away').length === 4 },
+  { match: 'ucl-2026-md3-psg-barcelona', claim: 'PSG scored three times in the last 18 minutes to beat Barcelona 4-2', test: (g) => side(g, 'home').filter((x) => x.minute >= 72).length === 3 && side(g, 'home').length === 4 && side(g, 'away').length === 2 },
+]
