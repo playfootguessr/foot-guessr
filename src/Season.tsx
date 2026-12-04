@@ -57,7 +57,7 @@ export function Scene({ id, emoji, month, title, hue }: { id?: string; emoji: st
   return (
     <div style={{ perspective: 800 }}>
       <div
-        className="relative flex h-40 items-end overflow-hidden min-[400px]:h-52 [@media(min-height:760px)]:h-64 sm:h-80 rounded-3xl border border-white/10 p-4 transition-transform duration-700 ease-out"
+        className="relative flex h-40 items-end overflow-hidden min-[400px]:h-52 [@media(min-height:760px)]:h-64 sm:h-80 scene-frame p-4 transition-transform duration-700 ease-out"
         style={{
           background: `radial-gradient(circle at 70% 20%, hsl(${hue} 70% 40% / .55), transparent 60%), linear-gradient(160deg, hsl(${hue} 45% 18%), #0b1020)`,
           transform: flat ? 'rotateX(0deg)' : 'rotateX(14deg) translateY(10px)',
@@ -77,7 +77,7 @@ export function Scene({ id, emoji, month, title, hue }: { id?: string; emoji: st
         )}
         <div className="relative">
           <p className="eyebrow">{t(month)}</p>
-          <p className="text-2xl font-extrabold leading-tight">{title}</p>
+          <p className="display text-3xl">{title}</p>
         </div>
       </div>
     </div>

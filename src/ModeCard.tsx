@@ -1,5 +1,6 @@
 import { asset } from './lib/asset'
 import { t } from './lib/i18n'
+import type { ReactNode } from 'react'
 import type { MatchImage } from './types'
 
 /** Photo card on the home screen: a big one for Daily, small tiles for the other modes. */
@@ -12,6 +13,7 @@ export default function ModeCard({
   badge,
   collage,
   cover,
+  art,
   hero,
   cta,
 }: {
@@ -25,6 +27,8 @@ export default function ModeCard({
   collage?: { file: string; author: string; license: string }[]
   /** A picture drawn in code (no photo credit). */
   cover?: string
+  /** A drawn illustration used when there is no photo (see Trophies.tsx). */
+  art?: ReactNode
   /** The dominant card: Daily. */
   hero?: boolean
   /** Call to action shown on the hero card. */
@@ -53,28 +57,29 @@ export default function ModeCard({
         hero ? 'season-card h-40 md:col-span-2 lg:h-64' : 'h-[7.25rem] border border-white/10 lg:h-40'
       }`}
     >
-      {cover && <img src={asset(cover)} alt="" className="absolute inset-0 h-full w-full object-cover" />}
-      {!image && !collage && !cover && <div className="absolute inset-0 bg-gradient-to-br from-coral/60 via-[#1b2250] to-[#060b1e]" />}
+      {cover && <img src={asset(cover)} alt="" loading="lazy" decoding="async" width={640} height={288} className="absolute inset-0 h-full w-full object-cover" />}
+      {art}
+      {!image && !collage && !cover && !art && <div className="absolute inset-0 bg-gradient-to-br from-grass/50 via-[#1b2250] to-[#060b1e]" />}
       {collage && (
         <div className="absolute inset-0 flex">
           {collage.map((c) => (
-            <img key={c.file} src={asset(c.file)} alt="" className="h-full min-w-0 flex-1 object-cover object-top transition-transform duration-500 group-hover:scale-105" />
+            <img key={c.file} src={asset(c.file)} alt="" loading="lazy" decoding="async" width={240} height={288} className="h-full min-w-0 flex-1 object-cover object-top transition-transform duration-500 group-hover:scale-105" />
           ))}
         </div>
       )}
       {image && (
-        <img src={asset(image.file)} alt="" className="absolute inset-0 h-full w-full animate-kenburns object-cover transition-transform duration-500 group-hover:scale-110" />
+        <img src={asset(image.file)} alt="" loading={hero ? 'eager' : 'lazy'} decoding="async" width={640} height={288} className="absolute inset-0 h-full w-full animate-kenburns object-cover transition-transform duration-500 group-hover:scale-110" />
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
       {badge && (
-        <span className={`absolute end-2 top-2 rounded-full px-2.5 py-0.5 text-xs font-bold shadow-lg ${hero ? 'bg-amber-400 text-[#1b1400]' : 'bg-coral'}`}>{badge}</span>
+        <span className={`absolute end-2 top-2 rounded-full px-2.5 py-0.5 text-xs font-bold shadow-lg ${hero ? 'bg-amber-400 text-[#1b1400]' : 'bg-grass text-ink'}`}>{badge}</span>
       )}
       <div className={`absolute inset-x-0 bottom-0 p-3 ${cta ? 'pe-28' : ''}`}>
-        <p className={`font-bold leading-tight ${hero ? 'text-3xl lg:text-5xl' : 'text-xl'}`}>{title}</p>
+        <p className={`display ${hero ? 'text-4xl lg:text-6xl' : 'text-2xl'}`}>{title}</p>
         <p className={`text-white/85 ${hero ? 'line-clamp-2 text-sm' : 'line-clamp-2 text-xs leading-snug'}`}>{subtitle}</p>
       </div>
       {cta && (
-        <span className="absolute bottom-3 end-3 rounded-full bg-coral px-4 py-2 text-sm font-bold shadow-lg" aria-hidden="true">
+        <span className="absolute bottom-3 end-3 rounded-full bg-grass px-4 py-2 text-sm font-bold text-ink shadow-lg" aria-hidden="true">
           {cta}
         </span>
       )}

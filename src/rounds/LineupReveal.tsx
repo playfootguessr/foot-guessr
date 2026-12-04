@@ -42,7 +42,7 @@ export default function LineupReveal({ matches, allMatches, onComplete }: RoundP
         {names.map((n, i) =>
           i < revealed ? (
             <li key={n + i} className="data-text card animate-pop truncate px-2 py-0.5 font-medium">
-              <span className="me-1.5 text-xs font-bold text-coral-bright">{i + 1}</span>
+              <span className="me-1.5 text-xs font-bold text-grass-bright">{i + 1}</span>
               {n}
             </li>
           ) : (
