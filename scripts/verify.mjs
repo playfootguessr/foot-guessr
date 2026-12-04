@@ -53,7 +53,7 @@ const warn = (area, msg) => report.warn.push(`[${area}] ${msg}`)
 const param = (w, k) => (w.match(new RegExp('\\|\\s*' + k + '\\s*=([\\s\\S]*?)(?=\\n\\s*\\|\\s*[\\w-]+\\s*=|\\n\\}\\})', 'i')) || [])[1] ?? ''
 const goalMinutes = (txt) => {
   const out = []
-  for (const m of txt.matchAll(/\{\{\s*goal\s*\|([^}]*)\}\}/gi)) {
+  for (const m of txt.matchAll(/\{\{\s*(?:golden\s+|silver\s+)?goal\s*\|([^}]*)\}\}/gi)) {
     for (const a of m[1].split('|')) {
       const t = a.trim().match(/^(\d+)(?:\+(\d+))?$/)
       if (t) out.push(+t[1] + (t[2] ? +t[2] : 0))
