@@ -87,7 +87,7 @@ export default function Scene3D({ id, at }: { id: string; at?: number }) {
     }
     frame()
     // screenshots and video frames only: show the scene at an exact second
-    if (at !== undefined) (window as unknown as { __seek: (t: number) => void }).__seek = (t) => { built.update(t); composer.render() }
+    if (import.meta.env.DEV && at !== undefined) (window as unknown as { __seek: (t: number) => void }).__seek = (t) => { built.update(t); composer.render() }
     return () => {
       cancelAnimationFrame(raf)
       ro.disconnect()
@@ -102,6 +102,7 @@ export default function Scene3D({ id, at }: { id: string; at?: number }) {
         })
       })
       composer.dispose()
+      renderer.forceContextLoss()
       renderer.dispose()
       renderer.domElement.remove()
     }
