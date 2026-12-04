@@ -117,6 +117,7 @@ export const AR: Record<string, string> = {
 
   // Practice
   Competitions: 'المسابقات',
+  'Hot now (last 4 months)': 'الأكثر رواجاً (آخر 4 أشهر)',
   'Recent (2025–26)': 'الحديثة (2025–26)',
   'Real Madrid & Barcelona': 'ريال مدريد وبرشلونة',
   'None selected = all.': 'بدون اختيار = الكل.',

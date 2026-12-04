@@ -19,6 +19,20 @@ export const PHOTO_TYPES: ReadonlySet<RoundType> = new Set([
   'name-stadium',
 ])
 
+/**
+ * Match-based "scores and scorers" rounds: they ask about a result, a goal, a goal minute or
+ * which game it was. Daily must contain at least MIN_SCORE_ROUNDS of them (order-these and the
+ * pure photo/geography rounds map-year and name-stadium do not count).
+ */
+export const SCORE_TYPES: ReadonlySet<RoundType> = new Set([
+  'who-scored',
+  'guess-score',
+  'which-final',
+  'lineup-reveal',
+  'guess-number',
+])
+export const MIN_SCORE_ROUNDS = 3
+
 export const ROUNDS_PER_DAY = 5
 export const MAX_PHOTO_ROUNDS = 3
 export const MAX_EASY_MATCHES = 1
@@ -123,7 +137,7 @@ export function buildQuestion(
 /**
  * Deterministic daily set: same seed string -> same 5 questions.
  * Rules: no repeated round type, at most one difficulty-1 match,
- * at most two photo rounds. Retries with the same RNG stream if a draw
+ * at most three photo rounds, at least three score/scorer rounds (SCORE_TYPES). Retries with the same RNG stream if a draw
  * dead-ends, so the result is still a pure function of the seed.
  */
 export function pickDaily(seed: string, opts: PickOptions): Question[] {
@@ -147,7 +161,11 @@ export function pickDaily(seed: string, opts: PickOptions): Question[] {
       if (PHOTO_TYPES.has(type)) photos++
       questions.push(q)
     }
-    if (questions.length === ROUNDS_PER_DAY) return questions
+    const scoreRounds = questions.filter((q) => SCORE_TYPES.has(q.type)).length
+    // A draw with too few score/scorer rounds is rejected and redrawn from the same RNG stream.
+    if (questions.length === ROUNDS_PER_DAY && scoreRounds >= Math.min(MIN_SCORE_ROUNDS, types.filter((x) => SCORE_TYPES.has(x)).length)) {
+      return questions
+    }
   }
   throw new Error('Not enough eligible content to build a daily set')
 }
