@@ -165,6 +165,8 @@ export default function Career({
   const [req, setReq] = useState(false)
   const [gone, setGone] = useState<string[]>([])
   const [note, setNote] = useState<string | null>(null)
+  /** Filter for the nationality grid. */
+  const [q, setQ] = useState('')
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -290,13 +292,21 @@ export default function Career({
         </header>
         {key === 'nationality' && (
           <div className="space-y-3">
-            {[...new Set(nationalities.map((n) => n.region))].map((region) => (
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={t('Search a country')}
+              aria-label={t('Search a country')}
+              className="min-h-11 w-full rounded-xl border border-white/15 bg-white/5 px-3 text-sm text-white placeholder:text-white/40"
+            />
+            {[...new Set(nationalities.map((n) => n.region))].filter((region) => nationalities.some((n) => n.region === region && n.name.toLowerCase().includes(q.trim().toLowerCase()))).map((region) => (
               <div key={region}>
                 <p className="eyebrow mb-1.5">{t(region)}</p>
                 <ul className="grid grid-cols-3 gap-2">
-                  {nationalities.filter((n) => n.region === region).map((n) => (
+                  {nationalities.filter((n) => n.region === region && n.name.toLowerCase().includes(q.trim().toLowerCase())).map((n) => (
                     <li key={n.id}>
-                      <button className="choice flex min-h-20 w-full flex-col items-center justify-center gap-1 p-2 text-center" onClick={() => next({ ...draft, choices: { ...draft.choices, nationality: n.id } })}>
+                      <button className="choice flex min-h-16 w-full flex-col items-center justify-center gap-0.5 p-1.5 text-center" onClick={() => next({ ...draft, choices: { ...draft.choices, nationality: n.id } })}>
                         <Flag id={n.id} className="h-8 w-12" />
                         <span className="text-xs font-bold leading-tight">{n.name}</span>
                       </button>

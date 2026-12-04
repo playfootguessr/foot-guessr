@@ -1,6 +1,7 @@
 /** Arabic text for the Career money system (contracts, negotiation, transfers, capital). */
 export const AR_MONEY: Record<string, string> = {
   'Net worth': 'الثروة الصافية',
+  'Search a country': 'ابحث عن دولة',
   'Your contract is over. Renew, or sign for another club.': 'انتهى عقدك. جدّد أو وقّع مع نادٍ آخر.',
   'Your club accepted a bid and wants you to go.': 'قبل ناديك عرضاً ويريدك أن ترحل.',
   'Renew with {club}': 'جدّد مع {club}',
