@@ -1611,6 +1611,50 @@
   },
   "dreamBonus": 150,
   "dreamPenalty": 100,
+  "money": {
+    "value": { "base": 0.15, "growth": 0.065, "youthUntil": 25, "youthBonus": 0.08, "declineFrom": 29, "decay": 0.85, "formSpread": 0.3, "contractFactor": [0.5, 0.75, 0.9, 1] },
+    "budget": [1, 8, 30, 90, 250],
+    "tierRep": [10, 30, 50, 70, 85],
+    "years": { "young": [3, 5], "prime": [2, 4], "old": [1, 2] },
+    "youngUntil": 21,
+    "oldFrom": 31,
+    "wageSpread": [0.92, 1.08],
+    "bonusShare": 0.25,
+    "freeBonusMult": 1.5,
+    "renewBonusMult": 0.5,
+    "clauseMult": 2.5,
+    "clauseChance": 0.5,
+    "negotiation": { "rounds": 3, "base": 0.7, "perRep": 0.012, "perForm": 0.004, "agePast": 0.05, "renewLoyalty": 0.08, "min": 0.12, "max": 0.92, "counterBand": 0.25, "counterWage": 1.05, "stack": 0.1, "likely": 0.65, "risky": 0.4 },
+    "asks": {
+      "wage": { "risk": 0.15, "wage": 1.15 },
+      "bonus": { "risk": 0.08, "bonus": 0.25 },
+      "years": { "risk": 0, "years": 1 },
+      "clause": { "risk": 0.12 }
+    },
+    "maxYears": 5,
+    "greedFans": -3,
+    "agents": {
+      "agent": { "cut": 0.1, "edge": 0.12 },
+      "mentor": { "cut": 0.05, "edge": 0.04 },
+      "family": { "cut": 0, "edge": 0 }
+    },
+    "living": { "rate": 0.25, "floor": 0.05 },
+    "bids": { "low": 0.75, "spread": 0.6, "count": 2, "sellRatio": 1, "pushRatio": 1.4, "pushForm": 45 },
+    "request": { "base": 0.45, "perLeft": 0.08, "fans": -8, "denied": -5 },
+    "refuse": { "fans": -5, "form": -4 },
+    "sour": { "fans": -6 },
+    "expect": { "feePerFans": 15, "maxFans": 6, "feePerForm": 20, "maxForm": 6 },
+    "invest": {
+      "coach": { "share": 0.1, "min": 0.1, "form": 6 },
+      "pr": { "share": 0.1, "min": 0.1, "fans": 6 },
+      "property": { "share": 0.3, "min": 0.3, "ret": 0.04, "var": 0 },
+      "business": { "share": 0.3, "min": 0.3, "ret": 0.07, "var": 0.05 },
+      "venture": { "share": 0.35, "min": 0.3, "win": 2.5, "flat": 1, "lose": 0.1, "pWin": 0.3, "pFlat": 0.25 },
+      "stake": { "share": 0.4, "min": 5, "fromAge": 30, "ret": 0.05, "fans": 4 }
+    },
+    "scoreCap": 300,
+    "perPoint": 10
+  },
   "stories": [
     {
       "id": "prodigy",

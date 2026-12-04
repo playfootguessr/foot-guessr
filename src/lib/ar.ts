@@ -1,3 +1,4 @@
+import { AR_MONEY } from './ar-money'
 /** Arabic (Modern Standard) interface text, keyed by the English sentence. */
 import { AR_UX } from './ar-ux'
 export const AR: Record<string, string> = {
@@ -349,4 +350,5 @@ export const AR: Record<string, string> = {
   "A fictional football career, from age 16 to retirement.": "مسيرة كروية خيالية، من سن ١٦ حتى الاعتزال.",
   "Play a single season": "العب موسمًا واحدًا",
   "Daily career, stories and Panthéon": "مسيرة اليوم والقصص وقاعة الأساطير",
+  ...AR_MONEY,
 }
