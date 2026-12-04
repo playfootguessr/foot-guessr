@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { numberTarget } from '../lib/numberTarget'
 import { createRng, hashSeed } from '../lib/rng'
 import { scoreNumber } from '../lib/scoring'
-import { Reveal, RoundHeader, buttonClass, matchContext, matchResult } from './shared'
+import { ActionBar, Reveal, RoundHeader, RoundShell, buttonClass, matchContext, matchResult } from './shared'
 import type { RoundProps } from './types'
 
 export default function GuessNumber({ matches, onComplete }: RoundProps) {
@@ -18,14 +18,14 @@ export default function GuessNumber({ matches, onComplete }: RoundProps) {
   const unit = target.kind === 'minute' ? "'" : ''
 
   return (
-    <div>
+    <RoundShell>
       <RoundHeader title={t('Guess the number')}>
         {matchResult(match)}
-        <p className="text-sm font-normal text-white/60">{matchContext(match)}</p>
-        <p className="mt-2 text-base font-normal">{t(target.prompt)}</p>
+        <p className="text-sm font-normal text-white/70">{matchContext(match)}</p>
+        <p className="mt-1 text-sm font-normal">{t(target.prompt)}</p>
       </RoundHeader>
-      <div className="card mb-5 px-4 py-6">
-        <p className="glow-number mb-4 text-center text-6xl font-extrabold">
+      <div className="card px-4 py-4">
+        <p className="glow-number mb-3 text-center text-5xl font-extrabold">
           {fmt(guess)}
           {unit}
         </p>
@@ -45,10 +45,13 @@ export default function GuessNumber({ matches, onComplete }: RoundProps) {
           <span>{fmt(target.max)}</span>
         </div>
       </div>
+      <p className="text-center text-xs text-white/70">{t('Exact is worth 1000. Every 1% off costs about 29 points; 35% off or more scores 0.')}</p>
       {score === null ? (
-        <button className={buttonClass} onClick={() => setScore(scoreNumber(guess, target.value))}>
-          {t('Lock in')}
-        </button>
+        <ActionBar>
+          <button className={buttonClass} onClick={() => setScore(scoreNumber(guess, target.value))}>
+            {t('Lock in')}
+          </button>
+        </ActionBar>
       ) : (
         <Reveal score={score} matches={[match]} onContinue={() => onComplete({ score, answer: guess })}>
           <p className="text-sm text-white/70">
@@ -56,6 +59,6 @@ export default function GuessNumber({ matches, onComplete }: RoundProps) {
           </p>
         </Reveal>
       )}
-    </div>
+    </RoundShell>
   )
 }

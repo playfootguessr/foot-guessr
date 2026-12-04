@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { type Difficulty, faceCrop, feeTolerance, scoreFace, showPortraitHint } from '../lib/difficulty'
 import { getPlayerImage, getTransfer } from '../lib/data'
 import { feeFromSlider, formatFee, scoreFee, sliderFromFee, SLIDER_MAX, transferLine } from '../lib/transfers'
-import { ChoiceList, Reveal, RoundHeader, buttonClass } from '../rounds/shared'
+import { ActionBar, ChoiceList, Reveal, RoundHeader, RoundShell, buttonClass } from '../rounds/shared'
 import type { RoundResult, Transfer, TransferQuestion } from '../types'
 
 type Props = { question: TransferQuestion; difficulty: Difficulty; onComplete: (r: RoundResult) => void }
@@ -14,8 +14,8 @@ function Portrait({ move }: { move: Transfer }) {
   const img = getPlayerImage(move.player)
   if (!img) return null
   return (
-    <figure className="card mb-4 animate-rise overflow-hidden p-0">
-      <img src={asset(img.file)} alt={move.player} className="h-56 w-full object-cover object-top" />
+    <figure className="card round-photo">
+      <img src={asset(img.file)} alt={move.player} className="object-top" />
     </figure>
   )
 }
@@ -28,14 +28,14 @@ export function TransferFee({ question, difficulty, onComplete }: Props) {
   const guess = feeFromSlider(pos)
 
   return (
-    <div>
+    <RoundShell>
       <RoundHeader title={t('Transfer fee')}>
         <p>{t('{player} moved from {from} to {to} in {year}.', { player: move.player, from: move.from, to: move.to, year: move.year })}</p>
-        <p className="mt-2 text-base font-normal">{t('How much did the move cost? Reported fee, in euros.')}</p>
+        <p className="mt-1 text-sm font-normal">{t('How much did the move cost? Reported fee, in euros.')}</p>
       </RoundHeader>
       {showPortraitHint(difficulty) && <Portrait move={move} />}
-      <div className="card mb-5 px-4 py-6">
-        <p className="glow-number mb-4 text-center text-6xl font-extrabold">{formatFee(guess)}</p>
+      <div className="card px-4 py-1.5">
+        <p className="glow-number text-center text-4xl font-extrabold">{formatFee(guess)}</p>
         <input
           type="range"
           className="w-full"
@@ -52,14 +52,16 @@ export function TransferFee({ question, difficulty, onComplete }: Props) {
         </div>
       </div>
       {score === null ? (
-        <button className={buttonClass} onClick={() => setScore(scoreFee(guess, move.fee!, feeTolerance(difficulty)))}>
-          {t('Lock in')}
-        </button>
+        <ActionBar>
+          <button className={buttonClass} onClick={() => setScore(scoreFee(guess, move.fee!, feeTolerance(difficulty)))}>
+            {t('Lock in')}
+          </button>
+        </ActionBar>
       ) : (
         <Reveal score={score} matches={[]} image={getPlayerImage(move.player)} headline={t('Answer: {answer} · you said {guess}', { answer: formatFee(move.fee), guess: formatFee(guess) })} onContinue={() => onComplete({ score, answer: guess })}>
         </Reveal>
       )}
-    </div>
+    </RoundShell>
   )
 }
 
@@ -77,7 +79,7 @@ function Choice({
   const [picked, setPicked] = useState<string | null>(null)
   const score = picked === null ? null : picked === correct ? 1000 : 0
   return (
-    <div>
+    <RoundShell>
       <RoundHeader title={title}>{prompt}</RoundHeader>
       {portrait && showPortraitHint(difficulty) && <Portrait move={move} />}
       <ChoiceList options={options} correct={correct} picked={picked} onPick={setPicked} />
@@ -85,7 +87,7 @@ function Choice({
         <Reveal score={score} matches={[]} image={getPlayerImage(move.player)} headline={`${move.player} · ${transferLine(move)}`} onContinue={() => onComplete({ score, answer: picked })}>
         </Reveal>
       )}
-    </div>
+    </RoundShell>
   )
 }
 
@@ -125,7 +127,7 @@ export function TransferPlayer({ question, difficulty, onComplete }: Props) {
       prompt={
         <>
           <p>{t('A {position} moved from {from} to {to} in {year}.', { position: t(positionName(move.position)), from: move.from, to: move.to, year: move.year })}</p>
-          <p className="mt-1 text-base font-normal text-white/70">
+          <p className="mt-0.5 text-sm font-normal text-white/70">
             {move.fee === null ? t('It was a free transfer.') : t('Reported fee: {fee}.', { fee: formatFee(move.fee) })}
           </p>
         </>
@@ -184,17 +186,16 @@ export function TransferFace({ question, difficulty, onComplete }: Props) {
   // After the answer the whole photo is shown.
   const done = picked !== null
   return (
-    <div>
+    <RoundShell>
       <RoundHeader title={t('Who is this?')}>
         {t('Name the player from the face.')}
-        <p className="text-sm font-normal text-white/60">{t('The photo zooms out slowly. The longer you wait, the fewer points.')}</p>
+        <p className="text-xs font-normal text-white/70">{t('The photo zooms out slowly. The longer you wait, the fewer points.')}</p>
       </RoundHeader>
-      <figure className="card mb-4 aspect-square animate-rise overflow-hidden p-0">
+      <figure className="card round-photo">
         <img
           src={asset(img.file)}
           ref={imgRef}
           alt={done ? move.player : t('Footballer to identify')}
-          className="h-full w-full object-cover"
           style={{
             objectPosition: '50% 12%',
             ...(done ? { transform: 'scale(1)' } : {}),
@@ -205,7 +206,7 @@ export function TransferFace({ question, difficulty, onComplete }: Props) {
           }}
         />
       </figure>
-      <p className="mb-3 text-center text-xs text-white/50" dir="ltr">
+      <p className="text-center text-xs text-white/70" dir="ltr">
         {t('Worth {points} points now (−{penalty} every {seconds}s)', { points: scoreFace(true, stage, difficulty), penalty, seconds: stepMs / 1000 })}
       </p>
       <ChoiceList options={options} correct={move.id} picked={picked} onPick={pick} />
@@ -213,7 +214,7 @@ export function TransferFace({ question, difficulty, onComplete }: Props) {
         <Reveal score={score} matches={[]} image={getPlayerImage(move.player)} headline={`${move.player} · ${transferLine(move)}`} onContinue={() => onComplete({ score, answer: { picked, stage } })}>
         </Reveal>
       )}
-    </div>
+    </RoundShell>
   )
 }
 

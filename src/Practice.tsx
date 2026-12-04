@@ -3,17 +3,17 @@ import { useMemo, useRef, useState } from 'react'
 import { ProgressBar, RoundHost } from './Game'
 import { ALL_ROUND_TYPES } from './lib/daily'
 import { images, matches } from './lib/data'
-import { DIFFICULTIES, type Difficulty } from './lib/difficulty'
+import type { Difficulty } from './lib/difficulty'
 import { ROUND_LABELS, competitionGroups, practiceQuestion } from './lib/practice'
 import { createRng } from './lib/rng'
 import { roundPoints } from './lib/timing'
 import { buttonClass, ghostClass } from './rounds/shared'
-import { Toggle } from './ui'
+import { DifficultyPicker, Toggle } from './ui'
 import type { Question, RoundType } from './types'
 
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
 
-export default function Practice({ onExit, difficulty }: { onExit: () => void; difficulty: Difficulty }) {
+export default function Practice({ onExit, difficulty, onDifficulty }: { onExit: () => void; difficulty: Difficulty; onDifficulty: (d: Difficulty) => void }) {
   const groups = useMemo(() => competitionGroups(matches), [])
   const [competitions, setCompetitions] = useState<string[]>([])
   const [types, setTypes] = useState<RoundType[]>([])
@@ -41,7 +41,8 @@ export default function Practice({ onExit, difficulty }: { onExit: () => void; d
 
   if (!playing) {
     return (
-      <div className="animate-rise space-y-6">
+      <div className="fill animate-rise gap-5">
+        <DifficultyPicker value={difficulty} onChange={onDifficulty} />
         <section>
           <h2 className="eyebrow mb-3">{t('Competitions')}</h2>
           <div className="flex flex-wrap gap-2">
@@ -63,11 +64,11 @@ export default function Practice({ onExit, difficulty }: { onExit: () => void; d
           </div>
           <p className="mt-2 text-xs text-white/65">{t('None selected = all.')}</p>
         </section>
-        <div className="space-y-3">
-          <button className={buttonClass} onClick={start}>
+        <div className="action-bar flex gap-2">
+          <button className={`${buttonClass} !w-auto flex-[2]`} onClick={start}>
             {t('Start practice')}
           </button>
-          <button className={ghostClass} onClick={onExit}>
+          <button className={`${ghostClass} !w-auto flex-1`} onClick={onExit}>
             {t('Back')}
           </button>
         </div>
@@ -77,15 +78,19 @@ export default function Practice({ onExit, difficulty }: { onExit: () => void; d
 
   const round = scores.length + 1
   return (
-    <div>
-      <div className="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-widest text-white/50">
-        <span>{t('Practice · {difficulty} · round {n}', { difficulty: t(DIFFICULTIES.find((d) => d.id === difficulty)!.label), n: round })}</span>
-        <button className="underline" onClick={() => setPlaying(false)}>
-          {t('Filters')}
-        </button>
-      </div>
+    <div className="fill gap-2">
       {/* Bars fill in blocks of five rounds; the pill shows the whole session total. */}
-      <ProgressBar total={5} scores={scores.slice(Math.floor(scores.length / 5) * 5)} totalPoints={points} />
+      <ProgressBar
+        total={5}
+        scores={scores.slice(Math.floor(scores.length / 5) * 5)}
+        totalPoints={points}
+        label={t('Practice · round {n}', { n: round })}
+        action={
+          <button className="inline-flex min-h-11 items-center px-2 text-xs font-semibold uppercase tracking-wider underline" onClick={() => setPlaying(false)}>
+            {t('Filters')}
+          </button>
+        }
+      />
       {empty || !question ? (
         <p className="text-white/70">
           {t('No questions match these filters (some round types need more matches or photos than one competition has). Try loosening them.')}

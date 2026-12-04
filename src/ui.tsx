@@ -1,6 +1,7 @@
 import { t } from './lib/i18n'
 import { useEffect, useMemo, useState } from 'react'
 import { createRng } from './lib/rng'
+import { DIFFICULTIES, type Difficulty } from './lib/difficulty'
 
 /** Number that counts up from 0 on mount (ease-out). */
 export function CountUp({ to, ms = 900, className }: { to: number; ms?: number; className?: string }) {
@@ -24,7 +25,7 @@ export const reducedMotion = () => typeof window !== 'undefined' && !!window.mat
 
 const COLORS = ['#db5049', '#22c55e', '#fbbf24', '#38bdf8', '#f8fafc', '#a78bfa']
 
-/** One-shot falling confetti. Deterministic layout (no Math.random in render). */
+/** One-shot falling confetti, clipped to a fixed full-screen layer so it can never widen the page. */
 export function Confetti({ count = 40 }: { count?: number }) {
   const bits = useMemo(() => {
     const rng = createRng(2026)
@@ -38,7 +39,7 @@ export function Confetti({ count = 40 }: { count?: number }) {
     }))
   }, [count])
   return (
-    <div aria-hidden="true">
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
       {bits.map((b, i) => (
         <span
           key={i}
@@ -76,5 +77,31 @@ export function Toggle({ label, on, onChange }: { label: string; on: boolean; on
     >
       {label}
     </button>
+  )
+}
+
+
+/** Easy / Normal / Hard. Lives on the Practice and Transfers set-up screens (Daily is the same for everyone). */
+export function DifficultyPicker({ value, onChange }: { value: Difficulty; onChange: (d: Difficulty) => void }) {
+  return (
+    <section>
+      <h2 className="eyebrow mb-2">{t('Difficulty')}</h2>
+      <div role="radiogroup" aria-label={t('Difficulty')} className="card flex gap-1 p-1">
+        {DIFFICULTIES.map((d) => (
+          <button
+            key={d.id}
+            role="radio"
+            aria-checked={value === d.id}
+            onClick={() => onChange(d.id)}
+            className={`min-h-11 flex-1 rounded-full px-3 py-2 text-sm font-bold transition active:scale-95 ${
+              value === d.id ? 'bg-coral text-white shadow-lg shadow-coral/30' : 'text-white/70 hover:text-white'
+            }`}
+          >
+            {t(d.label)}
+          </button>
+        ))}
+      </div>
+      <p className="mt-1.5 px-2 text-xs text-white/70">{t(DIFFICULTIES.find((d) => d.id === value)!.blurb)}</p>
+    </section>
   )
 }

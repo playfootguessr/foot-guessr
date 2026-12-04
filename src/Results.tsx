@@ -55,7 +55,9 @@ export default function Results({
     <div className="space-y-4">
       {result.total >= max * 0.7 && <Confetti count={60} />}
       <div className="card animate-rise p-5 text-center">
-        <p className="eyebrow">Football Guessr #{dayNo}</p>
+        <h1 ref={(el) => el?.focus({ preventScroll: true })} tabIndex={-1} className="eyebrow outline-none">
+          Football Guessr #{dayNo}
+        </h1>
         <p className="glow-number mt-1 text-6xl font-extrabold">
           <CountUp to={result.total} ms={1200} />
         </p>

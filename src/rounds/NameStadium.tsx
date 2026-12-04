@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { distinctVenues } from '../lib/options'
 import { createRng, hashSeed, shuffle } from '../lib/rng'
 import { scoreChoice } from '../lib/scoring'
-import { ChoiceList, Reveal, RoundHeader, RoundPhoto } from './shared'
+import { ChoiceList, Reveal, RoundHeader, RoundPhoto, RoundShell } from './shared'
 import type { RoundProps } from './types'
 
 export default function NameStadium({ matches, image, allMatches, onComplete }: RoundProps) {
@@ -16,8 +16,8 @@ export default function NameStadium({ matches, image, allMatches, onComplete }: 
   const score = picked === null ? 0 : scoreChoice(picked === match.id)
 
   return (
-    <div>
-      <RoundHeader title={t('Name the stadium')}>{t('Which stadium is this?')}</RoundHeader>
+    <RoundShell>
+      <RoundHeader title={t('Name the stadium')} />
       <RoundPhoto image={image} />
       <ChoiceList
         options={options.map((m) => ({ value: m.id, label: `${m.venue}, ${m.city}` }))}
@@ -33,6 +33,6 @@ export default function NameStadium({ matches, image, allMatches, onComplete }: 
           onContinue={() => onComplete({ score, answer: picked })}
         />
       )}
-    </div>
+    </RoundShell>
   )
 }

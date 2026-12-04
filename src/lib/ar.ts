@@ -1,5 +1,7 @@
 /** Arabic (Modern Standard) interface text, keyed by the English sentence. */
+import { AR_UX } from './ar-ux'
 export const AR: Record<string, string> = {
+  ...AR_UX,
   // Feedback
   '🔥 {n} in a row': '🔥 {n} متتالية',
   'Sound and vibration': 'الصوت والاهتزاز',

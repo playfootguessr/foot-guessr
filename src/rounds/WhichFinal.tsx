@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { plausibleMatches } from '../lib/options'
 import { createRng, hashSeed, shuffle } from '../lib/rng'
 import { scoreChoice } from '../lib/scoring'
-import { ChoiceList, Reveal, RoundHeader, RoundPhoto, matchContext, matchTitle } from './shared'
+import { ChoiceList, Reveal, RoundHeader, RoundPhoto, RoundShell, matchContext, matchTitle } from './shared'
 import type { RoundProps } from './types'
 
 export default function WhichFinal({ matches, image, allMatches, onComplete }: RoundProps) {
@@ -16,8 +16,8 @@ export default function WhichFinal({ matches, image, allMatches, onComplete }: R
   const score = picked === null ? 0 : scoreChoice(picked === match.id)
 
   return (
-    <div>
-      <RoundHeader title={t('Which match is this?')}>{t('Which match does this photo show?')}</RoundHeader>
+    <RoundShell>
+      <RoundHeader title={t('Which match is this?')} />
       <RoundPhoto image={image} />
       <ChoiceList
         options={options.map((m) => ({ value: m.id, label: `${matchTitle(m)} · ${matchContext(m)}` }))}
@@ -33,6 +33,6 @@ export default function WhichFinal({ matches, image, allMatches, onComplete }: R
           onContinue={() => onComplete({ score, answer: picked })}
         />
       )}
-    </div>
+    </RoundShell>
   )
 }

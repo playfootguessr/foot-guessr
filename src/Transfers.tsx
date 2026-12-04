@@ -13,10 +13,11 @@ import { limitMs, MAX_ROUND_POINTS } from './lib/timing'
 import { TimedRound } from './timer'
 import { transferRounds } from './transfers/TransferRounds'
 import type { RoundResult, TransferQuestion } from './types'
-import { CountUp, Toggle, scoreColor } from './ui'
+import { CountUp, DifficultyPicker, Toggle, scoreColor } from './ui'
+import { asset } from './lib/asset'
 
 /** Transfers mode: 5 random rounds about fees, destinations and players. Not saved anywhere. */
-export default function Transfers({ onExit, difficulty }: { onExit: () => void; difficulty: Difficulty }) {
+export default function Transfers({ onExit, difficulty, onDifficulty }: { onExit: () => void; difficulty: Difficulty; onDifficulty: (d: Difficulty) => void }) {
   const rng = useRef(createRng(Date.now()))
   const [recent, setRecent] = useState(false)
   const [leagues, setLeagues] = useState<string[]>([])
@@ -39,7 +40,8 @@ export default function Transfers({ onExit, difficulty }: { onExit: () => void; 
 
   if (!questions) {
     return (
-      <div className="animate-rise space-y-6">
+      <div className="fill animate-rise gap-5">
+        <DifficultyPicker value={difficulty} onChange={onDifficulty} />
         <section>
           <h2 className="eyebrow mb-3">{t('Focus')}</h2>
           <div className="flex flex-wrap gap-2">
@@ -53,11 +55,11 @@ export default function Transfers({ onExit, difficulty }: { onExit: () => void; 
             {canStart ? t('{count} transfers match.', { count: pool.length }) : t('Too few transfers match these filters. Loosen them.')}
           </p>
         </section>
-        <div className="space-y-3">
-          <button className={buttonClass} disabled={!canStart} onClick={start}>
+        <div className="action-bar flex gap-2">
+          <button className={`${buttonClass} !w-auto flex-[2]`} disabled={!canStart} onClick={start}>
             {t('Start Transfers')}
           </button>
-          <button className={ghostClass} onClick={onExit}>
+          <button className={`${ghostClass} !w-auto flex-1`} onClick={onExit}>
             {t('Back')}
           </button>
         </div>
@@ -124,14 +126,17 @@ export default function Transfers({ onExit, difficulty }: { onExit: () => void; 
   const q = questions[index]
   const Round = transferRounds[q.type]
   return (
-    <div>
-      <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-white/50">
-        {t('Transfers · {difficulty} · round {n} of {total}', { difficulty: level, n: index + 1, total: questions.length })}
-      </p>
-      <ProgressBar total={questions.length} scores={scores} totalPoints={total} />
+    <div className="fill gap-2">
+      <ProgressBar
+        total={questions.length}
+        scores={scores}
+        totalPoints={total}
+        label={t('Round {n} of {total}', { n: index + 1, total: questions.length })}
+      />
       <TimedRound
         key={`${q.transferId}-${index}`}
         limitMs={limitMs(q.type)}
+        waitFor={q.type === 'transfer-face' ? [asset(getPlayerImage(getTransfer(q.transferId).player)?.file ?? '')].filter(Boolean) : []}
         onComplete={(r: RoundResult) => {
           setScores((s) => [...s, r.score])
           setBonuses((b) => [...b, r.bonus ?? 0])

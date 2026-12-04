@@ -9,7 +9,6 @@ import { limitMs, roundPoints } from './lib/timing'
 import { TimedRound } from './timer'
 import { scoreColor } from './ui'
 import { hotStreak } from './lib/rank'
-import { ROUND_LABELS } from './lib/practice'
 
 /** Warms the browser cache with the photos a question will show. */
 function preloadImages(q: Question | undefined) {
@@ -23,32 +22,28 @@ function preloadImages(q: Question | undefined) {
 export function RoundHost({ question, onComplete }: { question: Question; onComplete: (r: RoundResult) => void }) {
   const Round = roundComponents[question.type]
   const matches = (question.matchIds ?? [question.matchId]).map(getMatch)
-  // Text rounds get a harmless photo of the match, with its credit shown right under it.
+  const image = question.imageId ? getImage(question.imageId) : undefined
+  // Text rounds get a harmless photo of the match, with its credit shown right on it.
   const context = contextImage(question.type, matches[0], allImages)
+  // The clock waits for the photos, so a slow connection does not cost the player time.
+  const waitFor = [image?.file, context?.file].filter((f): f is string => !!f).map(asset)
   return (
-    <div className="animate-slide">
-      <p className="mb-3 text-xs font-bold uppercase tracking-widest text-coral-bright">{t(ROUND_LABELS[question.type])}</p>
+    <div className="fill animate-slide gap-2">
       {context && (
-        <figure className="card mb-4 animate-rise overflow-hidden p-0">
-          <img src={asset(context.file)} alt={t('The match venue')} className="h-40 w-full object-cover md:h-56" />
-          <figcaption className="px-3 py-1.5 text-[11px] text-white/70">
+        <figure className="card relative h-20 shrink-0 animate-rise overflow-hidden p-0 md:h-28">
+          <img src={asset(context.file)} alt={t('The match venue')} className="h-full w-full object-cover" />
+          <figcaption className="data-text credit-text absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/80 to-transparent px-3 pt-3">
             Photo: {context.author} ·{' '}
-            <a className="underline" href={context.sourceUrl} target="_blank" rel="noreferrer">
+            <a href={context.sourceUrl} target="_blank" rel="noreferrer">
               {context.license}, Wikimedia Commons
             </a>
           </figcaption>
         </figure>
       )}
-      <TimedRound limitMs={limitMs(question.type)} onComplete={onComplete}>
+      <TimedRound limitMs={limitMs(question.type)} onComplete={onComplete} waitFor={waitFor}>
         {(done) => (
           <Suspense fallback={<p className="py-10 text-center text-white/65">{t('Loading…')}</p>}>
-            <Round
-              question={question}
-              matches={matches}
-              image={question.imageId ? getImage(question.imageId) : undefined}
-              allMatches={allMatches}
-              onComplete={done}
-            />
+            <Round question={question} matches={matches} image={image} allMatches={allMatches} onComplete={done} />
           </Suspense>
         )}
       </TimedRound>
@@ -57,11 +52,13 @@ export function RoundHost({ question, onComplete }: { question: Question; onComp
 }
 
 /** Round progress: one bar per round (coloured by score once played) plus a points pill. */
-export function ProgressBar({ total, scores, totalPoints }: { total: number; scores: number[]; totalPoints?: number }) {
+export function ProgressBar({ total, scores, totalPoints, label, action }: { total: number; scores: number[]; totalPoints?: number; label?: string; action?: React.ReactNode }) {
   const points = totalPoints ?? scores.reduce((s, n) => s + n, 0)
   const hot = hotStreak(scores)
   return (
-    <div className="mb-5 flex items-center gap-3">
+    <div className="flex items-center gap-3">
+      {label && <span className="shrink-0 text-xs font-semibold uppercase tracking-wider text-white/70">{label}</span>}
+      {action}
       <div className="flex flex-1 gap-1.5" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={scores.length}>
         {Array.from({ length: total }, (_, i) => (
           <span
@@ -83,16 +80,20 @@ export function ProgressBar({ total, scores, totalPoints }: { total: number; sco
   )
 }
 
-/** A fixed set of questions (the daily game). */
+/** A fixed set of questions (the daily game). `initial` are rounds already answered (resumed after a reload). */
 export default function Game({
   questions,
   onFinish,
+  initial = [],
+  onProgress,
 }: {
   questions: Question[]
   onFinish: (results: RoundResult[]) => void
+  initial?: RoundResult[]
+  onProgress?: (results: RoundResult[]) => void
 }) {
-  const [index, setIndex] = useState(0)
-  const [results, setResults] = useState<RoundResult[]>([])
+  const [index, setIndex] = useState(initial.length)
+  const [results, setResults] = useState<RoundResult[]>(initial)
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -109,18 +110,17 @@ export default function Game({
     else {
       setResults(next)
       setIndex(index + 1)
+      onProgress?.(next)
     }
   }
 
   return (
-    <div>
-      <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-white/50">
-        {t('Round {n} of {total}', { n: index + 1, total: questions.length })}
-      </p>
+    <div className="fill gap-2">
       <ProgressBar
         total={questions.length}
         scores={results.map((r) => r.score)}
         totalPoints={results.reduce((s, r) => s + roundPoints(r), 0)}
+        label={t('Round {n} of {total}', { n: index + 1, total: questions.length })}
       />
       <RoundHost key={index} question={questions[index]} onComplete={complete} />
     </div>

@@ -7,15 +7,9 @@ import { buttonClass, ghostClass } from './rounds/shared'
 import { Confetti } from './ui'
 
 // The 3D scenes (three.js) load only when the season opens; phones without WebGL keep the flat scene card.
+import { hasWebGL } from './lib/webgl'
 const Scene3D = lazy(() => import('./season3d/Scene3D'))
-const webgl = (() => {
-  try {
-    const c = document.createElement('canvas')
-    return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')))
-  } catch {
-    return false
-  }
-})()
+const webgl = hasWebGL()
 
 const METERS: { key: keyof Meters; label: string; icon: string; color: string }[] = [
   { key: 'form', label: 'Form', icon: '⚡', color: '#22c55e' },

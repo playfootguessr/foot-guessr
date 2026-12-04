@@ -1,7 +1,7 @@
 import { ltr, t } from '../lib/i18n'
 import { useState } from 'react'
 import { scoreOrder } from '../lib/scoring'
-import { Reveal, RoundHeader, buttonClass, matchTitle } from './shared'
+import { ActionBar, Reveal, RoundHeader, RoundShell, buttonClass, matchTitle } from './shared'
 import type { RoundProps } from './types'
 
 export default function OrderThese({ matches, onComplete }: RoundProps) {
@@ -20,12 +20,12 @@ export default function OrderThese({ matches, onComplete }: RoundProps) {
   }
 
   const correctOrder = [...matches].sort((a, b) => a.date.localeCompare(b.date))
-  const arrow = 'h-10 w-10 rounded-full bg-white/10 text-lg transition active:scale-90 disabled:opacity-25'
+  const arrow = 'h-11 w-11 rounded-full bg-white/10 text-lg transition active:scale-90 disabled:opacity-25'
 
   return (
-    <div>
-      <RoundHeader title={t('Put in order')}>{t('Oldest at the top, most recent at the bottom.')}</RoundHeader>
-      <ol className="mb-5 space-y-2.5">
+    <RoundShell>
+      <RoundHeader title={t('Put in order')}>{t('Oldest at the top, most recent at the bottom. Use the arrows to move a match.')}</RoundHeader>
+      <ol className="space-y-2">
         {order.map((id, i) => {
           const m = byId.get(id)!
           const right = locked && correctOrder[i].id === id
@@ -44,14 +44,14 @@ export default function OrderThese({ matches, onComplete }: RoundProps) {
                 if (dragIndex !== null) move(dragIndex, i)
                 setDragIndex(null)
               }}
-              className={`flex items-center gap-3 rounded-2xl border p-3 transition-colors ${tone}`}
+              className={`flex items-center gap-3 rounded-2xl border px-3 py-1.5 transition-colors ${tone}`}
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-coral text-sm font-bold">
                 {i + 1}
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{matchTitle(m)}</p>
-                <p className="truncate text-xs text-white/60">
+                <p className="truncate text-xs text-white/70">
                   {ltr(`${m.competition} ${m.stage}`)}
                   {locked && ` · ${ltr(m.date)}`}
                 </p>
@@ -76,9 +76,11 @@ export default function OrderThese({ matches, onComplete }: RoundProps) {
         })}
       </ol>
       {score === null ? (
-        <button className={buttonClass} onClick={() => setScore(scoreOrder(order, matches))}>
-          {t('Lock in')}
-        </button>
+        <ActionBar>
+          <button className={buttonClass} onClick={() => setScore(scoreOrder(order, matches))}>
+            {t('Lock in')}
+          </button>
+        </ActionBar>
       ) : (
         <Reveal score={score} matches={correctOrder} headline={t('Correct order: {list}', { list: ltr(correctOrder.map((m) => String(m.year)).join(' → ')) })} onContinue={() => onComplete({ score, answer: order })}>
           <p className="text-sm text-white/70">
@@ -86,6 +88,6 @@ export default function OrderThese({ matches, onComplete }: RoundProps) {
           </p>
         </Reveal>
       )}
-    </div>
+    </RoundShell>
   )
 }

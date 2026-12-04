@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { plausibleMatches } from '../lib/options'
 import { createRng, hashSeed, shuffle } from '../lib/rng'
 import { scoreLineupReveal } from '../lib/scoring'
-import { ChoiceList, Reveal, RoundHeader, matchContext, matchTitle } from './shared'
+import { ChoiceList, Reveal, RoundHeader, RoundShell, matchContext, matchTitle } from './shared'
 import type { RoundProps } from './types'
 
 const REVEAL_EVERY_MS = 2500
@@ -33,20 +33,20 @@ export default function LineupReveal({ matches, allMatches, onComplete }: RoundP
   }
 
   return (
-    <div>
+    <RoundShell>
       <RoundHeader title={t('Lineup reveal')}>
-        {t('Which match is this starting XI from?')}
-        <p className="text-sm font-normal text-white/60">{t('Fewer names revealed = more points (−80 each).')}</p>
+        <p className="text-sm font-normal">{t('Which match is this starting XI from?')}</p>
+        <p className="text-xs font-normal text-white/70">{t('Fewer names revealed = more points (−80 each).')}</p>
       </RoundHeader>
-      <ol className="mb-5 grid grid-cols-2 gap-2 text-sm">
+      <ol className="grid grid-cols-3 gap-1 text-xs">
         {names.map((n, i) =>
           i < revealed ? (
-            <li key={n + i} className="data-text card animate-pop px-3 py-2 font-medium">
+            <li key={n + i} className="data-text card animate-pop truncate px-2 py-0.5 font-medium">
               <span className="me-1.5 text-xs font-bold text-coral-bright">{i + 1}</span>
               {n}
             </li>
           ) : (
-            <li key={n + i} className="rounded-[1.25rem] border border-dashed border-white/10 px-3 py-2 text-white/20">
+            <li key={n + i} className="rounded-[1.25rem] border border-dashed border-white/10 px-2 py-0.5 text-white/30">
               <span className="me-1.5 text-xs">{i + 1}</span>???
             </li>
           ),
@@ -67,6 +67,6 @@ export default function LineupReveal({ matches, allMatches, onComplete }: RoundP
           <p className="text-sm text-white/70">{t('Names revealed when you answered: {count}', { count: revealed })}</p>
         </Reveal>
       )}
-    </div>
+    </RoundShell>
   )
 }

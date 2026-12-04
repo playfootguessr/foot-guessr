@@ -1,0 +1,21 @@
+/** Arabic for the interface sentences added by the UX pass (merged into AR in ar.ts). */
+export const AR_UX: Record<string, string> = {
+  'Daily #{n}': 'تحدي اليوم #{n}',
+  'Round {n} of {total} is waiting. Same questions for everyone today.': 'الجولة {n} من {total} بانتظارك. الأسئلة نفسها للجميع اليوم.',
+  'Same 5 questions for everyone today.': 'الأسئلة الخمسة نفسها للجميع اليوم.',
+  'Practice · round {n}': 'تدريب · الجولة {n}',
+  'Continue': 'تابع',
+  'Play': 'العب',
+  'Something went wrong': 'حدث خطأ ما',
+  'Try reloading. If it keeps happening, resetting your saved data usually fixes it (this erases your streak and scores).': 'جرّب إعادة التحميل. وإذا تكرّر الأمر فغالبًا تحلّه إعادة ضبط بياناتك المحفوظة (يمسح هذا سلسلتك ونتائجك).',
+  'Reload': 'إعادة التحميل',
+  'Reset my data': 'إعادة ضبط بياناتي',
+  'Exact is worth 1000. Every 1% off costs about 29 points; 35% off or more scores 0.': 'الإجابة الدقيقة بألف نقطة. كل 1% خطأ يكلّف نحو 29 نقطة، و35% خطأ أو أكثر بصفر.',
+  'Pin the venue (up to 500 points, 0 beyond ~2,500 km), then pick the year (up to 500, 0 if 30+ years off).': 'ثبّت الملعب (حتى 500 نقطة، وصفر بعد نحو 2,500 كم)، ثم اختر السنة (حتى 500، وصفر إن أخطأت بـ30 سنة أو أكثر).',
+  'Map. Use the arrow keys to place the pin (Shift for small steps), Enter to lock in.': 'الخريطة. استخدم مفاتيح الأسهم لتحريك الدبوس (Shift للخطوات الصغيرة) وEnter للتثبيت.',
+  'Shrink photo': 'تصغير الصورة',
+  'Enlarge photo': 'تكبير الصورة',
+  'Pin at latitude {lat}, longitude {lng}': 'الدبوس عند خط العرض {lat} وخط الطول {lng}',
+  'Oldest at the top, most recent at the bottom. Use the arrows to move a match.': 'الأقدم في الأعلى والأحدث في الأسفل. استخدم الأسهم لتحريك المباراة.',
+  'Score {score} out of 1000. {verdict}': 'النتيجة {score} من 1000. {verdict}',
+}

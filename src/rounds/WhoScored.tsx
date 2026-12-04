@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { playerOptions } from '../lib/options'
 import { createRng, hashSeed } from '../lib/rng'
 import { scoreChoice } from '../lib/scoring'
-import { ChoiceList, Reveal, RoundHeader, matchContext, matchResult } from './shared'
+import { ChoiceList, Reveal, RoundHeader, RoundShell, matchContext, matchResult } from './shared'
 import type { RoundProps } from './types'
 
 export default function WhoScored({ matches, allMatches, onComplete }: RoundProps) {
@@ -16,11 +16,11 @@ export default function WhoScored({ matches, allMatches, onComplete }: RoundProp
   const score = picked === null ? 0 : scoreChoice(picked === correct)
 
   return (
-    <div>
+    <RoundShell>
       <RoundHeader title={t('Who scored?')}>
         {matchResult(match)}
         <p className="text-sm font-normal text-white/60">{matchContext(match)}</p>
-        <p className="mt-2 text-base font-normal">{t('Which of these players scored in this match?')}</p>
+        <p className="text-sm font-normal">{t('Which of these players scored in this match?')}</p>
       </RoundHeader>
       <ChoiceList
         options={options.map((o) => ({ value: o, label: o }))}
@@ -39,6 +39,6 @@ export default function WhoScored({ matches, allMatches, onComplete }: RoundProp
           </p>
         </Reveal>
       )}
-    </div>
+    </RoundShell>
   )
 }
