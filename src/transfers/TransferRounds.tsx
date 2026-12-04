@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { type Difficulty, faceCrop, feeTolerance, scoreFace, showPortraitHint } from '../lib/difficulty'
 import { getPlayerImage, getTransfer } from '../lib/data'
 import { feeFromSlider, formatFee, scoreFee, sliderFromFee, SLIDER_MAX, transferLine } from '../lib/transfers'
-import { ChoiceList, PhotoCredit, Reveal, RoundHeader, buttonClass } from '../rounds/shared'
+import { ChoiceList, Reveal, RoundHeader, buttonClass } from '../rounds/shared'
 import type { RoundResult, Transfer, TransferQuestion } from '../types'
 
 type Props = { question: TransferQuestion; difficulty: Difficulty; onComplete: (r: RoundResult) => void }
@@ -17,20 +17,6 @@ function Portrait({ move }: { move: Transfer }) {
     <figure className="card mb-4 animate-rise overflow-hidden p-0">
       <img src={asset(img.file)} alt={move.player} className="h-56 w-full object-cover object-top" />
     </figure>
-  )
-}
-
-function TransferFacts({ move }: { move: Transfer }) {
-  const img = getPlayerImage(move.player)
-  return (
-    <div className="space-y-2 text-sm text-white/70">
-      <p className="data-text font-semibold text-white">
-        {move.player} · {transferLine(move)}
-      </p>
-      {move.feeNote && <p className="data-text">{move.feeNote}</p>}
-      <p className="data-text mt-1 italic text-white/85">💡 {move.fact}</p>
-      {img && <PhotoCredit image={img} />}
-    </div>
   )
 }
 
@@ -70,11 +56,7 @@ export function TransferFee({ question, difficulty, onComplete }: Props) {
           {t('Lock in')}
         </button>
       ) : (
-        <Reveal score={score} matches={[]} onContinue={() => onComplete({ score, answer: guess })}>
-          <p className="text-sm text-white/70">
-            {t('Answer: {answer} · you said {guess}', { answer: formatFee(move.fee), guess: formatFee(guess) })}
-          </p>
-          <TransferFacts move={move} />
+        <Reveal score={score} matches={[]} image={getPlayerImage(move.player)} headline={t('Answer: {answer} · you said {guess}', { answer: formatFee(move.fee), guess: formatFee(guess) })} onContinue={() => onComplete({ score, answer: guess })}>
         </Reveal>
       )}
     </div>
@@ -100,8 +82,7 @@ function Choice({
       {portrait && showPortraitHint(difficulty) && <Portrait move={move} />}
       <ChoiceList options={options} correct={correct} picked={picked} onPick={setPicked} />
       {score !== null && (
-        <Reveal score={score} matches={[]} onContinue={() => onComplete({ score, answer: picked })}>
-          <TransferFacts move={move} />
+        <Reveal score={score} matches={[]} image={getPlayerImage(move.player)} headline={`${move.player} · ${transferLine(move)}`} onContinue={() => onComplete({ score, answer: picked })}>
         </Reveal>
       )}
     </div>
@@ -208,8 +189,7 @@ export function TransferFace({ question, difficulty, onComplete }: Props) {
       </p>
       <ChoiceList options={options} correct={move.id} picked={picked} onPick={pick} />
       {score !== null && (
-        <Reveal score={score} matches={[]} onContinue={() => onComplete({ score, answer: { picked, stage } })}>
-          <TransferFacts move={move} />
+        <Reveal score={score} matches={[]} image={getPlayerImage(move.player)} headline={`${move.player} · ${transferLine(move)}`} onContinue={() => onComplete({ score, answer: { picked, stage } })}>
         </Reveal>
       )}
     </div>
