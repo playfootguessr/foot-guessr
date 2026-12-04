@@ -2346,6 +2346,339 @@
         }
       ],
       "scene3d": "family-home"
+    },
+    {
+      "id": "c-play-academy-shootout",
+      "stages": [
+        "youth"
+      ],
+      "month": "May",
+      "scene": "🎯",
+      "scene3d": "penalty",
+      "play": "penalty",
+      "title": "The academy shoot-out",
+      "text": "The youth cup final goes to penalties. The coach hands you the ball for three of them in the sudden-death rounds. Parents, scouts and your old teammates are watching.",
+      "options": [
+        {
+          "text": "You score with ice in your veins",
+          "effects": {
+            "form": 6,
+            "fans": 7,
+            "rep": 4
+          },
+          "result": "Two or three in the net. The scouts write your name down."
+        },
+        {
+          "text": "You hold your nerve, just",
+          "effects": {
+            "form": 1,
+            "fans": 1,
+            "rep": 1
+          },
+          "result": "One goes in. The team survives, barely."
+        },
+        {
+          "text": "The keeper reads you every time",
+          "effects": {
+            "form": -3,
+            "fans": -5,
+            "rep": -2
+          },
+          "result": "Nothing goes in. A long, quiet bus ride home."
+        }
+      ]
+    },
+    {
+      "id": "c-play-cup-penalty",
+      "stages": [
+        "rising",
+        "prime"
+      ],
+      "month": "March",
+      "scene": "🎯",
+      "scene3d": "penalty",
+      "play": "penalty",
+      "title": "Penalties in the cup",
+      "text": "The cup quarter-final ends level. Your manager wants you to take three kicks in the shoot-out, the first and the last ones.",
+      "options": [
+        {
+          "text": "Calm, clinical, unstoppable",
+          "effects": {
+            "form": 6,
+            "fans": 7,
+            "rep": 4
+          },
+          "result": "You score twice or more. The away end is silenced."
+        },
+        {
+          "text": "Half a hero",
+          "effects": {
+            "form": 1,
+            "fans": 1,
+            "rep": 1
+          },
+          "result": "One goes in, one does not. The debate rages on TV."
+        },
+        {
+          "text": "A night to forget",
+          "effects": {
+            "form": -3,
+            "fans": -5,
+            "rep": -2
+          },
+          "result": "The keeper is the hero. Your name trends for the wrong reasons."
+        }
+      ]
+    },
+    {
+      "id": "c-play-veteran-penalty",
+      "stages": [
+        "veteran"
+      ],
+      "month": "April",
+      "scene": "🎯",
+      "scene3d": "penalty",
+      "play": "penalty",
+      "title": "The old master steps up",
+      "text": "Your legs are not what they were, but nobody in the squad takes a penalty like you. Three kicks in training decide who takes them on Sunday.",
+      "options": [
+        {
+          "text": "Still the best in the building",
+          "effects": {
+            "form": 6,
+            "fans": 7,
+            "rep": 4
+          },
+          "result": "You win the job. The young ones watch and learn."
+        },
+        {
+          "text": "Good, not great",
+          "effects": {
+            "form": 1,
+            "fans": 1,
+            "rep": 1
+          },
+          "result": "The manager splits the duty between you and the kid."
+        },
+        {
+          "text": "Time to pass it on",
+          "effects": {
+            "form": -3,
+            "fans": -5,
+            "rep": -2
+          },
+          "result": "A teenager takes the kicks now."
+        }
+      ]
+    },
+    {
+      "id": "c-play-youth-setpiece",
+      "stages": [
+        "youth",
+        "rising"
+      ],
+      "month": "October",
+      "scene": "🌀",
+      "scene3d": "preseason",
+      "play": "freekick",
+      "title": "Set-piece practice",
+      "text": "After training, the coach builds a wall of dummies and stands there with his arms crossed. \"Show me what you have got.\" Three free kicks.",
+      "options": [
+        {
+          "text": "You bend it like a pro",
+          "effects": {
+            "form": 6,
+            "fans": 7,
+            "rep": 4
+          },
+          "result": "The coach puts you on free kicks for the first team."
+        },
+        {
+          "text": "One sweet strike",
+          "effects": {
+            "form": 1,
+            "fans": 1,
+            "rep": 1
+          },
+          "result": "Promising. He wants more practice."
+        },
+        {
+          "text": "The dummies win",
+          "effects": {
+            "form": -3,
+            "fans": -5,
+            "rep": -2
+          },
+          "result": "The coach sends you to run laps."
+        }
+      ]
+    },
+    {
+      "id": "c-play-derby-freekick",
+      "stages": [
+        "rising",
+        "prime",
+        "veteran"
+      ],
+      "month": "November",
+      "scene": "🌀",
+      "scene3d": "derby",
+      "play": "freekick",
+      "title": "Free kick in the derby",
+      "text": "Twenty-five metres out, the derby still level. The wall lines up, the keeper shouts. You get this one and two more chances before the final whistle.",
+      "options": [
+        {
+          "text": "Top corner, derby hero",
+          "effects": {
+            "form": 6,
+            "fans": 7,
+            "rep": 4
+          },
+          "result": "The stadium shakes. Your free kick is replayed all week."
+        },
+        {
+          "text": "One finds the net",
+          "effects": {
+            "form": 1,
+            "fans": 1,
+            "rep": 1
+          },
+          "result": "Enough to be part of the story."
+        },
+        {
+          "text": "Into the wall, again",
+          "effects": {
+            "form": -3,
+            "fans": -5,
+            "rep": -2
+          },
+          "result": "The rival fans sing your name, mockingly."
+        }
+      ]
+    },
+    {
+      "id": "c-play-academy-cones",
+      "stages": [
+        "youth"
+      ],
+      "month": "September",
+      "scene": "⚡",
+      "scene3d": "preseason",
+      "play": "dribble",
+      "title": "The dribbling test",
+      "text": "The academy director lines up six defenders between you and the goal. Get past them with the ball and you join the under-19s.",
+      "options": [
+        {
+          "text": "Through them all",
+          "effects": {
+            "form": 6,
+            "fans": 7,
+            "rep": 4
+          },
+          "result": "The director nods. Under-19s, starting Monday."
+        },
+        {
+          "text": "Most of the way",
+          "effects": {
+            "form": 1,
+            "fans": 1,
+            "rep": 1
+          },
+          "result": "Good feet, bad decisions. You stay where you are for now."
+        },
+        {
+          "text": "Stopped again and again",
+          "effects": {
+            "form": -3,
+            "fans": -5,
+            "rep": -2
+          },
+          "result": "Back to the cones."
+        }
+      ]
+    },
+    {
+      "id": "c-play-wing-run",
+      "stages": [
+        "rising",
+        "prime"
+      ],
+      "month": "February",
+      "scene": "⚡",
+      "scene3d": "offside",
+      "play": "dribble",
+      "title": "The run from halfway",
+      "text": "You pick up the ball on halfway with space in front of you. Six defenders stand between you and the goal of the season.",
+      "options": [
+        {
+          "text": "A solo goal for the ages",
+          "effects": {
+            "form": 6,
+            "fans": 7,
+            "rep": 4
+          },
+          "result": "Past every one of them. It wins goal of the month."
+        },
+        {
+          "text": "A good run, a lost ball",
+          "effects": {
+            "form": 1,
+            "fans": 1,
+            "rep": 1
+          },
+          "result": "The crowd applauds the effort."
+        },
+        {
+          "text": "Dispossessed at once",
+          "effects": {
+            "form": -3,
+            "fans": -5,
+            "rep": -2
+          },
+          "result": "The counter-attack costs your team a goal."
+        }
+      ]
+    },
+    {
+      "id": "c-play-veteran-run",
+      "stages": [
+        "veteran"
+      ],
+      "month": "January",
+      "scene": "⚡",
+      "scene3d": "post",
+      "play": "dribble",
+      "title": "One more run",
+      "text": "The young full-backs think you are too slow now. Six of them stand between you and the goal in a training game. Prove them wrong.",
+      "options": [
+        {
+          "text": "The old tricks still work",
+          "effects": {
+            "form": 6,
+            "fans": 7,
+            "rep": 4
+          },
+          "result": "The dressing room bows to you."
+        },
+        {
+          "text": "Clever, not quick",
+          "effects": {
+            "form": 1,
+            "fans": 1,
+            "rep": 1
+          },
+          "result": "You beat a few with experience alone."
+        },
+        {
+          "text": "Your legs say no",
+          "effects": {
+            "form": -3,
+            "fans": -5,
+            "rep": -2
+          },
+          "result": "The kids laugh, kindly."
+        }
+      ]
     }
   ],
   "legacy": [

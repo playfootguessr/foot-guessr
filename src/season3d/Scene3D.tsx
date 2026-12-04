@@ -69,12 +69,16 @@ export default function Scene3D({ id, at }: { id: string; at?: number }) {
     size()
     const ro = new ResizeObserver(size)
     ro.observe(el)
+    // nothing is drawn while the card is scrolled out of view
+    let visible = true
+    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting))
+    io.observe(el)
     let raf = 0
     const t0 = performance.now()
     let last = 0
     const frame = (now = 0) => {
       if (!calm && at === undefined) raf = requestAnimationFrame(frame)
-      if (!calm && at === undefined && (document.hidden || now - last < 33)) return // about 30 frames a second, nothing while the tab is hidden
+      if (!calm && at === undefined && (document.hidden || !visible || now - last < 33)) return // about 30 frames a second, nothing while the tab is hidden
       last = now
       built.update(at ?? (calm ? 2.4 : (performance.now() - t0) / 1000))
       const c0 = performance.now()
@@ -91,6 +95,7 @@ export default function Scene3D({ id, at }: { id: string; at?: number }) {
     return () => {
       cancelAnimationFrame(raf)
       ro.disconnect()
+      io.disconnect()
       scene.environment?.dispose()
       ;(scene.background as THREE.Texture | null)?.dispose?.()
       scene.traverse((o) => {

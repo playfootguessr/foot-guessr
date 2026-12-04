@@ -1,9 +1,13 @@
 import { AR_ART } from './ar-art'
 import { AR_MONEY } from './ar-money'
+import { AR_PITCH } from './ar-pitch'
+import { AR_LEAGUE } from './ar-league'
 /** Arabic (Modern Standard) interface text, keyed by the English sentence. */
 import { AR_UX } from './ar-ux'
 export const AR: Record<string, string> = {
   ...AR_UX,
+  ...AR_PITCH,
+  ...AR_LEAGUE,
   // Feedback
   '🔥 {n} in a row': '🔥 {n} متتالية',
   'Sound and vibration': 'الصوت والاهتزاز',

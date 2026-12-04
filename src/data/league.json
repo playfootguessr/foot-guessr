@@ -1,0 +1,11 @@
+{
+  "divisions": ["Regional League", "Division Three", "Division Two", "Division One", "Premier Division"],
+  "rivals": [
+    ["Millbrook Town", "Ashford Vale", "Kestrel Park", "Brackwater", "Lynton Rangers", "Fenwick Albion", "Copperfield", "Saltmarsh FC"],
+    ["Riverside Wanderers", "Elmstead Town", "Castlegate", "Brindle Athletic", "Port Avalon", "Highmoor United", "Thornbury", "Wexley Rovers"],
+    ["Silverlake City", "Marlowe Athletic", "Eastport United", "Crownfield", "Ironvale", "Southmere Town", "Larkhill City", "Bayside Albion"],
+    ["Sporting Valmar", "Racing Albamar", "Olympique Lisère", "Union Ardent", "Calder City", "Atlético Solano", "Vesta FC", "Borussia Kelden"],
+    ["Inter Valoria", "Athletic Monarca", "Sovereign United", "Olympia Castria", "Lusitano Imperial", "Real Ventora", "AC Belmare", "Celestia City"]
+  ],
+  "surnames": ["Mensah", "Okafor", "Duarte", "Kovač", "Haddad", "Lindqvist", "Moreau", "Ruiz", "Novak", "Bianchi", "Adeyemi", "Sato", "Brennan", "Costa", "El Amrani", "Weber", "Diallo", "Petrov", "Nakamura", "Ferreira", "Larsen", "Benali", "Okoro", "Varga"]
+}

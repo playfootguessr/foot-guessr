@@ -37,11 +37,13 @@ async function run(name, viewport, mobile) {
   // Home and the first Daily round.
   await open()
   await shot('01-home')
-  await page.getByText("Play today's 5-round challenge").click()
+  await page.getByText(/^Daily #\d+$/).first().click()
   await page.waitForSelector('[role=timer], button.choice, input[type=range]')
   await sleep(600)
   await shot('02-daily-round')
 
+  // (skipped with a warning if the home screen no longer has these controls: one broken section must not stop the run)
+  try {
   // Face round (Transfers, hard): play rounds until "Who is this?" shows up.
   await open()
   await page.getByRole('radio', { name: 'Hard' }).click()
@@ -72,6 +74,9 @@ async function run(name, viewport, mobile) {
     await shot('06-face-reveal')
     console.log(name, 'reveal sheet:', JSON.stringify(await page.evaluate(() => { const e = document.querySelector('section[aria-live]'); if (!e) return null; const r = e.getBoundingClientRect(); const c = getComputedStyle(e); return { top: r.top, bottom: r.bottom, h: r.height, vh: innerHeight, pos: c.position, op: c.opacity } })))
   } else console.warn(`${name}: no face round reached`)
+  } catch (e) {
+    console.warn(`${name}: face round skipped:`, String(e.message).split(String.fromCharCode(10))[0])
+  }
 
   // End screen: seed a finished day (same storage the game writes), then open it.
   const rounds = ['map-year', 'which-final', 'who-scored', 'guess-score', 'order-these'].map((type, i) => ({
@@ -87,6 +92,28 @@ async function run(name, viewport, mobile) {
   await page.getByText('Tap to see your result').click()
   await sleep(2000)
   await shot('07-end-screen')
+
+  // Career: the player card, then a playable drill from the training ground.
+  await page.getByRole('button', { name: 'Football Guessr home' }).click()
+  await page.getByText('Career', { exact: true }).first().click()
+  await page.getByText('Randomise all').click()
+  await sleep(1200)
+  await shot('09-career-tactics')
+  await page.getByText('Kick off the season').click()
+  await sleep(2500)
+  await shot('09-career-card')
+  await open()
+  await page.getByText('Career', { exact: true }).first().click()
+  await page.getByText('Training ground', { exact: false }).first().click()
+  await page.getByText('Penalties', { exact: true }).click()
+  await sleep(4000)
+  await shot('10-pitch-penalty')
+  await page.getByRole('button', { name: 'Leave' }).click()
+  await page.getByText('Dribbling', { exact: true }).click()
+  await sleep(7000)
+  await shot('11-pitch-dribble')
+  await page.getByRole('button', { name: 'Leave' }).click()
+  await open()
 
   // Arabic / RTL.
   await page.getByRole('button', { name: 'Football Guessr home' }).click()

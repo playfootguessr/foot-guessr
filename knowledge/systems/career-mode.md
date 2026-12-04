@@ -25,3 +25,6 @@ Summary of [CLAUDE.md, Career mode](../../CLAUDE.md); the source files (`src/lib
 * Careers saved before contracts existed load through `withMoney` (the club's standard contract, cash at 60% of the old earnings); corrupt money fields are replaced, never crash.
 * Balance simulation in `career-money.test.ts`: balanced beats a pure money-maximiser, careful play beats random, a reckless investor never goes below zero.
 * Balance is tested by simulation in `career.test.ts`; re-tune `career.json` and the test together.
+* Every season has exactly one moment on the pitch (a playable penalty, free kick or dribble) whose result picks the outcome; the player card shows six attributes and the money strip, and the Stats tab a profile with season stats. See [Pitch drills](pitch-drills.md).
+
+Each season is also played as a simulated league: see [Career league, tactics and live match](career-league.md). The league title now means finishing top of that table.

@@ -177,6 +177,25 @@ describe('nationality and the player card', () => {
 })
 const creation_default = () => ({ origin: 'street', youth: 'free', entourage: 'agent', dream: 'league' })
 
+describe('moments on the pitch', () => {
+  it('every season has exactly one playable drill, with three outcomes best first', () => {
+    for (const st of stages) expect(careerScenarios.some((s) => s.play && s.stages.includes(st.id)), st.id).toBe(true)
+    for (const s of careerScenarios.filter((x) => x.play)) {
+      expect(s.options).toHaveLength(3)
+      const sum = (i: number) => s.options[i].effects.form + s.options[i].effects.fans + s.options[i].effects.rep
+      expect(sum(0)).toBeGreaterThan(sum(1))
+      expect(sum(1)).toBeGreaterThan(sum(2))
+    }
+    let s = startCareer('pitch', 'striker')
+    while (!mustRetire(s)) {
+      const sc = seasonScenarios(s)
+      expect(sc).toHaveLength(4)
+      expect(sc.filter((x) => x.play)).toHaveLength(1)
+      s = playSeason(s, sc, sc.map(() => 0))
+    }
+  })
+})
+
 describe('career 3D scenes', () => {
   it('every scenario points at a scene that exists', async () => {
     const { SCENES } = await import('../season3d/scenes')
