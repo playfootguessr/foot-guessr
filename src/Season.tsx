@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
+import { Jiggle } from './Jiggle'
 import { copy } from './copy'
 import { getLang, t } from './lib/i18n'
 import { track } from './lib/analytics'
@@ -29,7 +30,7 @@ export function MeterBars({ meters, delta }: { meters: Meters; delta?: Meters | 
                 {m.icon} {t(m.label)}
               </span>
               <span dir="ltr" className="tabular-nums text-white">
-                {meters[m.key]}
+                <Jiggle value={meters[m.key]} chip={false} />
                 {d !== 0 && (
                   <span key={d} className="animate-pop ms-1 font-bold" style={{ color: d > 0 ? '#22c55e' : '#ec6a63' }}>
                     {d > 0 ? `+${d}` : d}
@@ -37,8 +38,9 @@ export function MeterBars({ meters, delta }: { meters: Meters; delta?: Meters | 
                 )}
               </span>
             </p>
-            <div className="score-track mt-1">
+            <div className="score-track relative mt-1">
               <div className="h-full rounded-full transition-all duration-700" style={{ width: `${meters[m.key]}%`, background: m.color }} />
+              {d !== 0 && <span key={meters[m.key]} className="bar-bump pointer-events-none absolute inset-0 rounded-full" style={{ background: d > 0 ? 'rgba(74,222,128,0.45)' : 'rgba(248,113,113,0.45)' }} />}
             </div>
           </div>
         )

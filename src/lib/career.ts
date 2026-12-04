@@ -1,10 +1,13 @@
 import data from '../data/career.json'
 import { apply, positions, type Effects, type Meters } from './season'
 import { createRng, hashSeed, shuffle } from './rng'
+import type { Drill } from './pitch'
+import { seasonStats, type DrillRecord, type SeasonStats } from './career-attrs'
+import { type LeagueSummary, type Style, type Tactic, defaultTactic, leagueSeason, positionOf, summary } from './career-league'
 import { type Asset, type Contract, agentOf, cfg as moneyCfg, contractFor, growAssets, netWorthOf, r1, savedFrom } from './career-money'
 
 export type CareerOption = { text: string; effects: Effects; result: string; correct?: boolean; /** Money in millions of euros. */ money?: number }
-export type CareerScenario = { id: string; stages: string[]; month: string; scene: string; /** Id of a 3D scene in src/season3d, when there is one. */ scene3d?: string; title: string; text: string; knowledge?: string; options: CareerOption[] }
+export type CareerScenario = { id: string; stages: string[]; month: string; scene: string; /** Id of a 3D scene in src/season3d, when there is one. */ scene3d?: string; title: string; text: string; knowledge?: string; /** A playable 3D drill (src/pitch): the options are its outcomes, best first, and the drill's result picks one. */ play?: Drill; options: CareerOption[] }
 export type Club = { id: string; name: string; tier: number; wage: number }
 export type CreationOption = { id: string; label: string; emoji: string; blurb: string; effects: Effects; wageMult?: number }
 export type Dream = { id: string; label: string; emoji: string; blurb: string; goal: 'league' | 'elite' | 'icon' }
@@ -29,7 +32,7 @@ export const dreamBonus = data.dreamBonus
 export const dreamPenalty = data.dreamPenalty
 export const { startAge, retireAge, minRetireAge, scenariosPerSeason } = data
 
-export type SeasonRecord = { season: number; age: number; clubId: string; points: number; trophies: string[]; money: number }
+export type SeasonRecord = { season: number; age: number; clubId: string; points: number; trophies: string[]; money: number; /** Appearances, goals, assists... (careers saved before have none). */ stats?: SeasonStats; /** Where the club finished in its division. */ league?: LeagueSummary }
 export type CareerState = {
   seed: string
   position: string
@@ -59,6 +62,10 @@ export type CareerState = {
   /** Transfer fees paid for you, millions of euros. */
   feesPaid?: number
   bestContract?: { clubId: string; wage: number }
+  /** Goals and defenders beaten in the moments on the pitch: they shape the attributes (career-attrs.ts). */
+  drills?: DrillRecord
+  /** The formation and mentality picked on the tactics board (see career-league.ts). */
+  tactic?: Tactic
 }
 
 export const clubById = (id: string): Club => clubs.find((c) => c.id === id) ?? clubs[0]
@@ -128,17 +135,26 @@ export function seasonScenarios(state: CareerState): CareerScenario[] {
   const fits = careerScenarios.filter((s) => s.stages.includes(stage))
   const fresh = fits.filter((s) => !state.used.includes(s.id))
   const pool = [...shuffle(fresh, rng), ...shuffle(fits.filter((s) => state.used.includes(s.id)), rng)]
-  return pool.slice(0, scenariosPerSeason)
+  const picked = pool.slice(0, scenariosPerSeason)
+  // Every season has exactly one moment on the pitch (a penalty, a free kick or a run), placed among the others.
+  const plays = picked.filter((s) => s.play)
+  if (plays.length === 1) return picked
+  const play = plays[0] ?? pool.find((s) => s.play)
+  if (!play) return picked
+  const out = pool.filter((s) => !s.play).slice(0, scenariosPerSeason - 1)
+  out.splice(Math.floor(rng() * scenariosPerSeason), 0, play)
+  return out
 }
 
 export type SeasonOutcome = { points: number; trophies: string[]; money: number }
 
 /** What a season is worth, from its final meters and the club's level. */
-export function seasonOutcome(meters: Meters, club: Club, extraMoney = 0, wageMult = 1, wage?: number): SeasonOutcome {
+export function seasonOutcome(meters: Meters, club: Club, extraMoney = 0, wageMult = 1, wage?: number, leaguePos?: number): SeasonOutcome {
   const total = meters.form + meters.fans + meters.rep
   const points = Math.round(Math.max(0, total - 90) * (1 + (club.tier - 1) * 0.3) * 0.3)
   const trophies: string[] = []
-  if (club.tier >= 3 && total >= 235) trophies.push('League title')
+  // with a simulated league, the title is finishing top of the table; without one, a great season wins it
+  if (club.tier >= 3 && (leaguePos !== undefined ? leaguePos === 1 : total >= 235)) trophies.push('League title')
   if (club.tier >= 4 && total >= 262) trophies.push('Continental cup')
   const money = Math.round(((wage ?? club.wage * (1 + meters.rep / 50) * wageMult) + extraMoney) * 100) / 100
   return { points, trophies, money }
@@ -147,7 +163,27 @@ export function seasonOutcome(meters: Meters, club: Club, extraMoney = 0, wageMu
 const regress = (n: number) => Math.round(50 + (n - 50) * 0.6)
 
 /** Play one season: apply the picks, bank the outcome, age the player and ease the meters back towards 50. */
-export function playSeason(input: CareerState, scenarios: readonly CareerScenario[], picks: readonly number[]): CareerState {
+/** The meters after each moment of the season: each one sets the team's strength for its stretch of matchdays. */
+export function meterSteps(start: Meters, scenarios: readonly CareerScenario[], picks: readonly number[]): Meters[] {
+  const out: Meters[] = []
+  let m = start
+  scenarios.forEach((s, i) => {
+    const o = s.options[picks[i]]
+    if (o) m = apply(m, o.effects)
+    if (i < picks.length) out.push(m)
+  })
+  return out
+}
+
+/** The season's league so far (or whole), from the moments played. */
+export function leagueFor(state: CareerState, scenarios: readonly CareerScenario[], picks: readonly number[], opts: { holdFinal?: boolean; halftime?: Style } = {}) {
+  return leagueSeason({
+    seed: state.seed, season: state.season, clubId: state.clubId, position: state.position, tactic: state.tactic ?? defaultTactic(state.position),
+    chunks: meterSteps(state.meters, scenarios, picks), of: scenarios.length, ...opts,
+  })
+}
+
+export function playSeason(input: CareerState, scenarios: readonly CareerScenario[], picks: readonly number[], halftime?: Style): CareerState {
   const checked = withMoney(input)
   // No contract left and no choice made (a move with `moveTo`, an old save): the club's standard offer.
   const state = checked.contract!.left <= 0 ? { ...checked, contract: autoContract(checked) } : checked
@@ -163,7 +199,8 @@ export function playSeason(input: CareerState, scenarios: readonly CareerScenari
     if (s.knowledge && o.correct) knowledge++
   })
   const club = clubById(state.clubId)
-  const out = seasonOutcome(meters, club, extra, 1, contract.wage)
+  const lg = leagueFor(state, scenarios, picks, { halftime })
+  const out = seasonOutcome(meters, club, extra, 1, contract.wage, positionOf(lg.table))
   const growth = state.age < 24 ? state.potential - 3 : 0
   return {
     ...state,
@@ -177,7 +214,7 @@ export function playSeason(input: CareerState, scenarios: readonly CareerScenari
     knowledge: state.knowledge + knowledge,
     peakRep: Math.max(state.peakRep, meters.rep),
     meters: apply({ form: regress(meters.form), fans: regress(meters.fans), rep: meters.rep }, { form: growth, fans: 0, rep: 0 }),
-    history: [...state.history, { season: state.season, age: state.age, clubId: state.clubId, ...out }],
+    history: [...state.history, { season: state.season, age: state.age, clubId: state.clubId, ...out, stats: seasonStats(state.seed, state.season, state.position, state.age, meters, club.tier), league: summary(lg) }],
   }
 }
 
@@ -265,11 +302,22 @@ export const addToPantheon = (list: readonly PantheonEntry[], e: PantheonEntry):
   [...list, e].sort((a, b) => b.score - a.score).slice(0, PANTHEON_SIZE)
 
 /** A story's score to beat: a share of what perfect play scores on that exact career. */
+const targets = new Map<string, number>()
+/** Cached: it plays a whole career, and the modes screen shows one per story on every render. */
 export function storyTarget(story: Story): number {
+  const hit = targets.get(story.id)
+  if (hit !== undefined) return hit
+  const v = computeTarget(story)
+  targets.set(story.id, v)
+  return v
+}
+function computeTarget(story: Story): number {
   let s = startCareer(story.seed, story.position, story.choices, 'harbour-youth', 'story', story.id)
   while (!mustRetire(s)) {
     const sc = seasonScenarios(s)
     const picks = sc.map((x) => {
+      // a moment on the pitch depends on the player's skill: count the middle outcome, not a perfect one
+      if (x.play) return 1
       const sums = x.options.map((o) => o.effects.form + o.effects.fans + o.effects.rep + (o.money ?? 0) / 4)
       return sums.indexOf(Math.max(...sums))
     })

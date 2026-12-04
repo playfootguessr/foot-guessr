@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import { copy } from './copy'
 import { asset } from './lib/asset'
 import { MeterBars, Scene } from './Season'
 import { ContractCard, Deal, Invest, MoneyReport } from './CareerMoney'
 import { track } from './lib/analytics'
 import {
-  BADGES, type CareerState, type Choices, type CreationOption, addToPantheon, badgesFor, canRetire, careerLink, careerScore, careerShareText,
-  clubById, creation, nationalities, nationalityById, overall, dailySeed, defaultChoices, dreamFulfilled, mustRetire, netWorth, withMoney, pantheonEntry, playSeason, randomSetup,
+  BADGES, type CareerScenario, type CareerState, type Choices, type CreationOption, addToPantheon, badgesFor, canRetire, careerLink, careerScore, careerShareText,
+  clubById, creation, nationalities, nationalityById, overall, dailySeed, defaultChoices, dreamFulfilled, leagueFor, meterSteps, mustRetire, netWorth, withMoney, pantheonEntry, playSeason, randomSetup,
   STEPS, STEP_HINT, STEP_TITLE, reputationStars, seasonScenarios, startCareer, stories, storyTarget, stageFor,
 } from './lib/career'
 import type { Negotiation } from './lib/career-money'
@@ -17,9 +17,20 @@ import { newRoomCode } from './lib/rooms'
 import { type Meters, apply, positions } from './lib/season'
 import { buttonClass, ghostClass } from './rounds/shared'
 import { Confetti } from './ui'
+import { DRILLS, TRAINING_SKILL, autoPlay, outcomeIndex, skillOf, type Drill, type DrillResult } from './lib/pitch'
+import { hasWebGL } from './lib/webgl'
+import { ATTRS, DRILL_ATTR, addDrill, attributes, bioOf, careerTotals } from './lib/career-attrs'
+import { marketValue } from './lib/career-money'
+import { Jiggle } from './Jiggle'
+import { LeagueTable, LiveMatch, TacticsBoard, YourResults } from './CareerLeague'
+import { ROUNDS, defaultTactic, divisionName, positionOf, roundsAfter, type League, type Style, type Tactic } from './lib/career-league'
+
+// The playable pitch (three.js) loads only when a drill starts.
+const PitchGame = lazy(() => import('./pitch/PitchGame'))
+const webgl = hasWebGL()
 
 type Stats = NonNullable<Progress['careerStats']>
-type Phase = 'home' | 'create' | 'play' | 'between' | 'deal' | 'invest' | 'end'
+type Phase = 'home' | 'create' | 'tactics' | 'play' | 'match' | 'between' | 'deal' | 'invest' | 'end' | 'training'
 type Setup = { position: string; choices: Choices }
 
 const EMPTY: Stats = { plays: 0, best: 0, badges: [], pantheon: [] }
@@ -36,13 +47,14 @@ export function preloadFlags() {
 }
 
 /** The player card: nationality, position, club, overall rating and the two star ratings. */
-function PlayerCard({ career }: { career: CareerState }) {
+function PlayerCard({ career, before }: { career: CareerState; /** The card as it was, to animate from (the end of a season). */ before?: CareerState }) {
   const pos = positions.find((p) => p.id === career.position)
   const nat = nationalityById(career.choices.nationality)
   return (
-    <div className="card flex items-center gap-3 p-3">
+    <div className="card p-3">
+      <div className="flex items-center gap-3">
       <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-gold text-[#1b1400]">
-        <span dir="ltr" className="text-2xl font-extrabold leading-none">{overall(career.meters)}</span>
+        <span dir="ltr" className="text-2xl font-extrabold leading-none"><Jiggle value={overall(career.meters)} from={before && overall(before.meters)} /></span>
         <span className="text-[10px] font-bold uppercase">{t('Overall')}</span>
       </div>
       <div className="min-w-0 flex-1 text-sm">
@@ -53,6 +65,110 @@ function PlayerCard({ career }: { career: CareerState }) {
           <span>{t('Potential')} <span dir="ltr" className="text-gold">{stars(career.potential)}</span></span>
         </p>
       </div>
+      </div>
+      <AttrGrid career={career} before={before} />
+      <MoneyStrip career={career} before={before} />
+    </div>
+  )
+}
+
+/** Money is always on screen in a career: what was earned, the cash in hand, and the net worth (cash plus investments). */
+function MoneyStrip({ career, before, boxed = false }: { career: CareerState; before?: CareerState; boxed?: boolean }) {
+  const items: [string, string, number, number | undefined][] = [
+    ['💶', t('Money earned'), career.money, before?.money],
+    ['💰', t('Cash'), career.capital ?? 0, before && (before.capital ?? 0)],
+    ['📈', t('Net worth'), netWorth(career), before && netWorth(before)],
+  ]
+  return (
+    <div className={`grid grid-cols-3 gap-1 ${boxed ? 'card p-2' : 'mt-2 border-t border-white/10 pt-2'}`} aria-label={t('Money')}>
+      {items.map(([icon, label, v, was], n) => (
+        <div key={label} className="min-w-0 text-center">
+          <p className="truncate text-[10px] font-bold uppercase tracking-wide text-white/50">{icon} {label}</p>
+          <p dir="ltr" className={`whitespace-nowrap text-sm font-extrabold tabular-nums ${n === 2 ? 'text-gold' : ''}`}><Jiggle value={v} from={was} format={money} below /></p>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+const attrColor = (n: number) => (n >= 80 ? '#22c55e' : n >= 65 ? '#a3e635' : n >= 50 ? '#f5c84c' : '#ec6a63')
+/** The six attributes as a compact card row: PAC 72, SHO 68 ... */
+function AttrGrid({ career, before }: { career: CareerState; before?: CareerState }) {
+  const a = attributes(career)
+  const b = before && attributes(before)
+  return (
+    <div className="mt-2 grid grid-cols-6 gap-1 border-t border-white/10 pt-2" dir="ltr">
+      {ATTRS.map((x) => (
+        <div key={x.key} className="text-center" title={t(x.label)}>
+          <p className="text-[10px] font-bold text-white/50">{x.short}</p>
+          <p className="text-base font-extrabold tabular-nums leading-tight" style={{ color: attrColor(a[x.key]) }}><Jiggle value={a[x.key]} from={b?.[x.key]} /></p>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** The player profile: build and style, market value, and career numbers like a stats site. */
+function Profile({ career }: { career: CareerState }) {
+  const bio = bioOf(career.seed, career.position, career.potential)
+  const tot = careerTotals(career.history)
+  const value = marketValue({ rep: career.meters.rep, form: career.meters.form, age: career.age, potential: career.potential, left: career.contract?.left ?? 1 })
+  const cell = (label: string, v: string | number, gold = false) => (
+    <div className="rounded-xl bg-white/5 px-2 py-1.5 text-center">
+      <p className="text-[10px] font-bold uppercase tracking-wide text-white/50">{label}</p>
+      <p dir="ltr" className={`text-base font-extrabold tabular-nums leading-tight ${gold ? 'text-gold' : ''}`}>{v}</p>
+    </div>
+  )
+  return (
+    <div className="space-y-2 border-b border-white/10 pb-3">
+      <div className="grid grid-cols-3 gap-1.5">
+        {cell(t('Height'), `${bio.height} cm`)}
+        {cell(t('Weight'), `${bio.weight} kg`)}
+        {cell(t('Foot'), t(bio.foot))}
+        {cell(t('Weak foot'), '★'.repeat(bio.weakFoot))}
+        {cell(t('Skill moves'), '★'.repeat(bio.skillMoves))}
+        {cell(t('Value'), money(value), true)}
+      </div>
+      {tot.seasons > 0 && (
+        <div className="grid grid-cols-3 gap-1.5">
+          {cell(t('Appearances'), tot.apps)}
+          {cell(t('Goals'), tot.goals, true)}
+          {cell(t('Assists'), tot.assists)}
+          {career.position === 'defender' ? cell(t('Clean sheets'), tot.cleanSheets) : cell(t('Goals per game'), (tot.goals / Math.max(1, tot.apps)).toFixed(2))}
+          {cell(t('Avg rating'), tot.rating.toFixed(1), true)}
+          {cell(t('Best season'), tot.best.toFixed(1))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Attributes as bars, plus the record on the pitch. */
+function AttrBars({ career }: { career: CareerState }) {
+  const a = attributes(career)
+  const rec = career.drills ?? {}
+  return (
+    <div className="space-y-2">
+      {ATTRS.map((x) => (
+        <div key={x.key}>
+          <p className="flex justify-between text-xs font-semibold text-white/70">
+            <span>{t(x.label)}</span>
+            <span dir="ltr" className="tabular-nums" style={{ color: attrColor(a[x.key]) }}>{a[x.key]}</span>
+          </p>
+          <div className="score-track mt-1"><div className="h-full rounded-full transition-all duration-700" style={{ width: `${a[x.key]}%`, background: attrColor(a[x.key]) }} /></div>
+        </div>
+      ))}
+      {DRILLS.some((d) => rec[d.id]) && (
+        <div className="space-y-1 border-t border-white/10 pt-2 text-sm">
+          <p className="eyebrow">{t('On the pitch')}</p>
+          {DRILLS.filter((d) => rec[d.id]).map((d) => (
+            <p key={d.id} className="flex justify-between">
+              <span className="text-white/70">{d.emoji} {t(d.label)}</span>
+              <span dir="ltr" className="tabular-nums font-semibold">{rec[d.id]!.made}/{rec[d.id]!.of} · {Math.round((100 * rec[d.id]!.made) / Math.max(1, rec[d.id]!.of))}%</span>
+            </p>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
@@ -71,12 +187,12 @@ function Tradeoff({ effects }: { effects: { form: number; fans: number; rep: num
 }
 
 function Tabs({ career, badges }: { career: CareerState; badges: string[] }) {
-  const [tab, setTab] = useState<'stats' | 'honours' | 'journey'>('stats')
+  const [tab, setTab] = useState<'stats' | 'attrs' | 'honours' | 'journey'>('stats')
   const trophies = career.history.flatMap((h) => h.trophies)
-  const names: [typeof tab, string][] = [['stats', 'Stats'], ['honours', 'Honours'], ['journey', 'Journey']]
+  const names: [typeof tab, string][] = [['stats', 'Stats'], ['attrs', 'Attributes'], ['honours', 'Honours'], ['journey', 'Journey']]
   return (
     <div className="card space-y-3 p-3">
-      <div className="grid grid-cols-3 gap-1 rounded-xl bg-white/5 p-1" role="tablist">
+      <div className="grid grid-cols-4 gap-1 rounded-xl bg-white/5 p-1" role="tablist">
         {names.map(([k, label]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={`min-h-11 rounded-lg text-sm font-semibold ${tab === k ? 'bg-white/15 text-white' : 'text-white/60'}`} onClick={() => setTab(k)}>
             {t(label)}
@@ -85,6 +201,7 @@ function Tabs({ career, badges }: { career: CareerState; badges: string[] }) {
       </div>
       {tab === 'stats' && (
         <div className="space-y-2">
+          <Profile career={career} />
           <MeterBars meters={career.meters} />
           <p className="flex justify-between text-sm">
             <span className="text-white/60">{t('Potential')}</span>
@@ -100,6 +217,7 @@ function Tabs({ career, badges }: { career: CareerState; badges: string[] }) {
           </p>
         </div>
       )}
+      {tab === 'attrs' && <AttrBars career={career} />}
       {tab === 'honours' && (
         <div className="space-y-2 text-sm">
           {trophies.length === 0 && badges.length === 0 && <p className="text-white/60">{t('No honours yet.')}</p>}
@@ -115,6 +233,20 @@ function Tabs({ career, badges }: { career: CareerState; badges: string[] }) {
   )
 }
 
+/** After each moment: your results in the matchdays it covered, and the table with who moved. */
+function LeagueUpdate({ career, scenarios, picks, tier }: { career: CareerState; scenarios: readonly CareerScenario[]; picks: readonly number[]; tier: number }) {
+  const lg = leagueFor(career, scenarios, picks, { holdFinal: true })
+  const prev = picks.length > 1 ? leagueFor(career, scenarios, picks.slice(0, -1), { holdFinal: true }).table : undefined
+  const from = roundsAfter(picks.length - 1, scenarios.length)
+  return (
+    <div className="space-y-2 border-t border-white/10 pt-3">
+      <p className="eyebrow">{t(lg.name)} · {t('Matchdays {a} to {b}', { a: from + 1, b: lg.played })}</p>
+      <YourResults league={lg} from={from} to={lg.played} />
+      <LeagueTable league={lg} prev={prev} tier={tier} />
+    </div>
+  )
+}
+
 function Journey({ career }: { career: CareerState }) {
   if (career.history.length === 0) return <p className="text-sm text-white/60">{t('Your story starts now.')}</p>
   return (
@@ -125,6 +257,8 @@ function Journey({ career }: { career: CareerState }) {
             <span dir="ltr" className="text-white/50">{h.age}</span> · {clubById(h.clubId).name}
           </span>
           <span dir="ltr" className="shrink-0 tabular-nums text-white/70">
+            {h.league && <span className="me-2 text-white/50">#{h.league.pos}</span>}
+            {h.stats && <span className="me-2 text-white/50">{h.stats.apps}·{h.stats.goals}⚽·{h.stats.assists}🅰 <span className="text-gold">{h.stats.rating.toFixed(1)}</span></span>}
             {h.trophies.length > 0 && '🏆'.repeat(h.trophies.length) + ' '}+{h.points}
           </span>
         </li>
@@ -167,12 +301,20 @@ export default function Career({
   const [note, setNote] = useState<string | null>(null)
   /** Filter for the nationality grid. */
   const [q, setQ] = useState('')
+  /** The 3D drill being played: a career moment, or training from the modes screen. */
+  const [pitch, setPitch] = useState<Drill | null>(null)
+  const [drillDone, setDrillDone] = useState<DrillResult | null>(null)
+  /** Fixed when a training drill starts, so a re-render never restarts it. */
+  const [trainSeed, setTrainSeed] = useState('training')
+  /** The season's final table and the card as it stood before the season was banked (the numbers then count to their new values). */
+  const [finalLeague, setFinalLeague] = useState<League | null>(null)
+  const [before, setBefore] = useState<CareerState | null>(null)
 
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [phase, i, step])
 
-  const scenarios = useMemo(() => (career && phase === 'play' ? seasonScenarios(career) : []), [career, phase])
+  const scenarios = useMemo(() => (career && (phase === 'play' || phase === 'match') ? seasonScenarios(career) : []), [career, phase])
 
   const begin = (start: CareerState) => {
     const c = withMoney(start)
@@ -181,11 +323,47 @@ export default function Career({
     setI(0)
     setPicks([])
     setChosen(null)
+    setDrillDone(null)
+    setFinalLeague(null)
+    setBefore(null)
     onSave(c)
-    setPhase('play')
+    // every season starts at the coach's tactics board
+    setPhase('tactics')
   }
   const startSetup = (seed: string, setup: Setup, mode: CareerState['mode'], storyId?: string) =>
     begin(startCareer(seed, setup.position, setup.choices, 'harbour-youth', mode, storyId))
+
+  // ---------------------------------------------------------------- training ground
+  if (phase === 'training') {
+    return (
+      <div className="animate-rise space-y-4">
+        <header>
+          <h2 className="eyebrow">{t('Training ground')}</h2>
+          <p className="mt-1 text-lg font-semibold leading-snug">{t('Practise the moments your career will ask of you. Nothing here counts.')}</p>
+        </header>
+        <ul className="space-y-2.5">
+          {DRILLS.map((d) => (
+            <li key={d.id}>
+              <button className="choice flex min-h-16 items-center gap-3 text-start" disabled={!webgl} onClick={() => { setTrainSeed(`training:${Math.random()}`); setPitch(d.id) }}>
+                <span className="text-3xl">{d.emoji}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-bold">{t(d.label)}</span>
+                  <span className="block text-xs font-normal text-white/60">{t(d.blurb)}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        {!webgl && <p className="text-sm text-white/60">{t('3D is not available on this device.')}</p>}
+        <button className={ghostClass} onClick={() => setPhase('home')}>{t('Back')}</button>
+        {pitch && (
+          <Suspense fallback={null}>
+            <PitchGame drill={pitch} skill={TRAINING_SKILL} seed={trainSeed} onDone={() => setPitch(null)} onExit={() => setPitch(null)} />
+          </Suspense>
+        )}
+      </div>
+    )
+  }
 
   // ---------------------------------------------------------------- home
   if (phase === 'home') {
@@ -260,6 +438,7 @@ export default function Career({
             )}
           </section>
         )}
+        <button className={ghostClass} onClick={() => setPhase('training')}>⚽ {t('Training ground: penalties, free kicks, dribbling')}</button>
         <button className={ghostClass} onClick={onSeason}>{t('Play a single season')}</button>
         <button className={ghostClass} onClick={onExit}>{t('Back')}</button>
       </div>
@@ -419,6 +598,63 @@ export default function Career({
   const club = clubById(career.clubId)
 
   // ---------------------------------------------------------------- between seasons
+  // ---------------------------------------------------------------- pre-season: the coach's tactics board
+  if (phase === 'tactics') {
+    const tactic: Tactic = career.tactic ?? defaultTactic(career.position)
+    const club = clubById(career.clubId)
+    return (
+      <div className="animate-rise space-y-4">
+        <p className="text-xs font-semibold uppercase tracking-widest text-white/50">
+          {t('Age {age}', { age: career.age })} · {club.name}
+        </p>
+        <div className="card p-4">
+          <p className="eyebrow">{t('Pre-season')}</p>
+          <p className="mt-1 text-xl font-extrabold">{t('The tactics board')}</p>
+          <p className="mt-1 text-sm text-white/70">{t('The coach asks how you want to play this season in the {league}. The shape and the mentality change every result.', { league: t(divisionName(club.tier)) })}</p>
+        </div>
+        <TacticsBoard position={career.position} tactic={tactic} onChange={(x) => setCareer({ ...career, tactic: x })} />
+        <button
+          className={buttonClass}
+          onClick={() => {
+            const c = { ...career, tactic }
+            setCareer(c)
+            onSave(c)
+            setPhase('play')
+          }}
+        >
+          {t('Kick off the season')}
+        </button>
+      </div>
+    )
+  }
+
+  // ---------------------------------------------------------------- the last matchday, live
+  if (phase === 'match') {
+    const lg = leagueFor(career, scenarios, picks, { holdFinal: true })
+    const input = {
+      seed: career.seed, season: career.season, clubId: career.clubId, position: career.position, tactic: career.tactic ?? defaultTactic(career.position),
+      chunks: meterSteps(career.meters, scenarios, picks), of: scenarios.length,
+    }
+    return (
+      <div className="space-y-4">
+        <p className="text-xs font-semibold uppercase tracking-widest text-white/50">
+          {t(lg.name)} · {t('Matchday {n} of {total}', { n: ROUNDS, total: ROUNDS })} · {t('Position {n}', { n: positionOf(lg.table) })}
+        </p>
+        <LiveMatch
+          input={input}
+          league={lg}
+          position={career.position}
+          onDone={(ht: Style | undefined) => {
+            setBefore({ ...career, meters: live })
+            setFinalLeague(leagueFor(career, scenarios, picks, { halftime: ht }))
+            setCareer(playSeason(career, scenarios, picks, ht))
+            setPhase('between')
+          }}
+        />
+      </div>
+    )
+  }
+
   if (phase === 'between') {
     const last = career.history[career.history.length - 1]
     const forced = mustRetire(career)
@@ -454,8 +690,15 @@ export default function Career({
           <p dir="ltr" className="mt-1 text-3xl font-extrabold text-gold">+{last.points}</p>
           {last.trophies.length > 0 && <p className="mt-1 font-semibold">🏆 {last.trophies.map((x) => t(x)).join(' · ')}</p>}
           <p className="mt-1 text-sm text-white/60">{t('Earned {n}', { n: money(last.money) })}</p>
+          {last.league && (
+            <p className="mt-2 font-semibold">
+              {last.league.pos === 1 ? '🏆 ' : ''}{t('Finished {n} of {total} in the {league}', { n: last.league.pos, total: last.league.of, league: t(last.league.name) })}
+            </p>
+          )}
         </div>
-        <PlayerCard career={career} />
+        {last.league?.pos === 1 && <Confetti />}
+        {finalLeague && <LeagueTable league={finalLeague} tier={clubById(last.clubId).tier} final />}
+        <PlayerCard career={career} before={before ?? undefined} />
         <p className="text-sm font-semibold text-white/70">{t(stageFor(career.age).label)}</p>
         <Tabs career={career} badges={badgesFor(career)} />
         {forced ? (
@@ -514,6 +757,8 @@ export default function Career({
   // ---------------------------------------------------------------- contract talks
   if (phase === 'deal' && neg) {
     return (
+      <div className="space-y-3">
+      <MoneyStrip career={career} boxed />
       <Deal
         career={career}
         neg={neg}
@@ -534,17 +779,38 @@ export default function Career({
           else begin(signed)
         }}
       />
+      </div>
     )
   }
 
   // ---------------------------------------------------------------- money between seasons
-  if (phase === 'invest') return <Invest career={career} onDone={(c) => begin(c)} />
+  if (phase === 'invest')
+    return (
+      <div className="space-y-3">
+        <MoneyStrip career={career} boxed />
+        <Invest career={career} onDone={(c) => begin(c)} />
+      </div>
+    )
 
   // ---------------------------------------------------------------- playing a season
   const s = scenarios[i]
   if (!s) return null
   const done = chosen !== null
   const opt = done ? s.options[chosen] : null
+  const attrs = attributes({ ...career, meters: live })
+  const skill = skillOf(live, club.tier, career.position, s.play ? attrs[DRILL_ATTR[s.play]] : 65)
+  const choose = (n: number) => {
+    setChosen(n)
+    setPicks([...picks, n])
+    setLive(apply(live, s.options[n].effects))
+  }
+  /** A drill's result picks the moment's outcome: the best one for a great result, the worst for a poor one. */
+  const settle = (r: DrillResult) => {
+    setPitch(null)
+    setDrillDone(r)
+    setCareer({ ...career, drills: addDrill(career.drills, r) })
+    choose(outcomeIndex(r))
+  }
   return (
     <div className="space-y-4">
       <p className="text-xs font-semibold uppercase tracking-widest text-white/50">
@@ -552,14 +818,29 @@ export default function Career({
       </p>
       <PlayerCard career={{ ...career, meters: live }} />
       <MeterBars meters={live} delta={done ? opt?.effects : null} />
-      <Scene key={s.id} id={s.scene3d} emoji={s.scene} month={s.month} title={s.title} hue={(i * 61 + 120 + career.age * 7) % 360} />
+      {/* while a drill is open its full-screen pitch is the only 3D drawn: the scene card is taken away meanwhile */}
+      {pitch ? <div className="h-40 min-[400px]:h-52" /> : <Scene key={s.id} id={s.scene3d} emoji={s.scene} month={s.month} title={s.title} hue={(i * 61 + 120 + career.age * 7) % 360} />}
       <p key={'t' + s.id} className="animate-rise text-base leading-relaxed text-white/90">{s.text}</p>
-      <ul className="space-y-2.5">
+      {s.play && !done && (
+        <section className="card space-y-3 p-4">
+          <p className="eyebrow">{DRILLS.find((d) => d.id === s.play)?.emoji} {t(DRILLS.find((d) => d.id === s.play)?.label ?? '')}</p>
+          <p className="text-sm text-white/70">{t(DRILLS.find((d) => d.id === s.play)?.blurb ?? '')} {t('Your form makes your shots truer; a bigger club means a better keeper and smarter defenders.')}</p>
+          <button className={buttonClass} onClick={() => (webgl ? setPitch(s.play!) : settle(autoPlay(s.play!, skill, `${career.seed}:${career.season}:${s.id}`)))}>
+            {webgl ? t('Step onto the pitch') : t('Play it out')}
+          </button>
+        </section>
+      )}
+      {pitch && s.play && (
+        <Suspense fallback={null}>
+          <PitchGame drill={pitch} skill={skill} seed={`${career.seed}:${career.season}:${s.id}`} title={s.title} onDone={(r) => settle(r)} />
+        </Suspense>
+      )}
+      <ul className={`space-y-2.5 ${s.play && !done ? 'hidden' : ''}`}>
         {s.options.map((o, n) => {
           const cls = !done ? 'choice' : n === chosen ? (s.knowledge ? (o.correct ? 'choice choice-correct' : 'choice choice-wrong') : 'choice choice-correct') : o.correct ? 'choice choice-correct' : 'choice choice-dim'
           return (
             <li key={n}>
-              <button disabled={done} className={`${cls} min-h-14 text-start`} onClick={() => { setChosen(n); setPicks([...picks, n]); setLive(apply(live, o.effects)) }}>
+              <button disabled={done} className={`${cls} min-h-14 text-start`} onClick={() => choose(n)}>
                 {o.text}
               </button>
             </li>
@@ -568,21 +849,25 @@ export default function Career({
       </ul>
       {done && opt && (
         <section className="card scroll-mb-6 animate-rise space-y-2 p-4" ref={(el) => el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}>
+          {s.play && drillDone && (
+            <p dir="ltr" className="display text-3xl text-gold">{drillDone.made}/{drillDone.of}</p>
+          )}
           <p className="font-semibold">{opt.result}</p>
           {s.knowledge && <p className="text-sm text-gold">💡 {s.knowledge}</p>}
+          <LeagueUpdate career={career} scenarios={scenarios} picks={picks} tier={club.tier} />
           <button
             className={`${buttonClass} mt-3`}
             onClick={() => {
               if (i + 1 >= scenarios.length) {
-                setCareer(playSeason(career, scenarios, picks))
-                setPhase('between')
+                setPhase('match')
                 return
               }
               setI(i + 1)
               setChosen(null)
+              setDrillDone(null)
             }}
           >
-            {i + 1 >= scenarios.length ? t('See my season') : t('Next')}
+            {i + 1 >= scenarios.length ? t('Final matchday: play it live') : t('Next')}
           </button>
         </section>
       )}
