@@ -1,6 +1,6 @@
 import { t } from '../lib/i18n'
 import { asset } from '../lib/asset'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { type Difficulty, faceCrop, feeTolerance, scoreFace, showPortraitHint } from '../lib/difficulty'
 import { getPlayerImage, getTransfer } from '../lib/data'
 import { feeFromSlider, formatFee, scoreFee, sliderFromFee, SLIDER_MAX, transferLine } from '../lib/transfers'
@@ -151,6 +151,25 @@ export function TransferFace({ question, difficulty, onComplete }: Props) {
   const [stage, setStage] = useState(0)
   const [picked, setPicked] = useState<string | null>(null)
   const [score, setScore] = useState<number | null>(null)
+  const imgRef = useRef<HTMLImageElement>(null)
+
+  // The photo zooms out smoothly (no cuts): the scale glides from the first to the last zoom over the whole
+  // reveal, evenly in log-scale so it feels steady. Only the score steps, once per `stepMs`.
+  useEffect(() => {
+    if (picked !== null) return
+    const total = zooms.length * stepMs
+    const from = Math.log(zooms[0])
+    const to = Math.log(zooms[zooms.length - 1])
+    const start = performance.now()
+    let raf = 0
+    const frame = (now: number) => {
+      const k = Math.min(1, (now - start) / total)
+      if (imgRef.current) imgRef.current.style.transform = `scale(${Math.exp(from + (to - from) * k)})`
+      if (k < 1) raf = requestAnimationFrame(frame)
+    }
+    raf = requestAnimationFrame(frame)
+    return () => cancelAnimationFrame(raf)
+  }, [picked, zooms, stepMs])
 
   useEffect(() => {
     if (picked !== null || stage >= zooms.length - 1) return
@@ -168,24 +187,26 @@ export function TransferFace({ question, difficulty, onComplete }: Props) {
     <div>
       <RoundHeader title={t('Who is this?')}>
         {t('Name the player from the face.')}
-        <p className="text-sm font-normal text-white/60">{t('The photo widens every few seconds. Each step costs points.')}</p>
+        <p className="text-sm font-normal text-white/60">{t('The photo zooms out slowly. The longer you wait, the fewer points.')}</p>
       </RoundHeader>
       <figure className="card mb-4 aspect-square animate-rise overflow-hidden p-0">
         <img
           src={asset(img.file)}
+          ref={imgRef}
           alt={done ? move.player : t('Footballer to identify')}
           className="h-full w-full object-cover"
           style={{
             objectPosition: '50% 12%',
-            transform: `scale(${done ? 1 : zooms[stage]})`,
+            ...(done ? { transform: 'scale(1)' } : {}),
             transformOrigin: '50% 24%',
-            transition: 'transform 0.9s ease-out, filter 0.9s ease-out',
+            transition: done ? 'transform 0.9s ease-out, filter 0.9s ease-out' : 'none',
+            willChange: done ? undefined : 'transform',
             filter: grey && !done ? 'grayscale(1) contrast(1.1)' : undefined,
           }}
         />
       </figure>
       <p className="mb-3 text-center text-xs text-white/50" dir="ltr">
-        {t('Step {n} of {total} (−{penalty} per step)', { n: stage + 1, total: zooms.length, penalty })}
+        {t('Worth {points} points now (−{penalty} every {seconds}s)', { points: scoreFace(true, stage, difficulty), penalty, seconds: stepMs / 1000 })}
       </p>
       <ChoiceList options={options} correct={move.id} picked={picked} onPick={pick} />
       {score !== null && (
