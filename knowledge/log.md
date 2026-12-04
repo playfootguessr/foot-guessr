@@ -2,6 +2,10 @@
 
 ## 2026-12-04
 
+* Career mode: added the money system (contracts, negotiation, transfers and bids, capital and investments, net worth in the score, retirement money report). Updated Career mode and CLAUDE.md.
+
+## 2026-12-04
+
 * Brought the bundle onto `main` as a trimmed set (34 concepts). 24 pages that describe code only present on the unmerged branches (sound, reveal sheet, timing and speed bonus, difficulty, analytics, progress, transfers, several rounds, fonts, app shell, stack, matches data and others) are left out and come back with those branches.
 
 * Added 5 Champions League league-phase matches and the Wikidata cross-check (`npm run verify -- wikidata`).

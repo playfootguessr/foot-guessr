@@ -2,6 +2,7 @@ import { clubById, clubs, creation, reputationStars, withMoney, type CareerState
 import {
   type Asset, type InvestId, type InvestOption, type Negotiation, agentDeal, agentOf, afterAgent, cfg, contractFor, eagerness, investOptions, marketValue, netWorthOf, openDeal, r1, r2,
 } from './career-money'
+import { t } from './i18n'
 import { createRng, hashSeed, shuffle } from './rng'
 import { apply } from './season'
 
@@ -202,3 +203,24 @@ export function moneyReport(state: CareerState): { earned: number; fees: number;
   const s = withMoney(state)
   return { earned: r1(s.money), fees: s.feesPaid!, best: s.bestContract!, netWorth: netWorthOf(s.capital!, s.assets!) }
 }
+
+// ----- Words (translated through t() where they are shown) ------------------------------------------------------------
+
+export const INVEST_TEXT: Record<InvestId, { label: string; blurb: string }> = {
+  coach: { label: 'Personal coach', blurb: 'Sharper form next season.' },
+  pr: { label: 'PR team', blurb: 'The fans warm to you.' },
+  property: { label: 'Property', blurb: 'Slow and safe: a small return every year.' },
+  business: { label: 'Business', blurb: 'A better return, with a little risk.' },
+  venture: { label: 'Risky venture', blurb: 'It could multiply your money or lose almost all of it.' },
+  stake: { label: 'Stake in a former club', blurb: 'A steady return, and the fans love it.' },
+}
+export const ASK_TEXT: Record<'wage' | 'bonus' | 'years' | 'clause', string> = {
+  wage: 'Ask for a higher wage',
+  bonus: 'Ask for a bigger signing bonus',
+  years: 'Ask for a longer deal',
+  clause: 'Ask for a release clause',
+}
+export const ODDS_TEXT = { likely: 'Likely', risky: 'Risky', longshot: 'Long shot' } as const
+
+/** Millions of euros, with two decimals below one million. */
+export const money = (n: number) => t('{n} M€', { n: n < 1 ? n.toFixed(2) : n.toFixed(1) })

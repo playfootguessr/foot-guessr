@@ -2,12 +2,15 @@ import { useEffect, useMemo, useState } from 'react'
 import { copy } from './copy'
 import { asset } from './lib/asset'
 import { MeterBars, Scene } from './Season'
+import { ContractCard, Deal, Invest, MoneyReport } from './CareerMoney'
 import { track } from './lib/analytics'
 import {
   BADGES, type CareerState, type Choices, type CreationOption, addToPantheon, badgesFor, canRetire, careerLink, careerScore, careerShareText,
-  clubById, clubOffers, creation, nationalities, nationalityById, overall, dailySeed, defaultChoices, dreamFulfilled, moveTo, mustRetire, pantheonEntry, playSeason, randomSetup,
+  clubById, creation, nationalities, nationalityById, overall, dailySeed, defaultChoices, dreamFulfilled, mustRetire, netWorth, withMoney, pantheonEntry, playSeason, randomSetup,
   STEPS, STEP_HINT, STEP_TITLE, reputationStars, seasonScenarios, startCareer, stories, storyTarget, stageFor,
 } from './lib/career'
+import type { Negotiation } from './lib/career-money'
+import { agentMove, investChoices, money, moveMenu, refuseSale, requestTransfer, signDeal } from './lib/career-moves'
 import { t } from './lib/i18n'
 import type { Progress } from './lib/progress'
 import { newRoomCode } from './lib/rooms'
@@ -16,12 +19,11 @@ import { buttonClass, ghostClass } from './rounds/shared'
 import { Confetti } from './ui'
 
 type Stats = NonNullable<Progress['careerStats']>
-type Phase = 'home' | 'create' | 'play' | 'between' | 'end'
+type Phase = 'home' | 'create' | 'play' | 'between' | 'deal' | 'invest' | 'end'
 type Setup = { position: string; choices: Choices }
 
 const EMPTY: Stats = { plays: 0, best: 0, badges: [], pantheon: [] }
 const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(5 - n)
-const money = (n: number) => t('{n} M€', { n: n.toFixed(1) })
 const pick = <T,>(l: readonly T[]) => l[Math.floor(Math.random() * l.length)]
 /** A country flag as a bundled image: Windows has no flag emoji, so letters would show instead. */
 function Flag({ id, className = 'h-4 w-6' }: { id: string; className?: string }) {
@@ -92,6 +94,10 @@ function Tabs({ career, badges }: { career: CareerState; badges: string[] }) {
             <span className="text-white/60">{t('Money earned')}</span>
             <span dir="ltr" className="font-semibold">{money(career.money)}</span>
           </p>
+          <p className="flex justify-between text-sm">
+            <span className="text-white/60">{t('Net worth')}</span>
+            <span dir="ltr" className="font-semibold text-gold">{money(netWorth(career))}</span>
+          </p>
         </div>
       )}
       {tab === 'honours' && (
@@ -154,6 +160,11 @@ export default function Career({
   const [newBest, setNewBest] = useState(false)
   /** Meters as the season unfolds: `career.meters` stays at the season's start because `playSeason` replays every pick. */
   const [live, setLive] = useState<Meters>({ form: 50, fans: 50, rep: 50 })
+  /** Contract talks in progress, whether a transfer request was granted this summer, offers that were withdrawn, and a one-line note. */
+  const [neg, setNeg] = useState<Negotiation | null>(null)
+  const [req, setReq] = useState(false)
+  const [gone, setGone] = useState<string[]>([])
+  const [note, setNote] = useState<string | null>(null)
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -161,7 +172,8 @@ export default function Career({
 
   const scenarios = useMemo(() => (career && phase === 'play' ? seasonScenarios(career) : []), [career, phase])
 
-  const begin = (c: CareerState) => {
+  const begin = (start: CareerState) => {
+    const c = withMoney(start)
     setCareer(c)
     setLive(c.meters)
     setI(0)
@@ -335,7 +347,7 @@ export default function Career({
     const url = window.location.origin + window.location.pathname
     const cups = career.history.flatMap((h) => h.trophies)
     const dream = creation.dream.find((d) => d.id === career.choices.dream)
-    const label: Record<string, string> = { seasons: 'Seasons played', trophies: 'Trophies', knowledge: 'Football rules you got right', money: 'Money earned', dream: 'Childhood dream' }
+    const label: Record<string, string> = { seasons: 'Seasons played', trophies: 'Trophies', knowledge: 'Football rules you got right', money: 'Net worth', dream: 'Childhood dream' }
     return (
       <div className="space-y-4">
         {sc.legacy.min >= 3200 && <Confetti count={60} />}
@@ -361,6 +373,7 @@ export default function Career({
             </p>
           ))}
         </section>
+        <MoneyReport career={career} />
         <section className="card space-y-2 p-4">
           <p className="eyebrow">{t('Journey')}</p>
           <Journey career={career} />
@@ -412,7 +425,17 @@ export default function Career({
       onFinished(career, stat)
       setPhase('end')
     }
-    const offers = clubOffers(career)
+    const afterDeal = (c: CareerState) => {
+      setCareer(c)
+      setNeg(null)
+      setReq(false)
+      setGone([])
+      setNote(null)
+      if (investChoices(c).length > 0) setPhase('invest')
+      else begin(c)
+    }
+    const menu = moveMenu(career, req)
+    const options = menu.options.filter((o) => !gone.includes(o.club.id))
     return (
       <div className="animate-rise space-y-4">
         <div className="card p-4 text-center">
@@ -429,35 +452,83 @@ export default function Career({
           <button className={buttonClass} onClick={retire}>{t('Retire')}</button>
         ) : (
           <>
-            <p className="eyebrow">{t('Where next?')}</p>
+            <ContractCard career={career} />
+            <p className="eyebrow">{menu.expired ? t('Your contract is over. Renew, or sign for another club.') : t('Where next?')}</p>
+            {menu.pushed && <p className="text-sm font-semibold text-gold" role="status">{t('Your club accepted a bid and wants you to go.')}</p>}
+            {note && <p className="text-sm font-semibold text-gold" role="status">{t(note)}</p>}
             <ul className="space-y-2.5">
-              {offers.map((c, n) => (
-                <li key={c.id}>
+              {options.map((o) => (
+                <li key={o.kind + o.club.id}>
                   <button
                     className="choice flex min-h-14 items-center justify-between gap-3 text-start"
                     onClick={() => {
-                      const moved = moveTo(career, c.id)
-                      setCareer(moved)
-                      setLive(moved.meters)
-                      setI(0)
-                      setPicks([])
-                      setChosen(null)
-                      onSave(moved)
-                      setPhase('play')
+                      if (o.deal) {
+                        setNeg(o.deal)
+                        setPhase('deal')
+                      } else afterDeal(career)
                     }}
                   >
-                    <span className="font-bold">{c.name}</span>
-                    <span className="text-xs font-normal text-white/60">{n === 0 ? t('Stay') : t('Offer')} · <span dir="ltr" className="text-gold">{stars(c.tier)}</span></span>
+                    <span className="min-w-0">
+                      <span className="block font-bold">{o.kind === 'renew' ? t('Renew with {club}', { club: o.club.name }) : o.club.name}</span>
+                      <span className="block text-xs font-normal text-white/60">
+                        {o.kind === 'stay' ? t('Seasons left: {n}', { n: career.contract?.left ?? 0 }) : o.kind === 'bid' ? t('Bid: {fee}', { fee: money(o.fee) }) : o.kind === 'free' ? t('Free transfer') : t('Renewal')}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-xs font-normal text-white/60">{o.kind === 'stay' ? t('Stay') : t('Offer')} · <span dir="ltr" className="text-gold">{stars(o.club.tier)}</span></span>
                   </button>
                 </li>
               ))}
             </ul>
+            <button className={buttonClass} onClick={() => afterDeal(agentMove(career, req).state)}>{t('Let my agent decide')}</button>
+            {menu.pushed && <button className={ghostClass} onClick={() => afterDeal(refuseSale(career))}>{t('Refuse the sale')}</button>}
+            {!menu.expired && !req && !note && (
+              <button
+                className={ghostClass}
+                onClick={() => {
+                  const r = requestTransfer(career)
+                  setCareer(r.state)
+                  setReq(r.granted)
+                  setNote(r.granted ? 'Request granted. Clubs are calling.' : 'Request refused. The dressing room is cold.')
+                }}
+              >
+                {t('Ask to leave')}
+              </button>
+            )}
             {canRetire(career) && <button className={ghostClass} onClick={retire}>{t('Hang up the boots')}</button>}
           </>
         )}
       </div>
     )
   }
+
+  // ---------------------------------------------------------------- contract talks
+  if (phase === 'deal' && neg) {
+    return (
+      <Deal
+        career={career}
+        neg={neg}
+        onChange={setNeg}
+        onBack={() => {
+          setGone(neg.status === 'withdrawn' ? [...gone, neg.clubId] : gone)
+          setNeg(null)
+          setPhase('between')
+        }}
+        onSign={(n) => {
+          const signed = signDeal(career, n)
+          setCareer(signed)
+          setNeg(null)
+          setReq(false)
+          setGone([])
+          setNote(null)
+          if (investChoices(signed).length > 0) setPhase('invest')
+          else begin(signed)
+        }}
+      />
+    )
+  }
+
+  // ---------------------------------------------------------------- money between seasons
+  if (phase === 'invest') return <Invest career={career} onDone={(c) => begin(c)} />
 
   // ---------------------------------------------------------------- playing a season
   const s = scenarios[i]

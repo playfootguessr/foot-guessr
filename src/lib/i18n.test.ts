@@ -8,6 +8,7 @@ import { numberTarget } from './numberTarget'
 import { matches } from './data'
 import { BADGES, nationalities, STEP_HINT, STEP_TITLE, creation, legacies, stages } from './career'
 import { ROUND_LABELS } from './practice'
+import { ASK_TEXT, INVEST_TEXT, ODDS_TEXT } from './career-moves'
 
 const files = (dir: string): string[] =>
   readdirSync(dir).flatMap((name) => {
@@ -30,6 +31,8 @@ const listed = [
   ...stages.map((x) => x.label), ...[...creation.origin, ...creation.youth, ...creation.entourage, ...creation.dream].flatMap((o) => [o.label, o.blurb]),
   ...new Set(nationalities.map((n) => n.region)), 'Overall', 'Carries you', 'Costs you',
   'League title', 'Continental cup', 'Stats', 'Honours', 'Seasons played', 'Trophies', 'Football rules you got right', 'Money earned', 'Childhood dream',
+  ...Object.values(INVEST_TEXT).flatMap((x) => [x.label, x.blurb]), ...Object.values(ASK_TEXT), ...Object.values(ODDS_TEXT),
+  'They agreed.', 'They counter with a small wage rise.', 'They walked away. The offer is withdrawn.', 'Request granted. Clubs are calling.', 'Request refused. The dressing room is cold.', 'Net worth',
   'Perfect!', 'Great!', 'Not bad', 'Close-ish', 'Unlucky', 'goalkeeper', 'defender', 'midfielder', 'forward',
 ]
 const placeholders = (s: string) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort()
