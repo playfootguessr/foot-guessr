@@ -87,7 +87,7 @@ describe('career scoring', () => {
   })
   it('money cannot buy a legend', () => {
     const s = play('z', (_n, _r, b) => b)
-    const rich = careerScore({ ...s, money: 1e6 })
+    const rich = careerScore({ ...s, capital: 1e6 })
     expect(rich.lines.find((l) => l.key === 'money')!.points).toBe(300)
   })
   it('share text carries age range, legacy and score', () => {

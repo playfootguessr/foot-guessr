@@ -1,6 +1,7 @@
 import data from '../data/career.json'
 import { apply, positions, type Effects, type Meters } from './season'
 import { createRng, hashSeed, shuffle } from './rng'
+import { type Asset, type Contract, agentOf, cfg as moneyCfg, contractFor, growAssets, netWorthOf, r1, savedFrom } from './career-money'
 
 export type CareerOption = { text: string; effects: Effects; result: string; correct?: boolean; /** Money in millions of euros. */ money?: number }
 export type CareerScenario = { id: string; stages: string[]; month: string; scene: string; /** Id of a 3D scene in src/season3d, when there is one. */ scene3d?: string; title: string; text: string; knowledge?: string; options: CareerOption[] }
@@ -50,6 +51,14 @@ export type CareerState = {
   used: string[]
   knowledge: number
   history: SeasonRecord[]
+  /** Money layer (see career-money.ts). Careers saved before it existed have none of these: `withMoney` fills them in. */
+  contract?: Contract
+  /** Cash in hand, millions of euros: what is left of the pay after the agent's cut and living costs. */
+  capital?: number
+  assets?: Asset[]
+  /** Transfer fees paid for you, millions of euros. */
+  feesPaid?: number
+  bestContract?: { clubId: string; wage: number }
 }
 
 export const clubById = (id: string): Club => clubs.find((c) => c.id === id) ?? clubs[0]
@@ -70,14 +79,46 @@ export function randomSetup(seed: string): { position: string; choices: Choices 
   }
 }
 
+/** The player as the money rules see them. */
+const profileOf = (s: CareerState) => ({ rep: s.meters.rep, form: s.meters.form, age: s.age, potential: s.potential })
+const wageMultOf = (s: CareerState) => pick(creation.entourage, s.choices.entourage).wageMult ?? 1
+
+/** The club's standard offer with no signing bonus: used when a contract is missing or has run out and the player made no choice. */
+const autoContract = (s: CareerState): Contract =>
+  contractFor(profileOf(s), clubById(s.clubId), 'auto', wageMultOf(s), createRng(hashSeed(`${s.seed}:auto:${s.season}:${s.clubId}`)))
+
+/**
+ * Fills in the money layer with sensible defaults, so careers saved before contracts existed (and moves made with `moveTo`) keep working:
+ * a contract that does not match the club is replaced by that club's standard offer; cash starts at 60% of the old earnings.
+ * A contract with no seasons left is kept as it is: it is the player's cue to renew or move.
+ */
+export function withMoney(state: CareerState): CareerState {
+  const num = (n: unknown, d: number) => (typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : d)
+  const c = state.contract
+  const valid = !!c && c.clubId === state.clubId && Number.isFinite(c.wage) && c.wage >= 0 && Number.isFinite(c.left) && c.left >= 0
+  const contract = valid ? c! : autoContract(state)
+  const best = state.bestContract && Number.isFinite(state.bestContract.wage) ? state.bestContract : { clubId: contract.clubId, wage: contract.wage }
+  return {
+    ...state,
+    contract,
+    capital: num(state.capital, r1(num(state.money, 0) * 0.6)),
+    assets: Array.isArray(state.assets) ? state.assets.filter((a) => a && Number.isFinite(a.value) && a.value >= 0) : [],
+    feesPaid: num(state.feesPaid, 0),
+    bestContract: contract.wage > best.wage ? { clubId: contract.clubId, wage: contract.wage } : best,
+  }
+}
+
+/** Cash plus what the investments are worth. Careers saved before the money layer use 60% of their earnings. */
+export const netWorth = (state: CareerState): number => (state.capital === undefined ? r1(state.money * 0.6) : netWorthOf(state.capital, state.assets ?? []))
+
 export function startCareer(seed: string, positionId: string, choices: Choices = defaultChoices(), clubId = 'harbour-youth', mode: CareerState['mode'] = 'free', storyId?: string): CareerState {
   const pos = positions.find((p) => p.id === positionId) ?? positions[0]
   const rng = createRng(hashSeed(`${seed}:potential`))
   const meters = [pick(creation.origin, choices.origin), pick(creation.youth, choices.youth), pick(creation.entourage, choices.entourage)].reduce((m, o) => apply(m, o.effects), { ...pos.start })
-  return {
+  return withMoney({
     seed, position: pos.id, choices, mode, storyId, peakRep: meters.rep, potential: 1 + Math.floor(rng() * 5), age: startAge, season: 1, clubId,
-    meters, money: 0, used: [], knowledge: 0, history: [],
-  }
+    meters, money: 0, used: [], knowledge: 0, history: [], capital: 0, assets: [], feesPaid: 0,
+  })
 }
 
 /** The season's scenarios: right life stage, unseen first, chosen by the career seed so a replay or a friend gets the same ones. */
@@ -93,20 +134,24 @@ export function seasonScenarios(state: CareerState): CareerScenario[] {
 export type SeasonOutcome = { points: number; trophies: string[]; money: number }
 
 /** What a season is worth, from its final meters and the club's level. */
-export function seasonOutcome(meters: Meters, club: Club, extraMoney = 0, wageMult = 1): SeasonOutcome {
+export function seasonOutcome(meters: Meters, club: Club, extraMoney = 0, wageMult = 1, wage?: number): SeasonOutcome {
   const total = meters.form + meters.fans + meters.rep
   const points = Math.round(Math.max(0, total - 90) * (1 + (club.tier - 1) * 0.3) * 0.3)
   const trophies: string[] = []
   if (club.tier >= 3 && total >= 235) trophies.push('League title')
   if (club.tier >= 4 && total >= 262) trophies.push('Continental cup')
-  const money = Math.round((club.wage * (1 + meters.rep / 50) * wageMult + extraMoney) * 10) / 10
+  const money = Math.round(((wage ?? club.wage * (1 + meters.rep / 50) * wageMult) + extraMoney) * 100) / 100
   return { points, trophies, money }
 }
 
 const regress = (n: number) => Math.round(50 + (n - 50) * 0.6)
 
 /** Play one season: apply the picks, bank the outcome, age the player and ease the meters back towards 50. */
-export function playSeason(state: CareerState, scenarios: readonly CareerScenario[], picks: readonly number[]): CareerState {
+export function playSeason(input: CareerState, scenarios: readonly CareerScenario[], picks: readonly number[]): CareerState {
+  const checked = withMoney(input)
+  // No contract left and no choice made (a move with `moveTo`, an old save): the club's standard offer.
+  const state = checked.contract!.left <= 0 ? { ...checked, contract: autoContract(checked) } : checked
+  const contract = state.contract!
   let meters = state.meters
   let extra = 0
   let knowledge = 0
@@ -118,13 +163,16 @@ export function playSeason(state: CareerState, scenarios: readonly CareerScenari
     if (s.knowledge && o.correct) knowledge++
   })
   const club = clubById(state.clubId)
-  const out = seasonOutcome(meters, club, extra, pick(creation.entourage, state.choices.entourage).wageMult ?? 1)
+  const out = seasonOutcome(meters, club, extra, 1, contract.wage)
   const growth = state.age < 24 ? state.potential - 3 : 0
   return {
     ...state,
     age: state.age + 1,
     season: state.season + 1,
-    money: Math.round((state.money + out.money) * 10) / 10,
+    money: Math.round((state.money + out.money) * 100) / 100,
+    contract: { ...contract, left: contract.left - 1 },
+    capital: Math.round((state.capital! + savedFrom(out.money, agentOf(state.choices.entourage).cut)) * 100) / 100,
+    assets: growAssets(state.assets!, state.seed, state.season),
     used: [...state.used, ...scenarios.map((s) => s.id)],
     knowledge: state.knowledge + knowledge,
     peakRep: Math.max(state.peakRep, meters.rep),
@@ -157,14 +205,14 @@ export function dreamFulfilled(state: CareerState): boolean {
 }
 export type CareerScore = { lines: ScoreLine[]; total: number; legacy: Legacy }
 
-/** Final score, line by line. Trophies are the big prizes; money is capped so it cannot buy a legend. */
+/** Final score, line by line. Trophies are the big prizes; net worth is capped so money cannot buy a legend. */
 export function careerScore(state: CareerState): CareerScore {
   const trophies = state.history.flatMap((h) => h.trophies)
   const lines: ScoreLine[] = [
     { key: 'seasons', points: state.history.reduce((n, h) => n + h.points, 0) },
     { key: 'trophies', points: trophies.reduce((n, t) => n + (t === 'Continental cup' ? 200 : 100), 0) },
     { key: 'knowledge', points: state.knowledge * 40 },
-    { key: 'money', points: Math.min(300, Math.round(state.money / 2)) },
+    { key: 'money', points: Math.min(moneyCfg.scoreCap, Math.round(netWorth(state) / moneyCfg.perPoint)) },
     { key: 'dream', points: dreamFulfilled(state) ? dreamBonus : -dreamPenalty },
   ]
   const total = Math.max(0, lines.reduce((n, l) => n + l.points, 0))
