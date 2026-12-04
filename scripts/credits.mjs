@@ -6,6 +6,9 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const photos = [...read('src/data/images.json'), ...read('src/data/player-images.json')]
 const unique = [...new Map(photos.map((p) => [p.file, p])).values()]
 
+/** Every name passed to track() in src; a test (src/lib/privacy.test.ts) checks this list is complete. */
+export const EVENTS = ['daily-finished', 'returning-finished', 'share-clicked', 'challenge-clicked', 'challenge-opened', 'room-finished', 'transfers-finished', 'transfers-shared', 'season-finished', 'season-shared', 'career-finished', 'career-shared']
+
 const items = unique
   .map((p) => `<li><a href="${esc(p.sourceUrl)}" rel="noreferrer">${esc(p.player ?? p.caption ?? p.file.split('/').pop())}</a> · ${esc(p.author)} · ${esc(p.license)}</li>`)
   .join('\n')
@@ -27,7 +30,8 @@ a{color:#ec6a63}li{margin-bottom:6px;font-size:14px;overflow-wrap:anywhere}
 <p><a href="./">&larr; Back to the game</a></p>
 <h1>Privacy</h1>
 <p>Football Guessr has no accounts and no ads, and sets no cookies. We do not store anything that identifies you.</p>
-<p>We count visits with <a href="https://www.goatcounter.com/help/privacy" rel="noreferrer">GoatCounter</a>, which uses no cookies. It records the page visited, the referring site, browser and system type, screen size and approximate country. We also count how often these happen: a game finished (and whether it was on a later day than the first, a yes or no with no identifier), a share or challenge button pressed, a challenge link opened, and a friends room created, joined or finished (never the room code), and a career finished or shared (never its seed, choices or score). Your answers and scores are not sent.</p>
+<p>We count visits with <a href="https://www.goatcounter.com/help/privacy" rel="noreferrer">GoatCounter</a>, which uses no cookies. It records the page visited, the referring site, browser and system type, screen size and approximate country. We also count how often these happen: a game finished (daily, Transfers, friends room, season story or career; and whether a daily was on a later day than the first, a yes or no with no identifier), a share or challenge button pressed, and a challenge link opened (never a room code, seed, choice or score). Your answers and scores are not sent. </p>
+<p>The exact event names we count: ${EVENTS.join(', ')}.</p>
 <p>Your daily results, streak, finished lessons, language choice and sound setting are saved only in your own browser (local storage). Clearing your browser data removes them. A challenge link carries only a puzzle number and a score.</p>
 <p>Other services receive your IP address when your browser loads files from them: GitHub Pages (hosts the game), GoatCounter (visit counts) and OpenStreetMap (map tiles in the map round). Their own privacy policies apply.</p>
 <h1>Typefaces</h1>
