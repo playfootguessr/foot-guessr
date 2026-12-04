@@ -40,7 +40,7 @@ export default function GuessNumber({ matches, onComplete }: RoundProps) {
           aria-label={t('Your guess')}
           onChange={(e) => setGuess(Number(e.target.value))}
         />
-        <div className="mt-2 flex justify-between text-xs text-white/40">
+        <div className="mt-2 flex justify-between text-xs text-white/65">
           <span>{fmt(target.min)}</span>
           <span>{fmt(target.max)}</span>
         </div>

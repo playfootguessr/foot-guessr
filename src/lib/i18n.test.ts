@@ -25,6 +25,7 @@ const listed = [
   ...Object.values(ROUND_LABELS),
   ...DIFFICULTIES.flatMap((d) => [d.label, d.blurb]),
   ...matches.flatMap((m) => [numberTarget(m, () => 0)?.prompt, numberTarget(m, () => 0.99)?.prompt].filter((p) => p !== undefined)),
+  'Rookie', 'Pundit', 'Legend',
   ...Object.values(STEP_TITLE), ...Object.values(STEP_HINT), ...BADGES.map((b) => b.label), ...legacies.flatMap((l) => [l.label, l.text]),
   ...stages.map((x) => x.label), ...[...creation.origin, ...creation.youth, ...creation.entourage, ...creation.dream].flatMap((o) => [o.label, o.blurb]),
   ...new Set(nationalities.map((n) => n.region)), 'Overall', 'Carries you', 'Costs you',

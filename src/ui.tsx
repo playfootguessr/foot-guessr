@@ -19,6 +19,9 @@ export function CountUp({ to, ms = 900, className }: { to: number; ms?: number; 
   return <span className={className}>{value.toLocaleString('en-US')}</span>
 }
 
+/** True when the player asked their system for less motion. */
+export const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
 const COLORS = ['#db5049', '#22c55e', '#fbbf24', '#38bdf8', '#f8fafc', '#a78bfa']
 
 /** One-shot falling confetti. Deterministic layout (no Math.random in render). */

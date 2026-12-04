@@ -39,7 +39,7 @@ describe('share text', () => {
 
 describe('practice', () => {
   it('groups European Cup and Champions League together', () => {
-    expect(competitionGroups(matches)).toHaveLength(10)
+    expect(competitionGroups(matches)).toHaveLength(13)
     expect(competitionGroup(matches.find((m) => m.competition === 'European Cup')!)).toBe(
       competitionGroup(matches.find((m) => m.competition === 'UEFA Champions League')!),
     )

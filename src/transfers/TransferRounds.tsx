@@ -60,7 +60,7 @@ export function TransferFee({ question, difficulty, onComplete }: Props) {
           aria-label={t('Your guess')}
           onChange={(e) => setPos(Number(e.target.value))}
         />
-        <div className="mt-2 flex justify-between text-xs text-white/40">
+        <div className="mt-2 flex justify-between text-xs text-white/65">
           <span>€0</span>
           <span>€250m</span>
         </div>
