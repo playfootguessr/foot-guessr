@@ -15,3 +15,11 @@ Cross-cutting modules: picker, rooms, progress, analytics, i18n, timer and more.
 * [Season mode (One season)](season-mode.md) - Fictional one-season career story with 10 moments and 7 endings.
 * [Season 3D scenes](season-3d.md) - Seventeen animated three.js scenes, a bundled CC0 figure and the measured placement rules.
 * [Career mode](career-mode.md) - Multi-season fictional career built on the One season engine.
+* [Analytics (GoatCounter)](analytics.md) - track() sends only an event name.
+* [Difficulty levels](difficulty.md) - Easy, normal, hard: pool, fee tolerance, photo hints, face crop.
+* [Progress and localStorage](progress-storage.md) - The only persistence: daily results, streak, learned lessons, language, sound.
+* [Reveal bottom sheet](reveal-sheet.md) - The shared answer reveal used by every round.
+* [Sound and vibration feedback](sound-feedback.md) - Optional tones and haptics on lock-in.
+* [Timer UI](timer-ui.md) - TimedRound and the countdown bar.
+* [Timing and speed bonus](timing-and-speed-bonus.md) - Seconds per round type and the bonus formula.
+* [Transfers mode](transfers-mode.md) - A separate 5-round game, not daily and not saved.

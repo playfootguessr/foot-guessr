@@ -382,20 +382,19 @@ export default function App() {
             onClick={() => setView('practice')}
           />
           <ModeCard
-            title={t('Transfers')}
-            subtitle={t('Fees, clubs and big-money moves')}
-            collage={banner}
-            delay={280}
-            badge={t('NEW')}
-            onClick={() => setView('transfers')}
-          />
-          <ModeCard
             title={t('Learn')}
             subtitle={t('New to football? {done} of {all} lessons done', { done: learned.length, all: lessons.length })}
             image={learnImage}
-            delay={380}
+            delay={280}
             badge={learned.length === 0 ? t('START HERE') : undefined}
             onClick={() => setView('learn')}
+          />
+          <ModeCard
+            title={t('Transfers')}
+            subtitle={t('Fees, clubs and big-money moves')}
+            collage={banner}
+            delay={380}
+            onClick={() => setView('transfers')}
           />
           </div>
         </div>

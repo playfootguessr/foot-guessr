@@ -7,3 +7,4 @@ Schemas of the bundled JSON data files.
 * [Schema: transfers.json](transfers-json.md) - One entry per transfer.
 * [Schema: clubs.json](clubs-json.md) - Map of club name to league.
 * [Schema: lessons.json](lessons-json.md) - Learn mode lessons.
+* [Schema: matches.json](matches-json.md) - One entry per match.

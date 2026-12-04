@@ -22,3 +22,4 @@ generated:
 ## Not verified
 
 The doc comment above `pickDaily` says "at most two photo rounds" but the constant is 3; CLAUDE.md also says 3.
+* Score mix: `SCORE_TYPES` (who-scored, guess-score, which-final, lineup-reveal, guess-number) must make up at least `MIN_SCORE_ROUNDS = 3` of the 5 rounds, otherwise the draw is rejected and redrawn. Transfers never appear in Daily. A 60-day unit test proves it.
