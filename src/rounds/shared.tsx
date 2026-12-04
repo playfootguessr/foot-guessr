@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useRef } from 'react'
 import { useRoundTimer } from '../timer'
 import type { Match, MatchImage } from '../types'
 import { Confetti, CountUp, scoreColor, verdict } from '../ui'
+import { lockInFeedback } from '../lib/feedback'
 
 export const matchTitle = (m: Match) => ltr(`${m.home} v ${m.away}`)
 
@@ -78,7 +79,10 @@ export function Reveal({
   const color = scoreColor(score)
   const timer = useRoundTimer()
   const lock = timer?.lock
-  useEffect(() => lock?.(score), [lock, score])
+  useEffect(() => {
+    lock?.(score)
+    lockInFeedback(score)
+  }, [lock, score])
   const bonus = timer?.locked?.bonus
   const box = useRef<HTMLElement>(null)
   // Bring the result into view after answering, so nobody has to hunt for it below the fold
@@ -87,7 +91,7 @@ export function Reveal({
     box.current?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' })
   }, [])
   return (
-    <section ref={box} className="card mt-6 scroll-mb-6 animate-rise space-y-3 p-4">
+    <section ref={box} className={`card mt-6 scroll-mb-6 space-y-3 p-4 ${score === 0 ? 'animate-shake' : 'animate-rise'}`}>
       {score >= 900 && <Confetti />}
       <div className="flex items-end justify-between">
         <p dir="ltr" className="text-4xl font-extrabold leading-none" style={{ color }}>
