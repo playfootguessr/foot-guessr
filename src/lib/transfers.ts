@@ -1,5 +1,6 @@
 import type { Transfer, TransferQuestion, TransferRoundType } from '../types'
 import { shuffle } from './rng'
+import { leagueOf, transferLeagues } from './leagues'
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 
@@ -38,21 +39,40 @@ export const CLUB_POOL = [
   'Aston Villa',
   'Al-Nassr',
   'Al-Hilal',
+  'Al-Ittihad',
+  'Al-Qadsiah',
+  'Al-Ahli',
 ]
 
 export const transferLine = (t: Transfer) =>
   `${t.from} → ${t.to}, ${t.year} · ${t.fee === null ? 'free transfer' : formatFee(t.fee)}`
 
+/**
+ * Wrong clubs that could really have signed the player: two from the buying club's league (so the
+ * league is no clue), one from elsewhere, never the club he left.
+ */
 export function clubOptions(t: Transfer, rng: () => number): string[] {
-  const wrong = shuffle(CLUB_POOL.filter((c) => c !== t.to && c !== t.from), rng).slice(0, 3)
+  const others = shuffle(CLUB_POOL.filter((c) => c !== t.to && c !== t.from), rng)
+  const league = leagueOf(t.to)
+  const same = league ? others.filter((c) => leagueOf(c) === league) : []
+  const rest = others.filter((c) => !same.includes(c))
+  const wrong = [...same.slice(0, 2), ...rest].slice(0, 3)
   return shuffle([t.to, ...wrong], rng)
 }
 
-/** Distractor players: different person, same position first. */
+/**
+ * Distractor players that look like real alternatives: same position, same league as either club,
+ * and a move from a similar year, so neither the role nor the clubs give the answer away.
+ */
 export function playerOptions(t: Transfer, pool: readonly Transfer[], rng: () => number): string[] {
-  const others = shuffle(pool.filter((o) => o.player !== t.player), rng)
+  const mine = new Set(transferLeagues(t))
+  const similarity = (o: Transfer) =>
+    (o.position === t.position ? 3 : 0) +
+    (transferLeagues(o).some((l) => mine.has(l)) ? 2 : 0) +
+    Math.max(0, 2 - Math.abs(o.year - t.year) / 3)
+  const ranked = shuffle(pool.filter((o) => o.player !== t.player), rng).sort((a, b) => similarity(b) - similarity(a))
   const picked: Transfer[] = []
-  for (const o of [...others.filter((o) => o.position === t.position), ...others.filter((o) => o.position !== t.position)]) {
+  for (const o of ranked) {
     if (picked.length === 3) break
     if (!picked.some((p) => p.player === o.player)) picked.push(o)
   }

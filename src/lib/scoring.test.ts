@@ -48,7 +48,7 @@ describe('scoreGuessScore', () => {
 
 describe('scoreNumber', () => {
   it('exact', () => expect(scoreNumber(100, 100)).toBe(1000))
-  it('25% off with 50% tolerance', () => expect(scoreNumber(75, 100)).toBe(500))
+  it('25% off with 35% tolerance', () => expect(scoreNumber(75, 100)).toBe(286))
   it('floors at 0', () => expect(scoreNumber(500, 100)).toBe(0))
 })
 
