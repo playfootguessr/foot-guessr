@@ -126,7 +126,7 @@ describe('creation, dreams and extras', () => {
     const base = startCareer('b', 'striker')
     expect(badgesFor(base)).toEqual([])
     const rec = (clubId: string, trophies: string[] = []) => ({ season: 1, age: 20, clubId, points: 0, trophies, money: 0 })
-    const s = { ...base, history: [rec('redhill', ['League title', 'Continental cup']), rec('imperial'), rec('oakfield'), rec('northgate'), rec('dynamo-azul')], knowledge: 2 }
+    const s = { ...base, history: [rec('redhill', ['League title', 'Continental cup']), rec('imperial'), rec('oakfield'), rec('northgate'), rec('dynamo-azul')], knowledge: careerScenarios.filter((x) => x.knowledge).length }
     expect(badgesFor(s)).toEqual(expect.arrayContaining(['champion', 'continental', 'globetrotter', 'rule-master']))
     const loyal = { ...base, history: Array.from({ length: 14 }, () => rec('oakfield')) }
     expect(badgesFor(loyal)).toContain('one-club')

@@ -1444,6 +1444,908 @@
           "money": 3
         }
       ]
+    },
+    {
+      "id": "c-youth-boots",
+      "stages": [
+        "youth"
+      ],
+      "month": "August",
+      "scene": "👟",
+      "title": "Hand-me-down boots",
+      "text": "Your old boots are split at the toe. Your parents can only afford one pair this season: cheap and new, or second-hand and broken in.",
+      "options": [
+        {
+          "text": "Take the second-hand pair and break them in",
+          "effects": {
+            "form": 3,
+            "fans": 0,
+            "rep": 3
+          },
+          "result": "A few blisters, but you are playing in the first week."
+        },
+        {
+          "text": "Ask the academy shop for a loan",
+          "effects": {
+            "form": 1,
+            "fans": 2,
+            "rep": -3
+          },
+          "result": "You get a pair, and a polite reminder that nothing is free."
+        }
+      ],
+      "scene3d": "preseason"
+    },
+    {
+      "id": "c-youth-homesick",
+      "stages": [
+        "youth"
+      ],
+      "month": "October",
+      "scene": "🏠",
+      "title": "Homesick",
+      "text": "The academy is three hours from home and you miss your family badly. Training is suffering.",
+      "options": [
+        {
+          "text": "Call home every night and push through",
+          "effects": {
+            "form": 2,
+            "fans": 0,
+            "rep": 4
+          },
+          "result": "It gets easier. The coaches notice your resilience."
+        },
+        {
+          "text": "Ask to spend a weekend at home",
+          "effects": {
+            "form": 4,
+            "fans": 0,
+            "rep": -2
+          },
+          "result": "You come back fresh, though a coach grumbles about the missed session."
+        },
+        {
+          "text": "Keep quiet and stay in your room",
+          "effects": {
+            "form": -6,
+            "fans": 0,
+            "rep": -3
+          },
+          "result": "Your form dips and nobody knows why."
+        }
+      ],
+      "scene3d": "family-home"
+    },
+    {
+      "id": "c-youth-rival-keeper",
+      "stages": [
+        "youth"
+      ],
+      "month": "January",
+      "scene": "🧤",
+      "title": "The goalkeeper next door",
+      "text": "An academy goalkeeper your age keeps stopping your shots in training and laughing about it. You want to answer.",
+      "options": [
+        {
+          "text": "Stay behind and practise your finishing",
+          "effects": {
+            "form": 6,
+            "fans": 0,
+            "rep": 2
+          },
+          "result": "By March you beat him three times out of five."
+        },
+        {
+          "text": "Trash-talk him back",
+          "effects": {
+            "form": -2,
+            "fans": 6,
+            "rep": -4
+          },
+          "result": "The other kids love it. The coaches do not."
+        }
+      ],
+      "scene3d": "preseason"
+    },
+    {
+      "id": "c-youth-throwin",
+      "stages": [
+        "youth",
+        "rising"
+      ],
+      "month": "March",
+      "scene": "🤾",
+      "title": "Throw-in trouble",
+      "knowledge": "Football rule: a goal cannot be scored directly from a throw-in.",
+      "text": "You take a long throw-in and hurl the ball all the way past the keeper into the net. Your teammates celebrate, but what does the referee do?",
+      "options": [
+        {
+          "text": "The goal does not count: a goal kick is given",
+          "correct": true,
+          "effects": {
+            "form": 2,
+            "fans": 0,
+            "rep": 5
+          },
+          "result": "Correct: you cannot score directly from a throw-in, so play restarts with a goal kick."
+        },
+        {
+          "text": "The goal counts, it was a clever idea",
+          "effects": {
+            "form": -3,
+            "fans": 0,
+            "rep": -3
+          },
+          "result": "No: a goal scored directly from a throw-in is disallowed."
+        },
+        {
+          "text": "A free kick for the other team",
+          "effects": {
+            "form": -3,
+            "fans": 0,
+            "rep": -3
+          },
+          "result": "Not that either. The restart is a goal kick."
+        }
+      ],
+      "scene3d": "penalty"
+    },
+    {
+      "id": "c-youth-scout-video",
+      "stages": [
+        "youth"
+      ],
+      "month": "May",
+      "scene": "🎥",
+      "title": "The highlight video",
+      "text": "A friend offers to film your best moments and send them to clubs. Your coach warns you not to chase attention too early.",
+      "options": [
+        {
+          "text": "Send the video anyway",
+          "effects": {
+            "form": -1,
+            "fans": 6,
+            "rep": 2
+          },
+          "result": "A small club answers. It is a start, and you are talking about yourself a lot."
+        },
+        {
+          "text": "Wait and let your games speak",
+          "effects": {
+            "form": 4,
+            "fans": 0,
+            "rep": 4
+          },
+          "result": "A scout who watched you for a month writes a strong report."
+        }
+      ],
+      "scene3d": "offer"
+    },
+    {
+      "id": "c-youth-captain-cup",
+      "stages": [
+        "youth"
+      ],
+      "month": "June",
+      "scene": "🏆",
+      "title": "The academy cup",
+      "text": "Your age group reaches the academy cup final. The coach names you substitute, and you think you deserved to start.",
+      "options": [
+        {
+          "text": "Accept it and cheer from the bench",
+          "effects": {
+            "form": 0,
+            "fans": 2,
+            "rep": 6
+          },
+          "result": "Your teammates remember how you handled it. You come on and set up the winner."
+        },
+        {
+          "text": "Sulk until you are told you will play",
+          "effects": {
+            "form": -4,
+            "fans": -2,
+            "rep": -6
+          },
+          "result": "The coach hears about it before the final."
+        }
+      ],
+      "scene3d": "final"
+    },
+    {
+      "id": "c-rising-fan-letter",
+      "stages": [
+        "rising"
+      ],
+      "month": "December",
+      "scene": "✉️",
+      "title": "A letter from a young fan",
+      "text": "A ten-year-old writes that you are his hero and asks you to come to his school.",
+      "options": [
+        {
+          "text": "Visit the school and sign shirts",
+          "effects": {
+            "form": 0,
+            "fans": 10,
+            "rep": 2
+          },
+          "result": "The children shout your name for weeks."
+        },
+        {
+          "text": "Reply with a signed card",
+          "effects": {
+            "form": 0,
+            "fans": 4,
+            "rep": 1
+          },
+          "result": "A short, kind reply. He frames it."
+        },
+        {
+          "text": "Skip it, you have a match",
+          "effects": {
+            "form": 3,
+            "fans": -4,
+            "rep": -1
+          },
+          "result": "You rest your legs. The letter stays unanswered."
+        }
+      ],
+      "scene3d": "charity-visit"
+    },
+    {
+      "id": "c-rising-position",
+      "stages": [
+        "rising"
+      ],
+      "month": "September",
+      "scene": "🔁",
+      "title": "A new position",
+      "text": "The coach wants to try you in a different role, where the team is short of options. It could improve you or waste a season.",
+      "options": [
+        {
+          "text": "Say yes and learn the role",
+          "effects": {
+            "form": 4,
+            "fans": 0,
+            "rep": 6
+          },
+          "money": 0.3,
+          "result": "It is awkward at first, then you start to see the game differently."
+        },
+        {
+          "text": "Insist on your own position",
+          "effects": {
+            "form": 1,
+            "fans": 0,
+            "rep": -4
+          },
+          "result": "The coach says nothing, but someone else gets the shirt."
+        }
+      ],
+      "scene3d": "preseason"
+    },
+    {
+      "id": "c-rising-agent-gift",
+      "stages": [
+        "rising",
+        "prime"
+      ],
+      "month": "July",
+      "scene": "🎁",
+      "title": "An agent’s gift",
+      "text": "A stranger who says he is an agent gives you an expensive watch \"as a welcome\". He wants a meeting next week.",
+      "options": [
+        {
+          "text": "Return the gift politely",
+          "effects": {
+            "form": 2,
+            "fans": 0,
+            "rep": 6
+          },
+          "result": "The club’s staff are impressed by the way you handled it."
+        },
+        {
+          "text": "Keep it and take the meeting",
+          "effects": {
+            "form": 0,
+            "fans": -2,
+            "rep": -6
+          },
+          "money": 0.4,
+          "result": "The gift is gossip within a week."
+        }
+      ],
+      "scene3d": "offer"
+    },
+    {
+      "id": "c-rising-pitch",
+      "stages": [
+        "rising",
+        "prime"
+      ],
+      "month": "February",
+      "scene": "🌧️",
+      "title": "A pitch like a swamp",
+      "text": "Heavy rain has turned the pitch into a swamp. The referee is ready to play.",
+      "options": [
+        {
+          "text": "Play it simple and win the second balls",
+          "effects": {
+            "form": 5,
+            "fans": 0,
+            "rep": 2
+          },
+          "result": "Ugly football, good three points."
+        },
+        {
+          "text": "Keep trying your tricks anyway",
+          "effects": {
+            "form": -3,
+            "fans": 6,
+            "rep": -2
+          },
+          "result": "You slip twice, and the crowd loves it more than the coach does."
+        }
+      ],
+      "scene3d": "derby"
+    },
+    {
+      "id": "c-rising-offside-restart",
+      "stages": [
+        "rising",
+        "prime"
+      ],
+      "month": "April",
+      "scene": "🚩",
+      "title": "The flag stays down",
+      "knowledge": "Football rule: there is no offside offence when a player receives the ball directly from a corner kick, a throw-in or a goal kick.",
+      "text": "A corner is swung in and the ball comes straight to you, standing ahead of the last defender. The flag goes up. What should the referee decide?",
+      "options": [
+        {
+          "text": "Onside: there is no offside from a corner kick",
+          "correct": true,
+          "effects": {
+            "form": 2,
+            "fans": 0,
+            "rep": 5
+          },
+          "result": "Correct: a player cannot be penalised for offside when receiving the ball directly from a corner kick, a throw-in or a goal kick."
+        },
+        {
+          "text": "Offside: you were behind the last defender",
+          "effects": {
+            "form": -3,
+            "fans": 0,
+            "rep": -4
+          },
+          "result": "No: the offside rule does not apply directly from a corner kick."
+        },
+        {
+          "text": "The referee asks for the corner to be retaken",
+          "effects": {
+            "form": -3,
+            "fans": 0,
+            "rep": -4
+          },
+          "result": "Not here: the goal stands."
+        }
+      ],
+      "scene3d": "offside"
+    },
+    {
+      "id": "c-rising-brand",
+      "stages": [
+        "rising",
+        "prime"
+      ],
+      "month": "May",
+      "scene": "👕",
+      "title": "Boots deal",
+      "text": "A boot company wants you as an ambassador. It pays well but wants you in every photo and every video.",
+      "options": [
+        {
+          "text": "Sign and smile for the cameras",
+          "effects": {
+            "form": -2,
+            "fans": 4,
+            "rep": 2
+          },
+          "money": 1.2,
+          "result": "Money in the bank and a few more followers."
+        },
+        {
+          "text": "Turn it down and focus on the pitch",
+          "effects": {
+            "form": 4,
+            "fans": 0,
+            "rep": 3
+          },
+          "result": "You are left with fewer sponsors and a very good run of form."
+        }
+      ],
+      "scene3d": "offer"
+    },
+    {
+      "id": "c-rising-derby-eve",
+      "stages": [
+        "rising",
+        "prime"
+      ],
+      "month": "November",
+      "scene": "🔥",
+      "title": "Derby week",
+      "text": "The whole city talks about the derby. Your phone will not stop buzzing.",
+      "options": [
+        {
+          "text": "Switch it off and rest",
+          "effects": {
+            "form": 4,
+            "fans": 0,
+            "rep": 3
+          },
+          "result": "You sleep well and play with a clear head."
+        },
+        {
+          "text": "Join the fans for a pre-match gathering",
+          "effects": {
+            "form": -2,
+            "fans": 8,
+            "rep": -1
+          },
+          "result": "The supporters love it. You are a bit tired on Sunday."
+        }
+      ],
+      "scene3d": "derby"
+    },
+    {
+      "id": "c-prime-mentor-youth",
+      "stages": [
+        "prime",
+        "veteran"
+      ],
+      "month": "August",
+      "scene": "🎓",
+      "title": "The academy kid",
+      "text": "A teenager from the academy asks you for advice every day after training. He is good, and he wants your shirt.",
+      "options": [
+        {
+          "text": "Take him under your wing",
+          "effects": {
+            "form": 0,
+            "fans": 4,
+            "rep": 6
+          },
+          "result": "He becomes a friend. The club sees you as a leader."
+        },
+        {
+          "text": "Keep your distance",
+          "effects": {
+            "form": 2,
+            "fans": 0,
+            "rep": -2
+          },
+          "result": "He finds another mentor. You keep your focus."
+        }
+      ],
+      "scene3d": "preseason"
+    },
+    {
+      "id": "c-prime-shootout",
+      "stages": [
+        "prime",
+        "veteran"
+      ],
+      "month": "May",
+      "scene": "🥅",
+      "title": "Shoot-out rules",
+      "knowledge": "Football rule: a penalty shoot-out starts with five kicks per team.",
+      "text": "The cup tie is level after extra time and goes to penalties. A young teammate asks you how many kicks each team takes at the start.",
+      "options": [
+        {
+          "text": "Each team takes five kicks, unless a result is certain earlier",
+          "correct": true,
+          "effects": {
+            "form": 2,
+            "fans": 0,
+            "rep": 5
+          },
+          "result": "Correct: it starts with five kicks each, then continues one by one if level."
+        },
+        {
+          "text": "Each team takes three kicks",
+          "effects": {
+            "form": -3,
+            "fans": 0,
+            "rep": -4
+          },
+          "result": "No: a shoot-out starts with five kicks per team."
+        },
+        {
+          "text": "Only the goalkeepers decide it",
+          "effects": {
+            "form": -3,
+            "fans": 0,
+            "rep": -4
+          },
+          "result": "Goalkeepers help, but the kicks are taken by outfield players too."
+        }
+      ],
+      "scene3d": "penalty"
+    },
+    {
+      "id": "c-prime-owngoal",
+      "stages": [
+        "prime",
+        "veteran"
+      ],
+      "month": "October",
+      "scene": "😬",
+      "title": "The own goal",
+      "text": "You deflect a cross into your own net in the 88th minute and lose the match. The dressing room is silent.",
+      "options": [
+        {
+          "text": "Apologise to the team and move on",
+          "effects": {
+            "form": 2,
+            "fans": 0,
+            "rep": 5
+          },
+          "result": "Your captain squeezes your shoulder. Nobody brings it up again."
+        },
+        {
+          "text": "Blame the pitch",
+          "effects": {
+            "form": -4,
+            "fans": -4,
+            "rep": -6
+          },
+          "result": "It is not the answer your teammates needed."
+        },
+        {
+          "text": "Take the blame to the press",
+          "effects": {
+            "form": -1,
+            "fans": 6,
+            "rep": 3
+          },
+          "result": "The fans respect you for facing it."
+        }
+      ],
+      "scene3d": "defeat"
+    },
+    {
+      "id": "c-prime-leader-fight",
+      "stages": [
+        "prime",
+        "veteran"
+      ],
+      "month": "February",
+      "scene": "🥊",
+      "title": "A heated training session",
+      "text": "Two teammates start a shoving match at the training ground. The coach is not there.",
+      "options": [
+        {
+          "text": "Step in and separate them",
+          "effects": {
+            "form": 1,
+            "fans": 0,
+            "rep": 6
+          },
+          "result": "You cool it down and the dressing room stays together."
+        },
+        {
+          "text": "Let them settle it",
+          "effects": {
+            "form": -2,
+            "fans": 0,
+            "rep": -4
+          },
+          "result": "Somebody pays for it on Saturday."
+        }
+      ],
+      "scene3d": "armband"
+    },
+    {
+      "id": "c-prime-bid-rival",
+      "stages": [
+        "prime"
+      ],
+      "month": "January",
+      "scene": "📞",
+      "title": "The rival’s bid",
+      "text": "The club’s biggest rival makes an offer for you in January. Your supporters watch what you do next.",
+      "options": [
+        {
+          "text": "Say publicly that you are staying",
+          "effects": {
+            "form": 3,
+            "fans": 10,
+            "rep": 4
+          },
+          "result": "The stands sing your name. Your agent is unhappy."
+        },
+        {
+          "text": "Stay silent and let the club decide",
+          "effects": {
+            "form": 0,
+            "fans": -4,
+            "rep": 0
+          },
+          "result": "A week of headlines. Fans do not know what to think."
+        },
+        {
+          "text": "Tell your agent to push for the move",
+          "effects": {
+            "form": -2,
+            "fans": -10,
+            "rep": 3
+          },
+          "money": 4,
+          "result": "Your price goes up. The fans turn on you."
+        }
+      ],
+      "scene3d": "offer"
+    },
+    {
+      "id": "c-prime-awards",
+      "stages": [
+        "prime"
+      ],
+      "month": "December",
+      "scene": "🎖️",
+      "title": "Player of the year night",
+      "text": "You are nominated for the club’s player of the year, and you are on the same table as someone who wants the trophy badly.",
+      "options": [
+        {
+          "text": "Congratulate the other winner warmly",
+          "effects": {
+            "form": 0,
+            "fans": 6,
+            "rep": 5
+          },
+          "result": "The room loves how you handle it."
+        },
+        {
+          "text": "Skip the gala to stay in training",
+          "effects": {
+            "form": 4,
+            "fans": -3,
+            "rep": 0
+          },
+          "result": "You miss the party but not a session."
+        }
+      ],
+      "scene3d": "party"
+    },
+    {
+      "id": "c-prime-benefit",
+      "stages": [
+        "prime",
+        "veteran"
+      ],
+      "month": "April",
+      "scene": "❤️",
+      "title": "Hospital visit",
+      "text": "The club invites you to visit the children’s ward at the local hospital on your day off.",
+      "options": [
+        {
+          "text": "Go and stay as long as they want",
+          "effects": {
+            "form": 0,
+            "fans": 8,
+            "rep": 4
+          },
+          "result": "A day you will remember more than most matches."
+        },
+        {
+          "text": "Send a signed shirt instead",
+          "effects": {
+            "form": 2,
+            "fans": 2,
+            "rep": 0
+          },
+          "result": "It is appreciated, but it is not the same."
+        }
+      ],
+      "scene3d": "charity-visit"
+    },
+    {
+      "id": "c-vet-young-rival",
+      "stages": [
+        "veteran"
+      ],
+      "month": "September",
+      "scene": "⚔️",
+      "title": "A younger rival",
+      "text": "A twenty-year-old with your skills is now getting the minutes you counted on. The coach says it is merit.",
+      "options": [
+        {
+          "text": "Work harder and earn your place back",
+          "effects": {
+            "form": 6,
+            "fans": 0,
+            "rep": 3
+          },
+          "result": "You are fitter than ever, and you start by October."
+        },
+        {
+          "text": "Ask for a move",
+          "effects": {
+            "form": -2,
+            "fans": -4,
+            "rep": -2
+          },
+          "money": 0.5,
+          "result": "You find a quieter place to play."
+        },
+        {
+          "text": "Complain to the press",
+          "effects": {
+            "form": -3,
+            "fans": -6,
+            "rep": -6
+          },
+          "result": "It makes the news, not the team."
+        }
+      ],
+      "scene3d": "defeat"
+    },
+    {
+      "id": "c-vet-testimonial",
+      "stages": [
+        "veteran"
+      ],
+      "month": "June",
+      "scene": "🎉",
+      "title": "Testimonial match",
+      "text": "The club proposes a testimonial for your long service, with the proceeds going to you.",
+      "options": [
+        {
+          "text": "Take the money and invite all your old teammates",
+          "effects": {
+            "form": 0,
+            "fans": 8,
+            "rep": 4
+          },
+          "money": 1.5,
+          "result": "A wonderful evening in front of a full house."
+        },
+        {
+          "text": "Give the proceeds to a local youth club",
+          "effects": {
+            "form": 0,
+            "fans": 10,
+            "rep": 8
+          },
+          "result": "The fans never forget it."
+        }
+      ],
+      "scene3d": "party"
+    },
+    {
+      "id": "c-vet-fitness",
+      "stages": [
+        "veteran"
+      ],
+      "month": "July",
+      "scene": "🏃",
+      "title": "Pre-season test",
+      "text": "The fitness coach says your numbers are down. He offers a strict programme or a lighter load.",
+      "options": [
+        {
+          "text": "Follow the strict programme",
+          "effects": {
+            "form": 5,
+            "fans": 0,
+            "rep": 3
+          },
+          "result": "It hurts all summer. It works."
+        },
+        {
+          "text": "Take the lighter load",
+          "effects": {
+            "form": 1,
+            "fans": 0,
+            "rep": 0
+          },
+          "result": "Fewer injuries, fewer minutes."
+        }
+      ],
+      "scene3d": "preseason"
+    },
+    {
+      "id": "c-vet-book",
+      "stages": [
+        "veteran"
+      ],
+      "month": "November",
+      "scene": "📖",
+      "title": "Your story in a book",
+      "text": "A publisher asks you to write your autobiography. It will take time and honesty about past rivals.",
+      "options": [
+        {
+          "text": "Write it honestly",
+          "effects": {
+            "form": -2,
+            "fans": 4,
+            "rep": 6
+          },
+          "money": 0.8,
+          "result": "It sells well and starts a few arguments."
+        },
+        {
+          "text": "Refuse, you want to concentrate on football",
+          "effects": {
+            "form": 4,
+            "fans": 0,
+            "rep": 0
+          },
+          "result": "The season goes better than expected."
+        }
+      ],
+      "scene3d": "post"
+    },
+    {
+      "id": "c-vet-last-derby",
+      "stages": [
+        "veteran"
+      ],
+      "month": "March",
+      "scene": "🏟️",
+      "title": "The last derby",
+      "text": "You know this may be your final derby. The coach asks if you want to start or save yourself for the cup.",
+      "options": [
+        {
+          "text": "Start the derby, it matters most",
+          "effects": {
+            "form": 2,
+            "fans": 10,
+            "rep": 3
+          },
+          "result": "The crowd gives you a long ovation."
+        },
+        {
+          "text": "Save yourself for the cup",
+          "effects": {
+            "form": 5,
+            "fans": -4,
+            "rep": 2
+          },
+          "result": "Fresh legs in the next round, but the stands noticed."
+        }
+      ],
+      "scene3d": "derby"
+    },
+    {
+      "id": "c-vet-young-fan",
+      "stages": [
+        "veteran"
+      ],
+      "month": "May",
+      "scene": "🧒",
+      "title": "A fan who grew up watching you",
+      "text": "A father tells you his son was born the year you made your debut. They bring a handmade banner.",
+      "options": [
+        {
+          "text": "Pose for photos and invite them to training",
+          "effects": {
+            "form": 0,
+            "fans": 8,
+            "rep": 4
+          },
+          "result": "The banner hangs in the dressing room for the rest of the year."
+        },
+        {
+          "text": "Smile and say thank you",
+          "effects": {
+            "form": 0,
+            "fans": 3,
+            "rep": 1
+          },
+          "result": "A small, warm gesture."
+        }
+      ],
+      "scene3d": "family-home"
     }
   ],
   "legacy": [
