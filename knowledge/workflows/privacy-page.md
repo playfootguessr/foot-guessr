@@ -12,5 +12,5 @@ generated:
 # privacy.html generation
 
 * Reads `images.json` and `player-images.json`, de-duplicates by file, and writes the privacy note plus a photo credit list.
-* The privacy text names the analytics counted. Keep it accurate when Analytics (GoatCounter) events change.
+* The privacy text names the analytics counted. Keep it accurate when [Analytics (GoatCounter)](../systems/analytics.md) events change.
 * Also writes a "3D character" section crediting the CC0 Quaternius figure used by [Season 3D scenes](../systems/season-3d.md).
