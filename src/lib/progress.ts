@@ -8,7 +8,7 @@ export type DayResult = {
   /** `score` is accuracy (0-1000); `bonus` is the speed bonus (older saved days have none). */
   rounds: { type: RoundType; matchId: string; score: number; bonus?: number }[]
 }
-export type Progress = { days: Record<string, DayResult>; /** Ids of finished Learn lessons. */ learned?: string[]; /** Chosen interface language. */ lang?: Lang; /** Season story: seasons finished and the best ending id. */ season?: { plays: number; best?: string }; /** Career in progress, saved after every season so a player can resume. */ career?: CareerState; /** Career records kept on this phone: plays, best score, badges and the Panthéon. */ careerStats?: { plays: number; best: number; badges: string[]; pantheon: PantheonEntry[]; dailyDone?: string }; /** Sound and vibration on lock-in; off unless true. */ feedback?: boolean; /** Storage format version (see migrate). */ v?: number; /** Rounds already answered in today's Daily, so a reload resumes instead of restarting. */ inProgress?: InProgress }
+export type Progress = { days: Record<string, DayResult>; /** Ids of finished Learn lessons. */ learned?: string[]; /** Chosen interface language. */ lang?: Lang; /** Season story: seasons finished and the best ending id. */ season?: { plays: number; best?: string }; /** Career in progress, saved after every season so a player can resume. */ career?: CareerState; /** Career records kept on this phone: plays, best score, badges and the Panthéon. */ careerStats?: { plays: number; best: number; badges: string[]; pantheon: PantheonEntry[]; dailyDone?: string }; /** Sound and vibration on lock-in; off unless true. */ feedback?: boolean; /** Daily badges earned so far (ids from lib/badges.ts); never removed. */ badges?: string[]; /** Storage format version (see migrate). */ v?: number; /** Rounds already answered in today's Daily, so a reload resumes instead of restarting. */ inProgress?: InProgress }
 export type InProgress = { day: string; results: { score: number; bonus?: number }[] }
 
 const DAY_MS = 86_400_000
@@ -30,6 +30,66 @@ export function streakInfo(days: Record<string, unknown>, today: string): { curr
     best = Math.max(best, len)
   }
   return { current, best }
+}
+
+/** A streak freeze is earned after every this many consecutive played days. */
+export const FREEZE_EVERY = 7
+
+export type StreakState = {
+  /** Consecutive played days (a day bridged by a freeze keeps the run alive but is not counted). */
+  current: number
+  best: number
+  /** A freeze is held right now (at most one). */
+  freezeHeld: boolean
+  /** Days that a freeze bridged, oldest first. */
+  freezeUsed: string[]
+  /** Today is not played yet and yesterday was missed: the held freeze will cover it. */
+  freezePending: boolean
+  /** Played days still needed in the current run to earn the next freeze (1 to 7), 0 while one is held. */
+  untilFreeze: number
+}
+
+const fromDay = (n: number) => new Date(n * DAY_MS).toISOString().slice(0, 10)
+
+/**
+ * Streak with one free "streak freeze". Pure and derived from the saved days alone, so there is nothing extra to
+ * store or corrupt: every 7th consecutive played day earns a freeze (at most one held); a single missed day between
+ * two played days is bridged by the held freeze, which is then used up. Two or more missed days break the streak.
+ */
+export function streakWithFreeze(days: Record<string, unknown>, today: string): StreakState {
+  const nums = [...new Set(Object.keys(days).map(toDay))].sort((a, b) => a - b)
+  let streak = 0
+  let best = 0
+  let held = false
+  const used: string[] = []
+  let prev: number | null = null
+  for (const n of nums) {
+    if (prev !== null) {
+      const gap = n - prev
+      if (gap === 2 && held) {
+        held = false
+        used.push(fromDay(prev + 1))
+      } else if (gap > 1) streak = 0
+    }
+    streak++
+    best = Math.max(best, streak)
+    if (streak % FREEZE_EVERY === 0) held = true
+    prev = n
+  }
+  const t = toDay(today)
+  let current = streak
+  let pending = false
+  if (prev === null) current = 0
+  else if (t - prev === 2 && held) pending = true
+  else if (t - prev > 1) current = 0
+  return {
+    current,
+    best,
+    freezeHeld: held,
+    freezeUsed: used,
+    freezePending: pending && current > 0,
+    untilFreeze: held ? 0 : FREEZE_EVERY - (current % FREEZE_EVERY),
+  }
 }
 
 /** Highest daily total saved, optionally ignoring one day (to ask "is today a new best?"). */
@@ -73,6 +133,7 @@ export function migrate(raw: unknown): Progress | null {
   if (isObj(raw.season) && isNum(raw.season.plays)) p.season = { plays: raw.season.plays, best: typeof raw.season.best === 'string' ? raw.season.best : undefined }
   if (validCareer(raw.career)) p.career = raw.career
   if (validStats(raw.careerStats)) p.careerStats = raw.careerStats
+  if (Array.isArray(raw.badges)) p.badges = raw.badges.filter((x): x is string => typeof x === 'string')
   if (typeof raw.feedback === 'boolean') p.feedback = raw.feedback
   if (validInProgress(raw.inProgress)) p.inProgress = raw.inProgress
   return p
