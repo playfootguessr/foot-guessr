@@ -13,4 +13,4 @@ generated:
 
 * `challengeUrl` builds `<base>#challenge=<day>.<total>`; `parseChallenge` accepts only a well-formed, possible score (total at most 5 x 1100). The fragment is never sent to a server.
 * `src/lib/share.ts`: squares are green at 700+, yellow at 300-699, red below; the text shows a streak line from 2 days.
-* Events `share-clicked`, `challenge-clicked`, `challenge-opened` ([Analytics (GoatCounter)](analytics.md)). See [CLAUDE.md, Challenge link, deploy and public pages](../../CLAUDE.md#challenge-link-deploy-and-public-pages).
+* Events `share-clicked`, `challenge-clicked`, `challenge-opened` (Analytics (GoatCounter)). See [CLAUDE.md, Challenge link, deploy and public pages](../../CLAUDE.md#challenge-link-deploy-and-public-pages).

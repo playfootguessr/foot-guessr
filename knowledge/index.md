@@ -12,5 +12,5 @@ Facts about this repo, linked to the source files. The project brief is [CLAUDE.
 * [rounds](rounds/index.md) - Every round type: what it does, scoring, timer, difficulty.
 * [systems](systems/index.md) - Cross-cutting modules: picker, rooms, progress, analytics, i18n, timer and more.
 * [data](data/index.md) - Schemas of the bundled JSON data files.
-* [workflows](workflows/index.md) - Deploy, fact-checking, test-before-live and knowledge-base upkeep.
+* [workflows](workflows/index.md) - Deploy, fact-checking, the privacy page and knowledge-base upkeep.
 * [decisions](decisions/index.md) - Decisions recorded in CLAUDE.md or visible in the code.

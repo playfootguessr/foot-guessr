@@ -13,4 +13,4 @@ generated:
 
 * `plausibleMatches` ranks other matches by similarity: same competition +3, same stage +1, plus up to 3 for closeness in year (`3 - |dy|/8`).
 * `distinctVenues` keeps venues at least 1 km apart. `playerOptions` is described in [Round: who-scored](../rounds/who-scored.md).
-* Transfer options are in `src/lib/transfers.ts` ([Round: transfer-club](../rounds/transfer-club.md), [Round: transfer-player](../rounds/transfer-player.md)).
+* Transfer options are in `src/lib/transfers.ts` (Round: transfer-club, Round: transfer-player).

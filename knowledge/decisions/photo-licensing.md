@@ -11,5 +11,5 @@ generated:
 
 # Decision: photo licensing rules
 
-* Rules are in [CLAUDE.md, Content data](../../CLAUDE.md#content-data): no agency images (Getty, Reuters, AP, PA); every image shows author, licence and link in the reveal ([Reveal bottom sheet](../systems/reveal-sheet.md)).
+* Rules are in [CLAUDE.md, Content data](../../CLAUDE.md#content-data): no agency images (Getty, Reuters, AP, PA); every image shows author, licence and link in the reveal (Reveal bottom sheet).
 * Schema: [Schema: images.json](../data/images-json.md).

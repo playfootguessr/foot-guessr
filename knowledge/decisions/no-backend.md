@@ -11,5 +11,5 @@ generated:
 
 # Decision: no backend, no databases
 
-* Recorded in [CLAUDE.md, Stack](../../CLAUDE.md#stack). Enforced by [No-backend policy test](../systems/no-backend-test.md); persistence in [Progress and localStorage](../systems/progress-storage.md).
-* One recorded exception: [Decision: GoatCounter is the only network exception](goatcounter-only.md).
+* Recorded in [CLAUDE.md, Stack](../../CLAUDE.md#stack). Enforced by [No-backend policy test](../systems/no-backend-test.md); persistence in Progress and localStorage.
+* One recorded exception: Decision: GoatCounter is the only network exception.

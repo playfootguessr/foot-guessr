@@ -5,20 +5,12 @@ Cross-cutting modules: picker, rooms, progress, analytics, i18n, timer and more.
 * [Daily picker](daily-picker.md) - Deterministic choice of the 5 daily questions.
 * [Seeded RNG](seeded-rng.md) - FNV-1a hash, mulberry32 generator and shuffle.
 * [Rooms (play with friends)](rooms.md) - A 5-character code seeds the daily picker.
-* [Progress and localStorage](progress-storage.md) - The only persistence: daily results, streak, learned lessons, language, sound.
 * [No-backend policy test](no-backend-test.md) - The Vitest test that enforces no database, no network, localStorage only in progress.ts.
-* [Analytics (GoatCounter)](analytics.md) - track() sends only an event name.
 * [Interface languages (English and Arabic)](i18n-arabic.md) - t() lookup, Arabic table and the test that enforces translations.
-* [Timing and speed bonus](timing-and-speed-bonus.md) - Seconds per round type and the bonus formula.
-* [Timer UI](timer-ui.md) - TimedRound and the countdown bar.
-* [Reveal bottom sheet](reveal-sheet.md) - The shared answer reveal used by every round.
-* [Sound and vibration feedback](sound-feedback.md) - Optional tones and haptics on lock-in.
-* [Difficulty levels](difficulty.md) - Easy, normal, hard: pool, fee tolerance, photo hints, face crop.
 * [Multiple-choice option builders](option-builders.md) - How plausible wrong answers are chosen.
 * [Practice mode](practice-mode.md) - Endless random rounds with filters.
 * [Leagues and recent focus](leagues.md) - Club to league mapping and the 2025-26 filter.
 * [Learn mode](learn-mode.md) - Lessons of cards plus a short quiz.
-* [Transfers mode](transfers-mode.md) - A separate 5-round game, not daily and not saved.
 * [Share text and challenge links](challenge-and-share.md) - Emoji summary and the #challenge fragment.
 * [Season mode (One season)](season-mode.md) - Fictional one-season career story with 10 moments and 7 endings.
 * [Season 3D scenes](season-3d.md) - Seventeen animated three.js scenes, a bundled CC0 figure and the measured placement rules.
