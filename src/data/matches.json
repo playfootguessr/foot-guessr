@@ -3242,5 +3242,285 @@
     "attendance": null,
     "difficulty": 3,
     "funFact": "Palmeiras won their fourth Copa Libertadores title with a 52nd-minute goal from Ramón Sosa."
+  },
+  {
+    "id": "ucl-2026-md4-villarreal-psg",
+    "competition": "UEFA Champions League",
+    "stage": "League phase, matchday 4",
+    "date": "2026-11-03",
+    "year": 2026,
+    "home": "Villarreal",
+    "away": "Paris Saint-Germain",
+    "score": {
+      "home": 0,
+      "away": 6
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "winner": "Paris Saint-Germain",
+    "scorers": [
+      {
+        "player": "João Neves",
+        "team": "Paris Saint-Germain",
+        "minute": 9
+      },
+      {
+        "player": "Désiré Doué",
+        "team": "Paris Saint-Germain",
+        "minute": 12
+      },
+      {
+        "player": "Senny Mayulu",
+        "team": "Paris Saint-Germain",
+        "minute": 13
+      },
+      {
+        "player": "Fabián Ruiz",
+        "team": "Paris Saint-Germain",
+        "minute": 17
+      },
+      {
+        "player": "Fabián Ruiz",
+        "team": "Paris Saint-Germain",
+        "minute": 50
+      },
+      {
+        "player": "Boly",
+        "team": "Paris Saint-Germain",
+        "minute": 78
+      }
+    ],
+    "venue": "Estadio de la Cerámica",
+    "city": "Villarreal",
+    "country": "Spain",
+    "lat": 39.9441,
+    "lng": -0.1036,
+    "attendance": 20036,
+    "difficulty": 2,
+    "funFact": "Paris Saint-Germain were 4-0 up after 17 minutes in Villarreal."
+  },
+  {
+    "id": "ucl-2026-md4-barcelona-aston-villa",
+    "competition": "UEFA Champions League",
+    "stage": "League phase, matchday 4",
+    "date": "2026-11-03",
+    "year": 2026,
+    "home": "Barcelona",
+    "away": "Aston Villa",
+    "score": {
+      "home": 3,
+      "away": 0
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "winner": "Barcelona",
+    "scorers": [
+      {
+        "player": "Lamine Yamal",
+        "team": "Barcelona",
+        "minute": 7
+      },
+      {
+        "player": "Raphinha",
+        "team": "Barcelona",
+        "minute": 52
+      },
+      {
+        "player": "Raphinha",
+        "team": "Barcelona",
+        "minute": 64
+      }
+    ],
+    "venue": "Spotify Camp Nou",
+    "city": "Barcelona",
+    "country": "Spain",
+    "lat": 41.3809,
+    "lng": 2.1228,
+    "attendance": 52662,
+    "difficulty": 2,
+    "funFact": "Lamine Yamal scored after 7 minutes and Raphinha added two more."
+  },
+  {
+    "id": "ucl-2026-md4-aek-real-madrid",
+    "competition": "UEFA Champions League",
+    "stage": "League phase, matchday 4",
+    "date": "2026-11-04",
+    "year": 2026,
+    "home": "AEK Athens",
+    "away": "Real Madrid",
+    "score": {
+      "home": 2,
+      "away": 3
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "winner": "Real Madrid",
+    "scorers": [
+      {
+        "player": "Koïta",
+        "team": "AEK Athens",
+        "minute": 12
+      },
+      {
+        "player": "Jude Bellingham",
+        "team": "Real Madrid",
+        "minute": 32
+      },
+      {
+        "player": "Pilios",
+        "team": "AEK Athens",
+        "minute": 75
+      },
+      {
+        "player": "Kylian Mbappé",
+        "team": "Real Madrid",
+        "minute": 78
+      },
+      {
+        "player": "Federico Valverde",
+        "team": "Real Madrid",
+        "minute": 92
+      }
+    ],
+    "venue": "Agia Sophia Stadium",
+    "city": "Athens",
+    "country": "Greece",
+    "lat": 38.0367,
+    "lng": 23.7889,
+    "attendance": 30368,
+    "difficulty": 3,
+    "funFact": "Federico Valverde scored the winner in stoppage time after Real Madrid had been behind twice."
+  },
+  {
+    "id": "ucl-2026-md3-man-city-psg",
+    "competition": "UEFA Champions League",
+    "stage": "League phase, matchday 3",
+    "date": "2026-10-14",
+    "year": 2026,
+    "home": "Manchester City",
+    "away": "Paris Saint-Germain",
+    "score": {
+      "home": 2,
+      "away": 4
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "winner": "Paris Saint-Germain",
+    "scorers": [
+      {
+        "player": "Désiré Doué",
+        "team": "Paris Saint-Germain",
+        "minute": 13
+      },
+      {
+        "player": "Ousmane Dembélé",
+        "team": "Paris Saint-Germain",
+        "minute": 15
+      },
+      {
+        "player": "Vitinha",
+        "team": "Paris Saint-Germain",
+        "minute": 32
+      },
+      {
+        "player": "Erling Haaland",
+        "team": "Manchester City",
+        "minute": 53
+      },
+      {
+        "player": "Akliouche",
+        "team": "Paris Saint-Germain",
+        "minute": 63
+      },
+      {
+        "player": "Erling Haaland",
+        "team": "Manchester City",
+        "minute": 75
+      }
+    ],
+    "venue": "Etihad Stadium",
+    "city": "Manchester",
+    "country": "England",
+    "lat": 53.4831,
+    "lng": -2.2004,
+    "attendance": 60021,
+    "difficulty": 2,
+    "funFact": "Erling Haaland scored twice for Manchester City, but Paris Saint-Germain scored four."
+  },
+  {
+    "id": "ucl-2026-md3-psg-barcelona",
+    "competition": "UEFA Champions League",
+    "stage": "League phase, matchday 3",
+    "date": "2026-10-20",
+    "year": 2026,
+    "home": "Paris Saint-Germain",
+    "away": "Barcelona",
+    "score": {
+      "home": 4,
+      "away": 2
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "winner": "Paris Saint-Germain",
+    "scorers": [
+      {
+        "player": "Désiré Doué",
+        "team": "Paris Saint-Germain",
+        "minute": 38
+      },
+      {
+        "player": "Espart",
+        "team": "Barcelona",
+        "minute": 55
+      },
+      {
+        "player": "Hernandez",
+        "team": "Paris Saint-Germain",
+        "minute": 72
+      },
+      {
+        "player": "Lamine Yamal",
+        "team": "Barcelona",
+        "minute": 79
+      },
+      {
+        "player": "Vitinha",
+        "team": "Paris Saint-Germain",
+        "minute": 81
+      },
+      {
+        "player": "Fabián Ruiz",
+        "team": "Paris Saint-Germain",
+        "minute": 86
+      }
+    ],
+    "venue": "Parc des Princes",
+    "city": "Paris",
+    "country": "France",
+    "lat": 48.8414,
+    "lng": 2.253,
+    "attendance": 47421,
+    "difficulty": 2,
+    "funFact": "Paris Saint-Germain scored three times in the last 18 minutes to beat Barcelona 4-2."
   }
 ]

@@ -140,6 +140,7 @@ Trending leagues: Premier League, Ligue 1, Saudi Pro League, La Liga, Bundesliga
 `npm run verify` (or `-- matches`, `-- transfers`, `-- claims`) checks the bundled data against Wikipedia and writes `scripts/verify-report.md`:
 - **matches**: score, attendance and goal minutes of every match that has a Wikipedia page (`scripts/match-pages.json`) must agree. A disagreement is a failure and exits with code 1.
 - **transfers**: the fee must appear in the player's article (or on the page named in `ALT` in `scripts/verify.mjs`). A transfer whose fee cannot be confirmed anywhere should be removed, not guessed.
+- **wikidata**: the tabular cross-check. Each match is looked up on Wikidata (CC0, SPARQL) by date and teams; score, attendance, every goal and scorer must agree. Use it for matches without a Wikipedia match page, and put their fun facts in `MATCH_CLAIMS` (a test on the goal list). A match Wikidata does not have yet is left out, not guessed. football-data.co.uk is off limits (its terms forbid this use).
 - **claims**: every factual statement in the lessons, fun facts and transfer notes is listed in `scripts/claims.mjs` with a page and patterns it must match. When adding a lesson or fun fact, add its claims too.
 Run it after every data change. The script lives in `/scripts` because it uses the network; the game in `/src` never does.
 

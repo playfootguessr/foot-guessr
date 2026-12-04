@@ -39,7 +39,7 @@ async function run(name, viewport, mobile) {
   await open()
   await shot('01-home')
   await page.getByText("Play today's 5-round challenge").click()
-  await page.waitForSelector('[role=timer]')
+  await page.waitForSelector('[role=timer], button.choice, input[type=range]')
   await sleep(600)
   await shot('02-daily-round')
 
