@@ -10,8 +10,8 @@ import { join } from 'node:path'
 import { chromium } from 'playwright'
 
 const ROOT = 'public/images'
-const MAX_EDGE = 1600
-const QUALITY = 0.82
+const MAX_EDGE = 1400
+const QUALITY = 0.72
 
 const walk = (dir) =>
   readdirSync(dir).flatMap((name) => {

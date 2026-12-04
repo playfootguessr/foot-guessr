@@ -116,7 +116,7 @@ export default function Home({
           <ModeCard title={t('Transfers')} subtitle={t('Fees, clubs and big-money moves')} collage={banner} delay={200} onClick={() => go('transfers')} />
           <ModeCard
             title={t('Career')}
-            cover="/images/season-cover.png"
+            cover="/images/season-cover.webp"
             subtitle={
               career
                 ? t('Continue: age {age}', { age: career.age })

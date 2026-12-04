@@ -2,7 +2,7 @@
   {
     "id": "img-001",
     "matchId": "wc-1950-uruguay-brazil",
-    "file": "/images/img-001.jpg",
+    "file": "/images/img-001.webp",
     "subject": "action",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gol_ghiggia_vs_brasil.jpg",
     "author": "Unknown author",
@@ -12,7 +12,7 @@
   {
     "id": "img-002",
     "matchId": "wc-1954-final",
-    "file": "/images/img-002.jpg",
+    "file": "/images/img-002.webp",
     "subject": "action",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fussball-Weltmeisterschaft_1954_(Com_M03-0108-005-0025).jpg",
     "author": "Comet Photo AG (Zürich)",
@@ -23,7 +23,7 @@
   {
     "id": "img-003",
     "matchId": "wc-1954-final",
-    "file": "/images/img-003.jpg",
+    "file": "/images/img-003.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Stade_de_Suisse,_Wankdorf_with_1954_World_Cup_memorial.jpg",
     "author": "Sandstein",
@@ -34,7 +34,7 @@
   {
     "id": "img-004",
     "matchId": "wc-1966-final",
-    "file": "/images/img-004.jpg",
+    "file": "/images/img-004.webp",
     "subject": "action",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:England_vs_germany_hurst_heads_to_goal.jpg",
     "author": "Unknown author",
@@ -44,7 +44,7 @@
   {
     "id": "img-005",
     "matchId": "wc-1970-final",
-    "file": "/images/img-005.jpg",
+    "file": "/images/img-005.webp",
     "subject": "action",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Brazil_v_italia_1970_04.jpg",
     "author": "Unknown author",
@@ -54,7 +54,7 @@
   {
     "id": "img-006",
     "matchId": "wc-1970-final",
-    "file": "/images/img-006.jpg",
+    "file": "/images/img-006.webp",
     "subject": "lineup",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Brazil_v_italy_1970_06.jpg",
     "author": "Unknown author",
@@ -64,7 +64,7 @@
   {
     "id": "img-007",
     "matchId": "wc-1970-sf-ita-frg",
-    "file": "/images/img-007.jpg",
+    "file": "/images/img-007.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vista_a%C3%A9rea_del_Estadio_Azteca_-_2026_-_02.jpg",
     "author": "ProtoplasmaKid",
@@ -75,7 +75,7 @@
   {
     "id": "img-008",
     "matchId": "wc-1982-sf-fra-frg",
-    "file": "/images/img-008.jpg",
+    "file": "/images/img-008.webp",
     "subject": "action",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Germany_v_france_1982_02.jpg",
     "author": "Humberto Speranza and Guillermo Gruben",
@@ -85,7 +85,7 @@
   {
     "id": "img-009",
     "matchId": "wc-1982-sf-fra-frg",
-    "file": "/images/img-009.jpg",
+    "file": "/images/img-009.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Estadio_Ram%C3%B3n_S%C3%A1nchez_Pizju%C3%A1n_Preferencia_and_Gol_Norte-2007-04-05.jpg",
     "author": "inkiboo (Flickr)",
@@ -96,7 +96,7 @@
   {
     "id": "img-010",
     "matchId": "wc-1986-qf-arg-eng",
-    "file": "/images/img-010.jpg",
+    "file": "/images/img-010.webp",
     "subject": "action",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Maradona_mano_de_dios.jpg",
     "author": "Unknown author",
@@ -106,7 +106,7 @@
   {
     "id": "img-011",
     "matchId": "wc-1986-qf-arg-eng",
-    "file": "/images/img-011.jpg",
+    "file": "/images/img-011.webp",
     "subject": "action",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Goal_of_the_Century.jpg",
     "author": "Unknown, photographer from El Gráfico",
@@ -116,7 +116,7 @@
   {
     "id": "img-012",
     "matchId": "wc-1998-final",
-    "file": "/images/img-012.jpg",
+    "file": "/images/img-012.webp",
     "subject": "crowd",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tribune_pr%C3%A9sidentielle_finale_France_Br%C3%A9sil_football_12_juillet_1998.jpg",
     "author": "Archives nationales",
@@ -127,7 +127,7 @@
   {
     "id": "img-013",
     "matchId": "wc-1998-final",
-    "file": "/images/img-013.jpg",
+    "file": "/images/img-013.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:France-Islande_Stade_de_France_03.jpg",
     "author": "Zakarie Faibis",
@@ -138,7 +138,7 @@
   {
     "id": "img-014",
     "matchId": "wc-2006-final",
-    "file": "/images/img-014.jpg",
+    "file": "/images/img-014.webp",
     "subject": "action",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Italy_vs_France_2006.jpg",
     "author": "David Ruddell",
@@ -149,7 +149,7 @@
   {
     "id": "img-015",
     "matchId": "wc-2006-final",
-    "file": "/images/img-015.jpg",
+    "file": "/images/img-015.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Football-stadium-berlin.jpg",
     "author": "Pixel-Sepp",
@@ -160,7 +160,7 @@
   {
     "id": "img-016",
     "matchId": "wc-2010-final",
-    "file": "/images/img-016.jpg",
+    "file": "/images/img-016.webp",
     "subject": "lineup",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:FIFA_World_Cup_2010_Final_Line-ups.jpg",
     "author": "Antonio Olmedo",
@@ -171,7 +171,7 @@
   {
     "id": "img-017",
     "matchId": "wc-2010-final",
-    "file": "/images/img-017.jpg",
+    "file": "/images/img-017.webp",
     "subject": "trophy",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:FIFA_World_Cup_2010_Spain_with_cup.jpg",
     "author": "Anthony Stanley",
@@ -182,7 +182,7 @@
   {
     "id": "img-018",
     "matchId": "wc-2014-sf-bra-ger",
-    "file": "/images/img-018.jpg",
+    "file": "/images/img-018.webp",
     "subject": "action",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Brazil_vs_Germany,_in_Belo_Horizonte_04.jpg",
     "author": "Marcello Casal Jr/Agência Brasil",
@@ -193,7 +193,7 @@
   {
     "id": "img-019",
     "matchId": "wc-2014-sf-bra-ger",
-    "file": "/images/img-019.jpg",
+    "file": "/images/img-019.webp",
     "subject": "action",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Brazil_vs_Germany,_in_Belo_Horizonte_12.jpg",
     "author": "Marcello Casal Jr/Agência Brasil",
@@ -204,7 +204,7 @@
   {
     "id": "img-020",
     "matchId": "wc-2014-sf-bra-ger",
-    "file": "/images/img-020.jpg",
+    "file": "/images/img-020.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mineir%C3%A3o_(Top_View).jpg",
     "author": "Governo Federal Brasileiro",
@@ -215,7 +215,7 @@
   {
     "id": "img-021",
     "matchId": "wc-2022-final",
-    "file": "/images/img-021.jpg",
+    "file": "/images/img-021.webp",
     "subject": "action",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Argentina_3-3_Francia_-_Copa_Mundial_2022_-_Montiel_patea_el_penal_de_la_victoria.jpg",
     "author": "Sebas",
@@ -226,7 +226,7 @@
   {
     "id": "img-022",
     "matchId": "wc-2022-final",
-    "file": "/images/img-022.jpg",
+    "file": "/images/img-022.webp",
     "subject": "action",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Argentina_3-3_Francia_-_Copa_Mundial_2022_-_Messi_patea_un_penal.jpg",
     "author": "Sebas",
@@ -237,7 +237,7 @@
   {
     "id": "img-023",
     "matchId": "ec-1960-final",
-    "file": "/images/img-023.jpg",
+    "file": "/images/img-023.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hampden_Park_Stadium_-_geograph.org.uk_-_7932300.jpg",
     "author": "Thomas Nugent",
@@ -248,7 +248,7 @@
   {
     "id": "img-024",
     "matchId": "ucl-1999-final",
-    "file": "/images/img-024.jpg",
+    "file": "/images/img-024.webp",
     "subject": "lineup",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:1999_UEFA_Champions_League_Final_teams_line_up.jpg",
     "author": "Seán Murray",
@@ -259,7 +259,7 @@
   {
     "id": "img-025",
     "matchId": "ucl-1999-final",
-    "file": "/images/img-025.jpg",
+    "file": "/images/img-025.webp",
     "subject": "trophy",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:1999_UEFA_Champions_League_celebration_(edited).jpg",
     "author": "Seán Murray, cropped and retouched by Danyele",
@@ -270,7 +270,7 @@
   {
     "id": "img-026",
     "matchId": "ucl-1999-final",
-    "file": "/images/img-026.jpg",
+    "file": "/images/img-026.webp",
     "subject": "crowd",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:1999_UEFA_Champions_League_Final_opening_ceremony.jpg",
     "author": "Seán Murray",
@@ -281,7 +281,7 @@
   {
     "id": "img-027",
     "matchId": "ucl-2005-final",
-    "file": "/images/img-027.jpg",
+    "file": "/images/img-027.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Istanbul_Atat%C3%BCrk_Olympic_Stadium_1.jpg",
     "author": "Валерий Дед",
@@ -292,7 +292,7 @@
   {
     "id": "img-028",
     "matchId": "ucl-2012-final",
-    "file": "/images/img-028.jpg",
+    "file": "/images/img-028.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Allianz_Arena_2012_Champions_League_Final.jpg",
     "author": "Christoph Anton Mitterer",
@@ -303,7 +303,7 @@
   {
     "id": "img-029",
     "matchId": "ucl-2014-final",
-    "file": "/images/img-029.jpg",
+    "file": "/images/img-029.webp",
     "subject": "action",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Final_Champions_League_2014_Real_Madrid_-_Atl%C3%A9tico_de_Madrid_(14081181609).jpg",
     "author": "El Coleccionista de Instantes Fotografía & Video",
@@ -314,7 +314,7 @@
   {
     "id": "img-030",
     "matchId": "ucl-2014-final",
-    "file": "/images/img-030.jpg",
+    "file": "/images/img-030.webp",
     "subject": "crowd",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Final_Champions_League_2014_Lesboa.jpg",
     "author": "Biser Todorov",
@@ -325,7 +325,7 @@
   {
     "id": "img-031",
     "matchId": "euro-1988-final",
-    "file": "/images/img-031.jpg",
+    "file": "/images/img-031.webp",
     "subject": "action",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Netherlands_v_sovietunion_final_1988_02.jpg",
     "author": "Unknown author",
@@ -335,7 +335,7 @@
   {
     "id": "img-032",
     "matchId": "euro-1992-final",
-    "file": "/images/img-032.jpg",
+    "file": "/images/img-032.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nya_Ullevi_2013-07-06_001.jpg",
     "author": "Andreas Palmnäs",
@@ -346,7 +346,7 @@
   {
     "id": "img-033",
     "matchId": "euro-2004-final",
-    "file": "/images/img-033.jpg",
+    "file": "/images/img-033.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Euro_2004_Final.jpg",
     "author": "Jarrett Campbell",
@@ -357,7 +357,7 @@
   {
     "id": "img-034",
     "matchId": "euro-2020-final",
-    "file": "/images/img-034.jpg",
+    "file": "/images/img-034.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Wembley-Stadion_2013_16x10.jpg",
     "author": "Wikiolo",
@@ -368,7 +368,7 @@
   {
     "id": "img-035",
     "matchId": "afcon-2021-final",
-    "file": "/images/img-035.jpg",
+    "file": "/images/img-035.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Complexe_sportif_d%27Olembe_(1).jpg",
     "author": "Franco237",
@@ -379,7 +379,7 @@
   {
     "id": "img-036",
     "matchId": "copa-2015-final",
-    "file": "/images/img-036.jpg",
+    "file": "/images/img-036.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Estadio_Nacional_de_Chile_-_vista_desde_Av._Grecia.jpg",
     "author": "Gobierno de Chile",
@@ -390,7 +390,7 @@
   {
     "id": "img-037",
     "matchId": "copa-2019-final",
-    "file": "/images/img-037.jpg",
+    "file": "/images/img-037.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Est%C3%A1dio_Maracan%C3%A3_1.jpg",
     "author": "Diego Baravelli",
@@ -401,7 +401,7 @@
   {
     "id": "img-038",
     "matchId": "copa-2024-final",
-    "file": "/images/img-038.jpg",
+    "file": "/images/img-038.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hard_Rock_Stadium_for_Super_Bowl_LIV_(49606710103).jpg",
     "author": "elisfkc2",
@@ -412,7 +412,7 @@
   {
     "id": "img-040",
     "matchId": "ec-1968-final",
-    "file": "/images/img-039.jpg",
+    "file": "/images/img-039.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Wembley_Stadium_Twin_Towers.jpg",
     "author": "Merv Payne",
@@ -423,7 +423,7 @@
   {
     "id": "img-041",
     "matchId": "ec-1992-final",
-    "file": "/images/img-039.jpg",
+    "file": "/images/img-039.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Wembley_Stadium_Twin_Towers.jpg",
     "author": "Merv Payne",
@@ -434,7 +434,7 @@
   {
     "id": "img-043",
     "matchId": "ucl-2002-final",
-    "file": "/images/img-042.jpg",
+    "file": "/images/img-042.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hampden_Park_Stadium_-_geograph.org.uk_-_7932300.jpg",
     "author": "Thomas Nugent",
@@ -445,7 +445,7 @@
   {
     "id": "img-045",
     "matchId": "ucl-2006-final",
-    "file": "/images/img-044.jpg",
+    "file": "/images/img-044.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:France-Islande_Stade_de_France_03.jpg",
     "author": "Zakarie Faibis",
@@ -456,7 +456,7 @@
   {
     "id": "img-046",
     "matchId": "euro-2016-final",
-    "file": "/images/img-044.jpg",
+    "file": "/images/img-044.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:France-Islande_Stade_de_France_03.jpg",
     "author": "Zakarie Faibis",
@@ -467,7 +467,7 @@
   {
     "id": "img-047",
     "matchId": "ucl-2022-final",
-    "file": "/images/img-044.jpg",
+    "file": "/images/img-044.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:France-Islande_Stade_de_France_03.jpg",
     "author": "Zakarie Faibis",
@@ -478,7 +478,7 @@
   {
     "id": "img-049",
     "matchId": "ucl-2009-final",
-    "file": "/images/img-048.jpg",
+    "file": "/images/img-048.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Stadio_Olimpico_2024.jpg",
     "author": "Messapi, cropped by Blackcat",
@@ -489,7 +489,7 @@
   {
     "id": "img-051",
     "matchId": "liga-2010-clasico",
-    "file": "/images/img-050.jpg",
+    "file": "/images/img-050.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Camp_Nou_aerial.jpg",
     "author": "Oh-Barcelona.com from Barcelona, Spain",
@@ -500,7 +500,7 @@
   {
     "id": "img-053",
     "matchId": "copa-del-rey-2011-final",
-    "file": "/images/img-052.jpg",
+    "file": "/images/img-052.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mestalla_Stadium_Valencia_vs_Villarreal_2026.7.jpg",
     "author": "Byxelized",
@@ -511,7 +511,7 @@
   {
     "id": "img-055",
     "matchId": "ucl-2011-final",
-    "file": "/images/img-054.jpg",
+    "file": "/images/img-054.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:London_Wembley.jpg",
     "author": "Arne Müseler",
@@ -522,7 +522,7 @@
   {
     "id": "img-057",
     "matchId": "ucl-2015-final",
-    "file": "/images/img-056.jpg",
+    "file": "/images/img-056.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Olympiastadion_Berlin-Marathontor-msu-2020-3139.jpg",
     "author": "Matthias Süßen",
@@ -533,7 +533,7 @@
   {
     "id": "img-059",
     "matchId": "ucl-2016-final",
-    "file": "/images/img-058.jpg",
+    "file": "/images/img-058.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Stadio_Meazza_2021_3.jpg",
     "author": "Prelvini",
@@ -544,7 +544,7 @@
   {
     "id": "img-061",
     "matchId": "ucl-2017-final",
-    "file": "/images/img-060.jpg",
+    "file": "/images/img-060.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Principality_Stadium_May_3%2C_2016.jpg",
     "author": "Clint Budd from About 15 miles North of Swansea, Wales",
@@ -555,7 +555,7 @@
   {
     "id": "img-063",
     "matchId": "copa-2021-final",
-    "file": "/images/img-062.jpg",
+    "file": "/images/img-062.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Maracana_2022.jpg",
     "author": "Arne Müseler",
@@ -566,7 +566,7 @@
   {
     "id": "img-065",
     "matchId": "liga-2024-clasico",
-    "file": "/images/img-064.jpg",
+    "file": "/images/img-064.webp",
     "subject": "stadium",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Estadio_Santiago_Bernab%C3%A9u_%E2%80%94_Real_Madrid_Juvenil_A_-_Santiago_Wanderers_Sub-20_(Intercontinental_Sub-20_2026)_%E2%80%94_R%C3%A9cord_de_asistencia_en_un_partido_de_juveniles.jpg",
     "author": "Badefa",
