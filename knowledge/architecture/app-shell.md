@@ -17,5 +17,4 @@ generated:
 * Language: `progress.lang`, else Arabic when `navigator.language` starts with `ar`; sets `<html lang dir>` ([Interface languages (English and Arabic)](../systems/i18n-arabic.md)).
 * Reads a `#challenge=` hash on load ([Share text and challenge links](../systems/challenge-and-share.md)).
 * Difficulty is passed to Practice and Transfers only ([Decision: Daily ignores difficulty](../decisions/daily-ignores-difficulty.md)).
-* Home mode cards are ordered Daily, Practice, Learn, Transfers (Transfers is last and has no NEW badge: the game focuses on scores and scorers).
-* Home mode cards are ordered Career, Daily, Practice, Learn, Transfers (Transfers is last and has no NEW badge: the game focuses on scores and scorers).
+* Home mode cards: Career first as a full-width hero with a static gold glow, a bouncing NEW badge and a Play button (`glow` on `ModeCard`), then the Daily hero (plain light border, so only Career glows), then Practice and Learn side by side, and Transfers full width last.

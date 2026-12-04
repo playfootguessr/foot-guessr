@@ -3,7 +3,8 @@ import { asset } from '../lib/asset'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useRoundTimer } from '../timer'
 import type { Match, MatchImage } from '../types'
-import { Confetti, CountUp, scoreColor, verdict } from '../ui'
+import { CountUp, scoreColor, verdict } from '../ui'
+import { ScoreMoment, Stopwatch } from '../ScoreMoment'
 import { lockInFeedback } from '../lib/feedback'
 import MatchCard from '../MatchCard'
 
@@ -97,6 +98,7 @@ export function Reveal({
   image,
   headline,
   children,
+  team,
   onContinue,
 }: {
   score: number
@@ -106,6 +108,8 @@ export function Reveal({
   headline?: string
   /** Extra explanation, shown under Details. */
   children?: ReactNode
+  /** Whose kit colours the perfect-answer confetti uses (defaults to the match winner). */
+  team?: string | null
   onContinue: () => void
 }) {
   const color = scoreColor(score)
@@ -125,7 +129,7 @@ export function Reveal({
   const scoreLabel = t('Score {score} out of 1000. {verdict}', { score, verdict: verdict(score) })
   return (
     <>
-      {score >= 900 && <Confetti />}
+      <ScoreMoment score={score} team={team ?? matches[0]?.winner ?? matches[0]?.home} />
       <section className={`action-bar ${score === 0 ? 'animate-shake' : 'animate-rise'}`} role="status" aria-live="polite" aria-label={scoreLabel}>
         <div className="card space-y-1.5 p-3" style={{ background: 'rgba(9, 14, 28, 0.97)', boxShadow: '0 -8px 30px rgba(0,0,0,.45)' }}>
           <div className="flex items-center gap-3">
@@ -142,7 +146,7 @@ export function Reveal({
               {timer?.locked && (
                 <p className="mt-1 text-xs font-semibold" style={{ color: bonus ? '#fbbf24' : 'rgba(255,255,255,.7)' }}>
                   {bonus
-                    ? t('⚡ Speed bonus +{bonus} · answered in {seconds}s', { bonus, seconds: (timer.locked.elapsedMs / 1000).toFixed(1) })
+                    ? <><Stopwatch />{t('Speed bonus +{bonus} · answered in {seconds}s', { bonus, seconds: (timer.locked.elapsedMs / 1000).toFixed(1) })}</>
                     : score > 0
                       ? t('⏱ {seconds}s, too slow for a bonus', { seconds: (timer.locked.elapsedMs / 1000).toFixed(1) })
                       : null}

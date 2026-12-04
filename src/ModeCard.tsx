@@ -15,6 +15,7 @@ export default function ModeCard({
   cover,
   art,
   hero,
+  glow,
   cta,
 }: {
   title: string
@@ -33,6 +34,8 @@ export default function ModeCard({
   hero?: boolean
   /** Call to action shown on the hero card. */
   cta?: string
+  /** The gold edge: the one card to look at first (Career). Other hero cards get a plain border. */
+  glow?: boolean
 }) {
   const credit = image
     ? `${t('Photo: {author}', { author: image.author })} · ${image.license}`
@@ -54,10 +57,10 @@ export default function ModeCard({
       }}
       style={{ animationDelay: `${delay}ms` }}
       className={`mode-card group relative block w-full animate-rise overflow-hidden rounded-3xl text-start shadow-xl shadow-black/40 transition-transform duration-200 hover:-translate-y-1 active:scale-[0.98] ${
-        hero ? 'season-card h-40 max-[700px]:h-[7.5rem] md:col-span-2 lg:h-64' : 'h-[7.25rem] max-[700px]:h-24 border border-white/10 lg:h-40'
+        hero ? `${glow ? 'season-card mode-glow' : 'border-2 border-white/15'} h-40 max-[700px]:h-[7.5rem] md:col-span-2 lg:h-64` : 'h-[7.25rem] max-[700px]:h-24 border border-white/10 lg:h-40'
       }`}
     >
-      {cover && <img src={asset(cover)} alt="" loading="lazy" decoding="async" width={640} height={288} className="absolute inset-0 h-full w-full object-cover" />}
+      {cover && <img src={asset(cover)} alt="" loading={hero ? 'eager' : 'lazy'} decoding="async" width={640} height={288} className="absolute inset-0 h-full w-full object-cover" />}
       {art}
       {!image && !collage && !cover && !art && <div className="absolute inset-0 bg-gradient-to-br from-grass/50 via-[#1b2250] to-[#060b1e]" />}
       {collage && (
@@ -70,9 +73,9 @@ export default function ModeCard({
       {image && (
         <img src={asset(image.file)} alt="" loading={hero ? 'eager' : 'lazy'} decoding="async" width={640} height={288} className="absolute inset-0 h-full w-full animate-kenburns object-cover transition-transform duration-500 group-hover:scale-110" />
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+      <div className={`absolute inset-0 bg-gradient-to-t ${glow ? 'from-black/75 via-black/10' : 'from-black/85 via-black/30'} to-transparent`} />
       {badge && (
-        <span className={`absolute end-2 top-2 rounded-full px-2.5 py-0.5 text-xs font-bold shadow-lg ${hero ? 'bg-amber-400 text-[#1b1400]' : 'bg-grass text-ink'}`}>{badge}</span>
+        <span className={`absolute end-2 top-2 rounded-full px-2.5 py-0.5 text-xs font-bold shadow-lg ${glow ? 'badge-new' : ''} ${hero ? 'bg-amber-400 text-[#1b1400]' : 'bg-grass text-ink'}`}>{badge}</span>
       )}
       <div className={`absolute inset-x-0 bottom-0 p-3 ${cta ? 'pe-28' : ''}`}>
         <p className={`display ${hero ? 'text-4xl lg:text-6xl' : 'text-2xl'}`}>{title}</p>
