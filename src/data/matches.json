@@ -3242,5 +3242,625 @@
     "attendance": null,
     "difficulty": 3,
     "funFact": "Palmeiras won their fourth Copa Libertadores title with a 52nd-minute goal from Ramón Sosa."
+  },
+  {
+    "id": "ucl-2026-md4-villarreal-psg",
+    "competition": "UEFA Champions League",
+    "stage": "League phase, matchday 4",
+    "date": "2026-11-03",
+    "year": 2026,
+    "home": "Villarreal",
+    "away": "Paris Saint-Germain",
+    "score": {
+      "home": 0,
+      "away": 6
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "winner": "Paris Saint-Germain",
+    "scorers": [
+      {
+        "player": "João Neves",
+        "team": "Paris Saint-Germain",
+        "minute": 9
+      },
+      {
+        "player": "Désiré Doué",
+        "team": "Paris Saint-Germain",
+        "minute": 12
+      },
+      {
+        "player": "Senny Mayulu",
+        "team": "Paris Saint-Germain",
+        "minute": 13
+      },
+      {
+        "player": "Fabián Ruiz",
+        "team": "Paris Saint-Germain",
+        "minute": 17
+      },
+      {
+        "player": "Fabián Ruiz",
+        "team": "Paris Saint-Germain",
+        "minute": 50
+      },
+      {
+        "player": "Boly",
+        "team": "Paris Saint-Germain",
+        "minute": 78
+      }
+    ],
+    "venue": "Estadio de la Cerámica",
+    "city": "Villarreal",
+    "country": "Spain",
+    "lat": 39.9441,
+    "lng": -0.1036,
+    "attendance": 20036,
+    "difficulty": 2,
+    "funFact": "Paris Saint-Germain were 4-0 up after 17 minutes in Villarreal."
+  },
+  {
+    "id": "ucl-2026-md4-barcelona-aston-villa",
+    "competition": "UEFA Champions League",
+    "stage": "League phase, matchday 4",
+    "date": "2026-11-03",
+    "year": 2026,
+    "home": "Barcelona",
+    "away": "Aston Villa",
+    "score": {
+      "home": 3,
+      "away": 0
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "winner": "Barcelona",
+    "scorers": [
+      {
+        "player": "Lamine Yamal",
+        "team": "Barcelona",
+        "minute": 7
+      },
+      {
+        "player": "Raphinha",
+        "team": "Barcelona",
+        "minute": 52
+      },
+      {
+        "player": "Raphinha",
+        "team": "Barcelona",
+        "minute": 64
+      }
+    ],
+    "venue": "Spotify Camp Nou",
+    "city": "Barcelona",
+    "country": "Spain",
+    "lat": 41.3809,
+    "lng": 2.1228,
+    "attendance": 52662,
+    "difficulty": 2,
+    "funFact": "Lamine Yamal scored after 7 minutes and Raphinha added two more."
+  },
+  {
+    "id": "ucl-2026-md5-real-madrid-psv",
+    "competition": "UEFA Champions League",
+    "stage": "League phase, matchday 5",
+    "date": "2026-11-24",
+    "year": 2026,
+    "home": "Real Madrid",
+    "away": "PSV Eindhoven",
+    "score": {
+      "home": 5,
+      "away": 1
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "winner": "Real Madrid",
+    "scorers": [
+      {
+        "player": "Ivan Perišić",
+        "team": "PSV Eindhoven",
+        "minute": 32
+      },
+      {
+        "player": "Federico Valverde",
+        "team": "Real Madrid",
+        "minute": 50
+      },
+      {
+        "player": "Jude Bellingham",
+        "team": "Real Madrid",
+        "minute": 60
+      },
+      {
+        "player": "Kylian Mbappé",
+        "team": "Real Madrid",
+        "minute": 64
+      },
+      {
+        "player": "Kylian Mbappé",
+        "team": "Real Madrid",
+        "minute": 84
+      },
+      {
+        "player": "Vinícius Júnior",
+        "team": "Real Madrid",
+        "minute": 87
+      }
+    ],
+    "venue": "Santiago Bernabéu",
+    "city": "Madrid",
+    "country": "Spain",
+    "lat": 40.4531,
+    "lng": -3.6883,
+    "attendance": 76176,
+    "difficulty": 2,
+    "funFact": "Real Madrid came from 1-0 down to score five, including two from Kylian Mbappé."
+  },
+  {
+    "id": "ucl-2026-md5-man-city-napoli",
+    "competition": "UEFA Champions League",
+    "stage": "League phase, matchday 5",
+    "date": "2026-11-24",
+    "year": 2026,
+    "home": "Manchester City",
+    "away": "Napoli",
+    "score": {
+      "home": 2,
+      "away": 2
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "winner": "Napoli",
+    "scorers": [
+      {
+        "player": "Rasmus Højlund",
+        "team": "Napoli",
+        "minute": 55
+      },
+      {
+        "player": "Bouaddi",
+        "team": "Manchester City",
+        "minute": 67
+      },
+      {
+        "player": "Lang",
+        "team": "Napoli",
+        "minute": 76
+      },
+      {
+        "player": "Rayan Cherki",
+        "team": "Manchester City",
+        "minute": 86
+      }
+    ],
+    "venue": "Etihad Stadium",
+    "city": "Manchester",
+    "country": "England",
+    "lat": 53.4831,
+    "lng": -2.2004,
+    "attendance": 48076,
+    "difficulty": 3,
+    "funFact": "Rayan Cherki equalised in the 86th minute to rescue a 2-2 draw for Manchester City."
+  },
+  {
+    "id": "ucl-2026-md5-arsenal-dortmund",
+    "competition": "UEFA Champions League",
+    "stage": "League phase, matchday 5",
+    "date": "2026-11-24",
+    "year": 2026,
+    "home": "Arsenal",
+    "away": "Borussia Dortmund",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "winner": "Borussia Dortmund",
+    "scorers": [
+      {
+        "player": "Viktor Gyökeres",
+        "team": "Arsenal",
+        "minute": 10
+      },
+      {
+        "player": "Maximilian Beier",
+        "team": "Borussia Dortmund",
+        "minute": 55
+      }
+    ],
+    "venue": "Emirates Stadium",
+    "city": "London",
+    "country": "England",
+    "lat": 51.5549,
+    "lng": -0.1084,
+    "attendance": 60704,
+    "difficulty": 3,
+    "funFact": "The crowd of 60,704 is listed as an Emirates Stadium record."
+  },
+  {
+    "id": "ucl-2026-md5-club-brugge-liverpool",
+    "competition": "UEFA Champions League",
+    "stage": "League phase, matchday 5",
+    "date": "2026-11-25",
+    "year": 2026,
+    "home": "Club Brugge",
+    "away": "Liverpool",
+    "score": {
+      "home": 0,
+      "away": 3
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "winner": "Liverpool",
+    "scorers": [
+      {
+        "player": "Alexander Isak",
+        "team": "Liverpool",
+        "minute": 13
+      },
+      {
+        "player": "Florian Wirtz",
+        "team": "Liverpool",
+        "minute": 79
+      },
+      {
+        "player": "Alexander Isak",
+        "team": "Liverpool",
+        "minute": 82
+      }
+    ],
+    "venue": "Jan Breydel Stadium",
+    "city": "Bruges",
+    "country": "Belgium",
+    "lat": 51.193,
+    "lng": 3.1805,
+    "attendance": 27286,
+    "difficulty": 3,
+    "funFact": "Alexander Isak scored twice, in the 13th and 82nd minutes, and Florian Wirtz added the third."
+  },
+  {
+    "id": "liga-2026-clasico-oct",
+    "competition": "La Liga",
+    "stage": "El Clásico",
+    "date": "2026-10-25",
+    "year": 2026,
+    "home": "Barcelona",
+    "away": "Real Madrid",
+    "score": {
+      "home": 1,
+      "away": 2
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "winner": "Real Madrid",
+    "scorers": [
+      {
+        "player": "Kylian Mbappé",
+        "team": "Real Madrid",
+        "minute": 41
+      },
+      {
+        "player": "Raphinha",
+        "team": "Barcelona",
+        "minute": 61
+      },
+      {
+        "player": "Kylian Mbappé",
+        "team": "Real Madrid",
+        "minute": 87
+      }
+    ],
+    "venue": "Spotify Camp Nou",
+    "city": "Barcelona",
+    "country": "Spain",
+    "lat": 41.3809,
+    "lng": 2.1228,
+    "attendance": 62055,
+    "difficulty": 2,
+    "funFact": "Kylian Mbappé scored twice for Real Madrid, in the 41st and 87th minutes, either side of Raphinha's goal for Barcelona."
+  },
+  {
+    "id": "ucl-2026-md4-aek-real-madrid",
+    "competition": "UEFA Champions League",
+    "stage": "League phase, matchday 4",
+    "date": "2026-11-04",
+    "year": 2026,
+    "home": "AEK Athens",
+    "away": "Real Madrid",
+    "score": {
+      "home": 2,
+      "away": 3
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "winner": "Real Madrid",
+    "scorers": [
+      {
+        "player": "Koïta",
+        "team": "AEK Athens",
+        "minute": 12
+      },
+      {
+        "player": "Jude Bellingham",
+        "team": "Real Madrid",
+        "minute": 32
+      },
+      {
+        "player": "Pilios",
+        "team": "AEK Athens",
+        "minute": 75
+      },
+      {
+        "player": "Kylian Mbappé",
+        "team": "Real Madrid",
+        "minute": 78
+      },
+      {
+        "player": "Federico Valverde",
+        "team": "Real Madrid",
+        "minute": 92
+      }
+    ],
+    "venue": "Agia Sophia Stadium",
+    "city": "Athens",
+    "country": "Greece",
+    "lat": 38.0367,
+    "lng": 23.7889,
+    "attendance": 30368,
+    "difficulty": 3,
+    "funFact": "Federico Valverde scored the winner in stoppage time after Real Madrid had been behind twice."
+  },
+  {
+    "id": "ucl-2026-md5-sabah-barcelona",
+    "competition": "UEFA Champions League",
+    "stage": "League phase, matchday 5",
+    "date": "2026-11-25",
+    "year": 2026,
+    "home": "Sabah",
+    "away": "Barcelona",
+    "score": {
+      "home": 1,
+      "away": 4
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "winner": "Barcelona",
+    "scorers": [
+      {
+        "player": "Anthony Gordon",
+        "team": "Barcelona",
+        "minute": 31
+      },
+      {
+        "player": "Anthony Gordon",
+        "team": "Barcelona",
+        "minute": 51
+      },
+      {
+        "player": "Karim Adeyemi",
+        "team": "Barcelona",
+        "minute": 55
+      },
+      {
+        "player": "Gabriel Jesus",
+        "team": "Barcelona",
+        "minute": 60
+      },
+      {
+        "player": "Mickels",
+        "team": "Sabah",
+        "minute": 63
+      }
+    ],
+    "venue": "Baku Olympic Stadium",
+    "city": "Baku",
+    "country": "Azerbaijan",
+    "lat": 40.4297,
+    "lng": 49.919,
+    "attendance": 66321,
+    "difficulty": 3,
+    "funFact": "Anthony Gordon scored twice in Baku as Barcelona won 4-1."
+  },
+  {
+    "id": "ucl-2026-md3-man-city-psg",
+    "competition": "UEFA Champions League",
+    "stage": "League phase, matchday 3",
+    "date": "2026-10-14",
+    "year": 2026,
+    "home": "Manchester City",
+    "away": "Paris Saint-Germain",
+    "score": {
+      "home": 2,
+      "away": 4
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "winner": "Paris Saint-Germain",
+    "scorers": [
+      {
+        "player": "Désiré Doué",
+        "team": "Paris Saint-Germain",
+        "minute": 13
+      },
+      {
+        "player": "Ousmane Dembélé",
+        "team": "Paris Saint-Germain",
+        "minute": 15
+      },
+      {
+        "player": "Vitinha",
+        "team": "Paris Saint-Germain",
+        "minute": 32
+      },
+      {
+        "player": "Erling Haaland",
+        "team": "Manchester City",
+        "minute": 53
+      },
+      {
+        "player": "Akliouche",
+        "team": "Paris Saint-Germain",
+        "minute": 63
+      },
+      {
+        "player": "Erling Haaland",
+        "team": "Manchester City",
+        "minute": 75
+      }
+    ],
+    "venue": "Etihad Stadium",
+    "city": "Manchester",
+    "country": "England",
+    "lat": 53.4831,
+    "lng": -2.2004,
+    "attendance": 60021,
+    "difficulty": 2,
+    "funFact": "Erling Haaland scored twice for Manchester City, but Paris Saint-Germain scored four."
+  },
+  {
+    "id": "ucl-2026-md3-psg-barcelona",
+    "competition": "UEFA Champions League",
+    "stage": "League phase, matchday 3",
+    "date": "2026-10-20",
+    "year": 2026,
+    "home": "Paris Saint-Germain",
+    "away": "Barcelona",
+    "score": {
+      "home": 4,
+      "away": 2
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "winner": "Paris Saint-Germain",
+    "scorers": [
+      {
+        "player": "Désiré Doué",
+        "team": "Paris Saint-Germain",
+        "minute": 38
+      },
+      {
+        "player": "Espart",
+        "team": "Barcelona",
+        "minute": 55
+      },
+      {
+        "player": "Hernandez",
+        "team": "Paris Saint-Germain",
+        "minute": 72
+      },
+      {
+        "player": "Lamine Yamal",
+        "team": "Barcelona",
+        "minute": 79
+      },
+      {
+        "player": "Vitinha",
+        "team": "Paris Saint-Germain",
+        "minute": 81
+      },
+      {
+        "player": "Fabián Ruiz",
+        "team": "Paris Saint-Germain",
+        "minute": 86
+      }
+    ],
+    "venue": "Parc des Princes",
+    "city": "Paris",
+    "country": "France",
+    "lat": 48.8414,
+    "lng": 2.253,
+    "attendance": 47421,
+    "difficulty": 2,
+    "funFact": "Paris Saint-Germain scored three times in the last 18 minutes to beat Barcelona 4-2."
+  },
+  {
+    "id": "ligue1-2026-classique-sep",
+    "competition": "Ligue 1",
+    "stage": "Le Classique",
+    "date": "2026-09-20",
+    "year": 2026,
+    "home": "Marseille",
+    "away": "Paris Saint-Germain",
+    "score": {
+      "home": 1,
+      "away": 2
+    },
+    "afterExtraTime": false,
+    "penalties": null,
+    "lineups": {
+      "home": [],
+      "away": []
+    },
+    "winner": "Paris Saint-Germain",
+    "scorers": [
+      {
+        "player": "Torres",
+        "team": "Paris Saint-Germain",
+        "minute": 66
+      },
+      {
+        "player": "Gomes",
+        "team": "Marseille",
+        "minute": 72
+      },
+      {
+        "player": "Marquinhos",
+        "team": "Paris Saint-Germain",
+        "minute": 74
+      }
+    ],
+    "venue": "Stade Vélodrome",
+    "city": "Marseille",
+    "country": "France",
+    "lat": 43.2699,
+    "lng": 5.3959,
+    "attendance": 61499,
+    "difficulty": 3,
+    "funFact": "Marquinhos scored the winner in the 74th minute, two minutes after Marseille had equalised."
   }
 ]

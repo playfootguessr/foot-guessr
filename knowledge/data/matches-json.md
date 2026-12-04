@@ -15,3 +15,4 @@ generated:
 * Loaded and indexed in `src/lib/data.ts` (`getMatch` throws on an unknown id).
 * Checked against Wikipedia by [Fact-checking scripts](../workflows/fact-checking.md) using `scripts/match-pages.json`.
 * Field meanings and sourcing rule: [CLAUDE.md, Content data](../../CLAUDE.md#content-data).
+* Autumn 2026 additions (Champions League league phase, a Clasico, Le Classique) have no dedicated Wikipedia match page, so they are not in `match-pages.json`; their scorers, minutes and attendance come from the 2026-27 club season pages and are guarded by claims in `scripts/claims.mjs`. They have empty lineups.
