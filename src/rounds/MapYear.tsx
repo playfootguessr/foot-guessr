@@ -74,7 +74,7 @@ export default function MapYear({ matches, image, onComplete }: RoundProps) {
       </RoundHeader>
       <div
         dir="ltr"
-        className="card relative min-h-52 flex-1 overflow-hidden p-0"
+        className="card relative min-h-52 max-[700px]:min-h-36 flex-1 overflow-hidden p-0"
         tabIndex={0}
         role="group"
         aria-label={t('Map. Use the arrow keys to place the pin (Shift for small steps), Enter to lock in.')}

@@ -840,6 +840,12 @@ html[dir='rtl'] .choice bdi {
   .round-photo {
     min-height: 3rem;
   }
+  .action-bar {
+    padding-top: 0.25rem;
+  }
+  .action-bar > .card {
+    padding: 0.5rem;
+  }
   .choice-grid .choice {
     min-height: 2.75rem;
     padding: 0.35rem 0.6rem;
