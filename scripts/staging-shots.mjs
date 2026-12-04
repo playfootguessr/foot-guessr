@@ -71,6 +71,7 @@ async function run(name, viewport, mobile) {
     await sleep(1500)
     await page.mouse.wheel(0, 600)
     await shot('06-face-reveal')
+    console.log(name, 'reveal sheet:', JSON.stringify(await page.evaluate(() => { const e = document.querySelector('section[aria-live]'); if (!e) return null; const r = e.getBoundingClientRect(); const c = getComputedStyle(e); return { top: r.top, bottom: r.bottom, h: r.height, vh: innerHeight, pos: c.position, op: c.opacity } })))
   } else console.warn(`${name}: no face round reached`)
 
   // End screen: seed a finished day (same storage the game writes), then open it.
