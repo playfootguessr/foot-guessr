@@ -8,7 +8,8 @@ export type DayResult = {
   /** `score` is accuracy (0-1000); `bonus` is the speed bonus (older saved days have none). */
   rounds: { type: RoundType; matchId: string; score: number; bonus?: number }[]
 }
-export type Progress = { days: Record<string, DayResult>; /** Ids of finished Learn lessons. */ learned?: string[]; /** Chosen interface language. */ lang?: Lang; /** Season story: seasons finished and the best ending id. */ season?: { plays: number; best?: string }; /** Career in progress, saved after every season so a player can resume. */ career?: CareerState; /** Career records kept on this phone: plays, best score, badges and the Panthéon. */ careerStats?: { plays: number; best: number; badges: string[]; pantheon: PantheonEntry[]; dailyDone?: string }; /** Sound and vibration on lock-in; off unless true. */ feedback?: boolean }
+export type Progress = { days: Record<string, DayResult>; /** Ids of finished Learn lessons. */ learned?: string[]; /** Chosen interface language. */ lang?: Lang; /** Season story: seasons finished and the best ending id. */ season?: { plays: number; best?: string }; /** Career in progress, saved after every season so a player can resume. */ career?: CareerState; /** Career records kept on this phone: plays, best score, badges and the Panthéon. */ careerStats?: { plays: number; best: number; badges: string[]; pantheon: PantheonEntry[]; dailyDone?: string }; /** Sound and vibration on lock-in; off unless true. */ feedback?: boolean; /** Storage format version (see migrate). */ v?: number; /** Rounds already answered in today's Daily, so a reload resumes instead of restarting. */ inProgress?: InProgress }
+export type InProgress = { day: string; results: { score: number; bonus?: number }[] }
 
 const DAY_MS = 86_400_000
 const toDay = (key: string) => Math.round(Date.parse(key + 'T00:00:00Z') / DAY_MS)
@@ -37,22 +38,92 @@ export function personalBest(days: Record<string, { total: number }>, except?: s
 }
 
 const STORAGE_KEY = 'football-guessr:v1'
+/** Current shape of the saved object. The key keeps its old name so existing players keep their data. */
+export const STORAGE_VERSION = 2
+
+const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
+const isNum = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x)
+
+function validDay(d: unknown): d is DayResult {
+  return isObj(d) && isNum(d.total) && Array.isArray(d.rounds)
+}
+
+function validCareer(c: unknown): c is CareerState {
+  return isObj(c) && typeof c.seed === 'string' && typeof c.position === 'string' && isObj(c.choices) && isObj(c.meters) && isNum(c.age) && isNum(c.season) && typeof c.clubId === 'string'
+}
+
+function validStats(s: unknown): s is NonNullable<Progress['careerStats']> {
+  return isObj(s) && isNum(s.plays) && isNum(s.best) && Array.isArray(s.badges) && s.badges.every((b) => typeof b === 'string') && Array.isArray(s.pantheon)
+}
+
+function validInProgress(p: unknown): p is InProgress {
+  return isObj(p) && typeof p.day === 'string' && Array.isArray(p.results) && p.results.every((r) => isObj(r) && isNum(r.score))
+}
+
+/**
+ * Turns whatever was stored (any older version, or garbage) into a usable Progress, dropping any field
+ * whose shape is wrong instead of letting it crash the app later. Returns null when nothing usable exists.
+ */
+export function migrate(raw: unknown): Progress | null {
+  if (!isObj(raw) || !isObj(raw.days)) return null
+  const p: Progress = { days: {}, v: STORAGE_VERSION }
+  for (const [k, d] of Object.entries(raw.days)) if (validDay(d)) p.days[k] = d
+  if (Array.isArray(raw.learned)) p.learned = raw.learned.filter((x): x is string => typeof x === 'string')
+  if (raw.lang === 'en' || raw.lang === 'ar') p.lang = raw.lang
+  if (isObj(raw.season) && isNum(raw.season.plays)) p.season = { plays: raw.season.plays, best: typeof raw.season.best === 'string' ? raw.season.best : undefined }
+  if (validCareer(raw.career)) p.career = raw.career
+  if (validStats(raw.careerStats)) p.careerStats = raw.careerStats
+  if (typeof raw.feedback === 'boolean') p.feedback = raw.feedback
+  if (validInProgress(raw.inProgress)) p.inProgress = raw.inProgress
+  return p
+}
 
 export function loadProgress(): Progress {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    const parsed = raw ? JSON.parse(raw) : null
-    if (parsed && typeof parsed.days === 'object' && parsed.days) return parsed as Progress
+    const p = raw ? migrate(JSON.parse(raw)) : null
+    if (p) return p
   } catch {
     // private mode / corrupt data: start fresh
   }
-  return { days: {} }
+  return { days: {}, v: STORAGE_VERSION }
 }
 
 export function saveProgress(p: Progress): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(p))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...p, v: STORAGE_VERSION }))
   } catch {
     // storage unavailable: streak just won't persist
   }
+}
+
+/** Erases everything this game saved on the device (used by the "Reset my data" button). */
+export function resetProgress(): void {
+  try {
+    localStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // nothing to erase
+  }
+}
+
+/**
+ * Records a finished daily game. A day that is already saved is never overwritten (a second pass through
+ * the game, a stale tab, or a bug must not replace the real score). Also clears the in-progress save.
+ */
+export function recordDay(p: Progress, day: string, result: DayResult): Progress {
+  const { inProgress: _gone, ...rest } = p
+  if (p.days[day]) return rest
+  return { ...rest, days: { ...p.days, [day]: result } }
+}
+
+/** Saves the rounds answered so far today (replaces any earlier unfinished day). */
+export function withInProgress(p: Progress, day: string, results: InProgress['results']): Progress {
+  return { ...p, inProgress: { day, results: results.map((r) => ({ score: r.score, bonus: r.bonus ?? 0 })) } }
+}
+
+/** Rounds to resume with: only today's unfinished game, and never a day already played. */
+export function resumeResults(p: Progress, day: string, totalRounds: number): InProgress['results'] {
+  const ip = p.inProgress
+  if (!ip || ip.day !== day || p.days[day] || ip.results.length >= totalRounds) return []
+  return ip.results
 }
