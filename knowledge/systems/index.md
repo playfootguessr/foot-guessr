@@ -15,7 +15,7 @@ Cross-cutting modules: picker, rooms, progress, analytics, i18n, timer and more.
 * [Season mode (One season)](season-mode.md) - Fictional one-season career story with 10 moments and 7 endings.
 * [Season 3D scenes](season-3d.md) - Seventeen animated three.js scenes, a bundled CC0 figure and the measured placement rules.
 * [Career mode](career-mode.md) - Multi-season fictional career built on the One season engine.
-* [Pitch drills (playable 3D)](pitch-drills.md) - Interactive penalties, free kicks and dribbling, one moment per career season, attributes and stats.
+* [Pitch drills (playable 3D)](pitch-drills.md) - Interactive penalties, free kicks and dodging shots, one moment per career season, attributes and stats.
 * [Career league, tactics and live match](career-league.md) - A simulated division each season, the tactics board, the live last matchday and jiggly stats.
 * [Analytics (GoatCounter)](analytics.md) - track() sends only an event name.
 * [Difficulty levels](difficulty.md) - Easy, normal, hard: pool, fee tolerance, photo hints, face crop.

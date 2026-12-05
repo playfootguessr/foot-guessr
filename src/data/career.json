@@ -2565,17 +2565,17 @@
       "scene": "⚡",
       "scene3d": "preseason",
       "play": "dribble",
-      "title": "The dribbling test",
-      "text": "The academy director lines up six defenders between you and the goal. Get past them with the ball and you join the under-19s.",
+      "title": "The reflex test",
+      "text": "The academy director lines up five strikers and gives them a bag of balls each. Stay on your feet while they fire at you and you join the under-19s.",
       "options": [
         {
-          "text": "Through them all",
+          "text": "Untouchable",
           "effects": {
             "form": 6,
             "fans": 7,
             "rep": 4
           },
-          "result": "The director nods. Under-19s, starting Monday."
+          "result": "Not one ball touches you. The director nods: under-19s, starting Monday."
         },
         {
           "text": "Most of the way",
@@ -2584,16 +2584,16 @@
             "fans": 1,
             "rep": 1
           },
-          "result": "Good feet, bad decisions. You stay where you are for now."
+          "result": "Quick feet, slow eyes. You stay where you are for now."
         },
         {
-          "text": "Stopped again and again",
+          "text": "Hit again and again",
           "effects": {
             "form": -3,
             "fans": -5,
             "rep": -2
           },
-          "result": "Back to the cones."
+          "result": "Back to the reaction drills."
         }
       ]
     },
@@ -2607,35 +2607,35 @@
       "scene": "⚡",
       "scene3d": "offside",
       "play": "dribble",
-      "title": "The run from halfway",
-      "text": "You pick up the ball on halfway with space in front of you. Six defenders stand between you and the goal of the season.",
+      "title": "The shooting gallery",
+      "text": "The coach's favourite drill: you stand in the box while five team-mates hammer balls at you. The cameras are rolling for the club channel.",
       "options": [
         {
-          "text": "A solo goal for the ages",
+          "text": "Matrix moves",
           "effects": {
             "form": 6,
             "fans": 7,
             "rep": 4
           },
-          "result": "Past every one of them. It wins goal of the month."
+          "result": "You dodge almost everything. The clip is the club's most watched video of the month."
         },
         {
-          "text": "A good run, a lost ball",
+          "text": "A few bruises",
           "effects": {
             "form": 1,
             "fans": 1,
             "rep": 1
           },
-          "result": "The crowd applauds the effort."
+          "result": "The fans enjoy the effort, and the bloopers."
         },
         {
-          "text": "Dispossessed at once",
+          "text": "Target practice",
           "effects": {
             "form": -3,
             "fans": -5,
             "rep": -2
           },
-          "result": "The counter-attack costs your team a goal."
+          "result": "You spend the drill on the grass. It ends up in the bloopers reel."
         }
       ]
     },
@@ -2649,7 +2649,7 @@
       "scene3d": "post",
       "play": "dribble",
       "title": "One more run",
-      "text": "The young full-backs think you are too slow now. Six of them stand between you and the goal in a training game. Prove them wrong.",
+      "text": "The young players think you are too slow now. Five of them line up to fire balls at you in training. Prove them wrong.",
       "options": [
         {
           "text": "The old tricks still work",
@@ -2667,7 +2667,7 @@
             "fans": 1,
             "rep": 1
           },
-          "result": "You beat a few with experience alone."
+          "result": "You read the shots before they are struck."
         },
         {
           "text": "Your legs say no",

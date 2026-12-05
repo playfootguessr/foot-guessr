@@ -1,5 +1,9 @@
 # systems log
 
+## 2026-12-05
+
+* Updated pitch-drills: the dribbling run is replaced by Dodge the shots (shooters, doubles, telegraphs, analogue stick); career-mode wording.
+
 ## 2026-12-04
 
 * Updated reveal-sheet (score moments: floodlights, kit confetti, offside flag, stopwatch) and timer-ui (smooth draining bar). Career is now the top card on Home.

@@ -2,7 +2,7 @@ import { createRng, hashSeed } from './rng'
 import type { Meters } from './season'
 
 /**
- * Pitch: the playable 3D drills (penalties, free kicks, dribbling). Every rule lives here as a pure function;
+ * Pitch: the playable 3D drills (penalties, free kicks, dodging shots). Every rule lives here as a pure function;
  * src/pitch draws and animates what these functions decide. World units are the season scenes' units:
  * the goal mouth is 4 wide and 1.35 high, its line at z = -3.6, the penalty spot 2.4 in front of it.
  */
@@ -10,7 +10,7 @@ export type Drill = 'penalty' | 'freekick' | 'dribble'
 export const DRILLS: { id: Drill; emoji: string; label: string; blurb: string }[] = [
   { id: 'penalty', emoji: '🎯', label: 'Penalties', blurb: 'Drag to aim, shoot when the power bar is in the green.' },
   { id: 'freekick', emoji: '🌀', label: 'Free kicks', blurb: 'Over the wall or curled around it.' },
-  { id: 'dribble', emoji: '⚡', label: 'Dribbling', blurb: 'Swipe to dodge, skill move to beat your man.' },
+  { id: 'dribble', emoji: '💥', label: 'Dodge the shots', blurb: 'Five shooters fire at you. Slide out of the red rings, jump the low ones.' },
 ]
 export const GOAL = { z: -3.6, halfW: 2, h: 1.35 }
 export const PENALTY_SPOT = { x: 0, z: GOAL.z + 2.4 }
@@ -24,7 +24,7 @@ export type Skill = {
   steady: number
   /** 0..1: how good the keeper is (the club's level). */
   keeper: number
-  /** 0..1: how many defenders read your dribble (the club's level). */
+  /** 0..1: how fast and how cleverly the shooters fire at you (the club's level). */
   press: number
 }
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x))
@@ -125,67 +125,152 @@ export function resolveShot(shot: Shot, skill: Skill, rng: () => number): ShotOu
   return out(saved ? 'saved' : 'goal')
 }
 
-// ----- Dribbling -------------------------------------------------------------------------------------------------------
+// ----- Dodge the shots (drill id 'dribble', kept so saved careers still load) -------------------------------------------
+// Five shooters stand across the box and fire at you; you stay on your line and get out of the way.
+// Every ball is announced: the shooter glows as he winds up, then a ring on the grass shows where it will arrive.
 
-export const LANES = [-1.1, 0, 1.1] as const
-export type Lane = 0 | 1 | 2
-export type Defender = { lane: Lane; /** Seconds into the run when he reaches you. */ at: number; /** A shadowing defender moves into your lane `SHADOW` seconds before he arrives. */ shadow: boolean }
-export const DEFENDERS = 6
-export const SHADOW = 0.8
-/** Time to move from one lane to the next. */
-export const LANE_TIME = 0.18
-/** A skill move beats the man if he arrives this long after you start it. */
-export const SKILL_WINDOW = [0.08, 0.6] as const
-export const RUN_SPEED = 3.4
+/** Where the five shooters stand: a shallow arc across the box, facing you. */
+export const SHOOTERS: Spot[] = [-2.2, -1.1, 0, 1.1, 2.2].map((x) => ({ x, z: -2.4 + Math.abs(x) * 0.3 }))
+/** Your line, and how far along it you can move either way. */
+export const RUNNER_Z = 2.4
+export const RANGE = 1.9
+export const MOVE_SPEED = 5
+export const BALLS = 28
+/** A miss by less than this (beyond the hit zone) is a close call, worth more than a safe dodge. */
+export const CLOSE = 0.3
+export const JUMP = { time: 0.62, h: 0.6, rest: 0.3, /** feet this high clear a low drive */ clear: 0.34 }
+/** How long a hit knocks you off your feet: you cannot move until you are back up. */
+export const STAGGER = 0.75
+/** How long before the strike the shooter's wind-up shows. */
+export const WINDUP = 0.6
 
-/** Six defenders in a row, closer together as the run goes on; the better the club, the more of them read your run. */
-export function dribbleCourse(seed: string, press: number): Defender[] {
-  const r = createRng(hashSeed(`${seed}:dribble`))
-  const out: Defender[] = []
-  let at = 2.2
-  let last: Lane = 1
-  for (let i = 0; i < DEFENDERS; i++) {
-    let lane = Math.floor(r() * 3) as Lane
-    if (lane === last && r() < 0.5) lane = ((lane + 1 + Math.floor(r() * 2)) % 3) as Lane
-    out.push({ lane, at: Math.round(at * 100) / 100, shadow: i >= 1 && r() < 0.15 + press * 0.6 })
-    last = lane
-    at += 1.75 - i * 0.1
+export type BallKind = 'drive' | 'curl' | 'lob'
+/**
+ * drive: low and quick, aimed when struck (a sharp shooter leads you); sidestep or jump it.
+ * curl: chest high, bends after you and only commits `lock` seconds out; sidestep late.
+ * lob: slow and high, lands near you with a wide drop zone; get out from under it.
+ */
+export const KINDS: Record<BallKind, { flight: number; lock: number | null; radius: number; jump: boolean; /** height at your line */ y: number }> = {
+  drive: { flight: 0.72, lock: null, radius: 0.32, jump: true, y: 0.2 },
+  curl: { flight: 0.9, lock: 0.45, radius: 0.32, jump: false, y: 0.8 },
+  lob: { flight: 1.3, lock: null, radius: 0.5, jump: false, y: 1.0 },
+}
+export type Incoming = {
+  kind: BallKind
+  shooter: number
+  /** Seconds into the drill when it reaches your line. */
+  at: number
+  flight: number
+  /** Seconds before arrival when its target is fixed (the strike, except for a curler). */
+  lock: number
+  /** drive: how far ahead of a moving player it is aimed (0..1 of the flight). */
+  lead: number
+  /** How far from you it is aimed: a lob drops near you; the second ball of a double covers the side you would escape to. */
+  offset: number
+}
+const r2 = (x: number) => Math.round(x * 100) / 100
+export const strikeAt = (b: Incoming) => b.at - b.flight
+export const lockAt = (b: Incoming) => b.at - b.lock
+
+/**
+ * Volleys of one ball, or two struck together by two shooters (a double): one at you, one at the side you would
+ * escape to, so you pick the other side or jump. Closer together as it goes; a bigger club shoots faster, curls
+ * more, leads you and doubles up more often.
+ */
+export function barrage(seed: string, press: number): Incoming[] {
+  const r = createRng(hashSeed(`${seed}:barrage`))
+  const out: Incoming[] = []
+  let at = 2.4
+  for (let v = 0; out.length < BALLS; v++) {
+    const roll = r()
+    // the first three teach the three balls; then anything goes
+    const kind: BallKind = v < 2 ? 'drive' : v === 2 ? 'lob' : roll < 0.22 + press * 0.25 ? 'curl' : roll < 0.65 + press * 0.08 ? 'drive' : 'lob'
+    const k = KINDS[kind]
+    const flight = r2(k.flight * (1 - 0.2 * press))
+    const strike = at - flight
+    const double = v >= 3 && out.length < BALLS - 1 && r() < 0.3 + press * 0.3
+    const side = r() < 0.5 ? -1 : 1
+    for (let n = 0; n < (double ? 2 : 1); n++) {
+      // a shooter never has to strike twice within a second
+      const free = SHOOTERS.map((_, s) => s).filter((s) => !out.some((b) => b.shooter === s && Math.abs(strikeAt(b) - strike) < 1))
+      const shooter = free.length ? free[Math.floor(r() * free.length)] : Math.floor(r() * SHOOTERS.length)
+      const lob = kind === 'lob' ? (r() < 0.5 ? -1 : 1) * r() * 0.3 : 0
+      out.push({
+        kind, shooter, at: r2(at), flight, lock: kind === 'curl' ? k.lock! : flight,
+        lead: kind === 'drive' && v >= 2 && n === 0 ? r2(r() * press * 0.8) : 0,
+        offset: r2(n === 1 ? side * (k.radius * 2 + 0.25) : lob),
+      })
+    }
+    at += Math.max(0.85, 1.6 - v * 0.04 - press * 0.2) + (double ? 0.25 : 0)
   }
   return out
 }
-export type LaneChange = { t: number; lane: Lane }
-/** Your lane at time t: a change counts once you have finished moving across. */
-export function laneAt(changes: readonly LaneChange[], t: number, start: Lane = 1): Lane {
-  let lane = start
-  for (const c of changes) if (c.t + LANE_TIME <= t) lane = c.lane
-  return lane
+
+/** Where a ball is aimed, decided at its lock time from where you are and how you are moving. */
+export const aimFor = (b: Incoming, x: number, vx: number) => clamp(x + (b.kind === 'drive' ? vx * b.flight * b.lead : 0) + b.offset, -RANGE, RANGE)
+
+/** Where the ball is at u (0 at the strike, 1 at your line). A curler bends out then back in; a lob climbs and drops. */
+export function incomingAt(b: Incoming, target: number, u: number): [number, number, number] {
+  const s = SHOOTERS[b.shooter]
+  const k = KINDS[b.kind]
+  const bend = b.kind === 'curl' ? (target >= s.x ? -1 : 1) * 0.9 * Math.sin(Math.PI * u) : 0
+  const arc = b.kind === 'lob' ? 2.4 : b.kind === 'curl' ? 0.35 : 0.05
+  const end = RUNNER_Z - 0.15
+  return [s.x + (target - s.x) * u + bend, 0.1 + (k.y - 0.1) * u + arc * 4 * u * (1 - u), s.z + 0.35 + (end - s.z - 0.35) * u]
 }
-/** The lane a defender attacks: his own, or yours as it was when he started to shadow you. */
-export const defenderLane = (d: Defender, changes: readonly LaneChange[]): Lane => (d.shadow ? laneAt(changes, d.at - SHADOW) : d.lane)
-export type DuelResult = 'dodged' | 'skill' | 'tackled'
-/** What happens when a defender reaches you. */
-export function judgeDuel(d: Defender, changes: readonly LaneChange[], skills: readonly number[]): DuelResult {
-  if (laneAt(changes, d.at) !== defenderLane(d, changes)) return 'dodged'
-  return skills.some((s) => d.at - s >= SKILL_WINDOW[0] && d.at - s <= SKILL_WINDOW[1]) ? 'skill' : 'tackled'
+
+/** You, on your line: position, speed, last jump and when you are back up after a hit. */
+export type Runner = { x: number; vx: number; jumpAt: number; downUntil: number }
+export const newRunner = (): Runner => ({ x: 0, vx: 0, jumpAt: -9, downUntil: -9 })
+export const heightAt = (r: Runner, t: number) => {
+  const k = (t - r.jumpAt) / JUMP.time
+  return k >= 0 && k <= 1 ? JUMP.h * 4 * k * (1 - k) : 0
+}
+/** Move toward `want` at running speed (slower in the air, not at all while down). */
+export function stepRunner(r: Runner, want: number, t: number, dt: number) {
+  const max = t < r.downUntil ? 0 : MOVE_SPEED * dt * (heightAt(r, t) > 0 ? 0.6 : 1)
+  const d = clamp(clamp(want, -RANGE, RANGE) - r.x, -max, max)
+  r.x += d
+  r.vx = dt > 0 ? d / dt : 0
+}
+/** Jump, if you are on your feet and rested. Returns whether you left the ground. */
+export function jump(r: Runner, t: number) {
+  if (t < r.downUntil || t - r.jumpAt < JUMP.time + JUMP.rest) return false
+  r.jumpAt = t
+  return true
+}
+export type DodgeResult = 'close' | 'dodged' | 'jumped' | 'hit'
+/** What happens when a ball reaches your line. */
+export function judgeBall(b: Incoming, target: number, r: Runner, t: number): DodgeResult {
+  const k = KINDS[b.kind]
+  const miss = Math.abs(r.x - target) - k.radius
+  if (miss >= 0) return miss < CLOSE ? 'close' : 'dodged'
+  if (k.jump && heightAt(r, t) >= JUMP.clear) return 'jumped'
+  return 'hit'
+}
+/** A hit knocks you down for `STAGGER` seconds. */
+export function knockDown(r: Runner, t: number) {
+  r.downUntil = t + STAGGER
+  r.vx = 0
 }
 
 // ----- Results and the career ------------------------------------------------------------------------------------------
 
-export type DrillResult = { drill: Drill; /** Goals (kicks) or defenders beaten (dribble). */ made: number; of: number; /** 0..100 */ score: number }
+export type DrillResult = { drill: Drill; /** Goals (kicks) or balls avoided (dodging). */ made: number; of: number; /** 0..100 */ score: number }
 
 export const shotPoints: Record<ShotResult, number> = { goal: 100, post: 35, bar: 35, saved: 25, wide: 0, over: 0, wall: 10 }
-export const duelPoints: Record<DuelResult, number> = { skill: 100, dodged: 70, tackled: 0 }
-export function drillResult(drill: Drill, outcomes: readonly (ShotResult | DuelResult)[]): DrillResult {
-  const pts = outcomes.map((o) => (drill === 'dribble' ? duelPoints[o as DuelResult] : shotPoints[o as ShotResult]) ?? 0)
-  const made = outcomes.filter((o) => o === 'goal' || o === 'skill' || o === 'dodged').length
-  const of = drill === 'dribble' ? DEFENDERS : KICKS
+export const dodgePoints: Record<DodgeResult, number> = { close: 100, jumped: 90, dodged: 75, hit: 0 }
+export function drillResult(drill: Drill, outcomes: readonly (ShotResult | DodgeResult)[]): DrillResult {
+  const pts = outcomes.map((o) => (drill === 'dribble' ? dodgePoints[o as DodgeResult] : shotPoints[o as ShotResult]) ?? 0)
+  const made = outcomes.filter((o) => (drill === 'dribble' ? o !== 'hit' : o === 'goal')).length
+  const of = drill === 'dribble' ? BALLS : KICKS
   return { drill, made, of, score: Math.round(pts.reduce((a, b) => a + b, 0) / of) }
 }
 
-/** A career moment has three outcomes, best first: two goals out of three (or five defenders beaten) is the best one. */
+/** A career moment has three outcomes, best first: two goals out of three (or five balls in six avoided) is the best one. */
 export function outcomeIndex(r: DrillResult): 0 | 1 | 2 {
-  const good = r.drill === 'dribble' ? 5 : 2
-  const fair = r.drill === 'dribble' ? 3 : 1
+  const good = r.drill === 'dribble' ? Math.ceil(r.of * 0.83) : 2
+  const fair = r.drill === 'dribble' ? Math.ceil(r.of * 0.58) : 1
   return r.made >= good ? 0 : r.made >= fair ? 1 : 2
 }
 
@@ -193,18 +278,40 @@ export function outcomeIndex(r: DrillResult): 0 | 1 | 2 {
 export function autoPlay(drill: Drill, skill: Skill, seed: string): DrillResult {
   const rng = createRng(hashSeed(`${seed}:auto:${drill}`))
   if (drill === 'dribble') {
-    const course = dribbleCourse(seed, skill.press)
-    const changes: LaneChange[] = []
-    const skills: number[] = []
-    const outcomes = course.map((d) => {
-      const target = defenderLane(d, changes)
-      const late = d.shadow ? SHADOW : 1
-      if (rng() < 0.35 + skill.steady * 0.5) {
-        if (rng() < 0.5) changes.push({ t: d.at - late + 0.1, lane: ((target + 1 + Math.floor(rng() * 2)) % 3) as Lane })
-        else skills.push(d.at - 0.3)
+    // A bot with human reflexes: it reacts a little after a ball is aimed (faster with better form), sometimes not at all,
+    // and steps out of the ring on the side with more room, or jumps a low drive.
+    const balls = barrage(seed, skill.press)
+    const react = 0.42 - 0.25 * skill.steady
+    const sees = balls.map(() => rng() < 0.6 + skill.steady * 0.38)
+    const hops = balls.map((b) => b.kind === 'drive' && rng() < 0.3)
+    const me = newRunner()
+    const aims = new Map<number, number>()
+    const outcomes: DodgeResult[] = []
+    let want = 0
+    const dt = 1 / 30
+    for (let t = 0, next = 0; next < balls.length; t += dt) {
+      balls.forEach((b, i) => {
+        if (!aims.has(i) && t >= lockAt(b)) aims.set(i, aimFor(b, me.x, me.vx))
+      })
+      const i = balls.findIndex((b, j) => j >= next && sees[j] && aims.has(j) && t >= lockAt(b) + react && (hops[j] || Math.abs(me.x - aims.get(j)!) < KINDS[b.kind].radius + 0.12))
+      if (i >= 0) {
+        const b = balls[i], to = aims.get(i)!
+        // step away from this ring, and away from any other ring arriving with it
+        const twin = balls.findIndex((c, j) => j !== i && j >= next && aims.has(j) && Math.abs(c.at - b.at) < 0.3)
+        const away = twin >= 0 ? Math.sign(to - aims.get(twin)!) || 1 : to > 0 ? -1 : 1
+        if (hops[i]) {
+          if (b.at - t < 0.32) jump(me, t)
+        } else want = to + away * (KINDS[b.kind].radius + 0.4)
       }
-      return judgeDuel(d, changes, skills)
-    })
+      stepRunner(me, want, t, dt)
+      while (next < balls.length && t >= balls[next].at) {
+        const b = balls[next]
+        const res = judgeBall(b, aims.get(next) ?? aimFor(b, me.x, me.vx), me, t)
+        if (res === 'hit') knockDown(me, t)
+        outcomes.push(res)
+        next++
+      }
+    }
     return drillResult(drill, outcomes)
   }
   const outcomes = Array.from({ length: KICKS }, (_, n) => {

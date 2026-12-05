@@ -438,7 +438,7 @@ export default function Career({
             )}
           </section>
         )}
-        <button className={ghostClass} onClick={() => setPhase('training')}>⚽ {t('Training ground: penalties, free kicks, dribbling')}</button>
+        <button className={ghostClass} onClick={() => setPhase('training')}>⚽ {t('Training ground: penalties, free kicks, dodging shots')}</button>
         <button className={ghostClass} onClick={onSeason}>{t('Play a single season')}</button>
         <button className={ghostClass} onClick={onExit}>{t('Back')}</button>
       </div>
@@ -824,7 +824,7 @@ export default function Career({
       {s.play && !done && (
         <section className="card space-y-3 p-4">
           <p className="eyebrow">{DRILLS.find((d) => d.id === s.play)?.emoji} {t(DRILLS.find((d) => d.id === s.play)?.label ?? '')}</p>
-          <p className="text-sm text-white/70">{t(DRILLS.find((d) => d.id === s.play)?.blurb ?? '')} {t('Your form makes your shots truer; a bigger club means a better keeper and smarter defenders.')}</p>
+          <p className="text-sm text-white/70">{t(DRILLS.find((d) => d.id === s.play)?.blurb ?? '')} {t('Your form makes your shots truer and your reflexes sharper; a bigger club means a better keeper and faster shooters.')}</p>
           <button className={buttonClass} onClick={() => (webgl ? setPitch(s.play!) : settle(autoPlay(s.play!, skill, `${career.seed}:${career.season}:${s.id}`)))}>
             {webgl ? t('Step onto the pitch') : t('Play it out')}
           </button>
