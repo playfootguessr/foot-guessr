@@ -86,7 +86,8 @@ export async function createPitch(el: HTMLElement, o: PitchOpts): Promise<PitchH
     composer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25))
     composer.setSize(w, h)
     cam.aspect = w / h
-    cam.fov = o.drill === 'dribble' ? (w / h < 0.8 ? 72 : 50) : w / h < 0.8 ? 62 : 48
+    // kicks: wide enough that the whole goal and a margin (4.8 units seen from about 5.8) fit the screen's width, so every corner you can aim at is visible
+    cam.fov = o.drill === 'dribble' ? (w / h < 0.8 ? 72 : 50) : Math.min(80, Math.max(48, (2 * Math.atan(0.42 / (w / h)) * 180) / Math.PI))
     cam.updateProjectionMatrix()
   }
   size()
@@ -704,9 +705,11 @@ function dodgeGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, o: PitchOpt
       // the camera follows him along the line; a hit shakes it
       shake = Math.max(0, shake - dt)
       const sh = shake > 0 ? (Math.random() - 0.5) * 0.14 * (shake / 0.35) : 0
-      camX += (r.x * 0.55 - camX) * Math.min(1, dt * FEEL.cameraFollow)
+      // a narrow (portrait) screen follows the player further, or he runs off its edge
+      const narrow = cam.aspect < 0.8
+      camX += (r.x * (narrow ? 0.9 : 0.55) - camX) * Math.min(1, dt * FEEL.cameraFollow)
       cam.position.set(camX + sh, 2.3 + sh * 0.5, RUNNER_Z + 3.2)
-      cam.lookAt(camX * 0.5, 0.35, -1.2)
+      cam.lookAt(camX * (narrow ? 0.85 : 0.5), 0.35, -1.2)
     },
   }
 }

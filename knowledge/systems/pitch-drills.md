@@ -52,6 +52,11 @@ Branch `career-pitch` (dodging since `dodge-drill`). Three playable drills built
 * `stepRunner` has real velocity: it speeds up at `ACCEL`, brakes at `DECEL`, brakes early enough to stop on a target (one frame of lookahead, so no snap), `cap` limits top speed for a half-pushed stick, and `want = null` (letting go) brakes to a natural stop. The stick and arrow keys run toward the edge at the pushed speed; the arrow key pressed last wins while both are held.
 * Tuning: 0.25 s / 0.15 s (first proposal) cost a poor-form player about 4 balls a run (21.8 to 18.0 avoided); longer ball flight did not help, because the cost is the escape run itself. 0.15 s / 0.1 s keeps the balance (average club 24.0 of 28, was 24.2; poor form 21.4, was 21.8).
 
+## Camera framing
+
+* Kicks: the vertical field of view fits the whole goal plus a margin (4.8 units from about 5.8) into the screen width, between 48 degrees (desktop) and 80 (phone portrait). Before, a phone cut off a post, so a corner could not be seen while aiming.
+* Dodge: on a portrait screen the camera follows 90% of the player's movement (55% on wide screens), or he ran off the edge at the end of his range.
+
 ## Poses
 
 * Dodger gait (`src/pitch/gait.ts`, pure, tested): the stride phase advances by distance covered, not by the clock (the jog and sprint clips move the planted foot at about 3.3 and 3.4 figure heights per second, measured by `staging-shots/stance.mjs`); idle, jog and sprint blend by speed; the body turns side-on toward the run (full turn from 0.5 heights/s) and the chest, neck and head turn back to the shooters (within the neck and spine limits). Foot slip went from 0.85 of speed to 0 above 0.5 heights/s; a short creep below that still slides a few centimetres.
