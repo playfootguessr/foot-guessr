@@ -220,14 +220,24 @@ export function incomingAt(b: Incoming, target: number, u: number): [number, num
 }
 
 /** You, on your line: position, speed, last jump and when you are back up after a hit. */
-export type Runner = { x: number; vx: number; jumpAt: number; downUntil: number }
-export const newRunner = (): Runner => ({ x: 0, vx: 0, jumpAt: -9, downUntil: -9 })
+/** A jump pressed this long before it is allowed (still landing, resting or getting up) is kept and happens as soon as it can. */
+export const JUMP_BUFFER = 0.12
+export type Runner = { x: number; vx: number; jumpAt: number; downUntil: number; /** when a jump was pressed too early, else -9 */ queued: number }
+export const newRunner = (): Runner => ({ x: 0, vx: 0, jumpAt: -9, downUntil: -9, queued: -9 })
+const canJump = (r: Runner, t: number) => t >= r.downUntil && t - r.jumpAt >= JUMP.time + JUMP.rest
 export const heightAt = (r: Runner, t: number) => {
   const k = (t - r.jumpAt) / JUMP.time
   return k >= 0 && k <= 1 ? JUMP.h * 4 * k * (1 - k) : 0
 }
 /** Move toward `want` at running speed (slower in the air, not at all while down). */
 export function stepRunner(r: Runner, want: number, t: number, dt: number) {
+  if (r.queued > -9) {
+    if (t - r.queued > JUMP_BUFFER) r.queued = -9
+    else if (canJump(r, t)) {
+      r.jumpAt = t
+      r.queued = -9
+    }
+  }
   const max = t < r.downUntil ? 0 : MOVE_SPEED * dt * (heightAt(r, t) > 0 ? 0.6 : 1)
   const d = clamp(clamp(want, -RANGE, RANGE) - r.x, -max, max)
   r.x += d
@@ -235,8 +245,12 @@ export function stepRunner(r: Runner, want: number, t: number, dt: number) {
 }
 /** Jump, if you are on your feet and rested. Returns whether you left the ground. */
 export function jump(r: Runner, t: number) {
-  if (t < r.downUntil || t - r.jumpAt < JUMP.time + JUMP.rest) return false
+  if (!canJump(r, t)) {
+    r.queued = t // too early: kept for JUMP_BUFFER seconds
+    return false
+  }
   r.jumpAt = t
+  r.queued = -9
   return true
 }
 export type DodgeResult = 'close' | 'dodged' | 'jumped' | 'hit'
@@ -251,6 +265,7 @@ export function judgeBall(b: Incoming, target: number, r: Runner, t: number): Do
 /** A hit knocks you down for `STAGGER` seconds. */
 export function knockDown(r: Runner, t: number) {
   r.downUntil = t + STAGGER
+  r.queued = -9
   r.vx = 0
 }
 

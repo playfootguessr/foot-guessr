@@ -10,6 +10,7 @@ export const AR_PITCH: Record<string, string> = {
   'Hit!': 'أصابتك!',
   Jump: 'اقفز',
   'Push the stick to get out of the red rings: the further you push, the faster you run. Flick it up or press Jump to hop over a low shot. An orange ring is a curler still following you.': 'ادفع عصا التحكم للخروج من الدوائر الحمراء: كلما دفعتها أكثر ركضت أسرع. ادفعها بسرعة إلى الأعلى أو اضغط اقفز لتتخطى تسديدة منخفضة. الدائرة البرتقالية كرة مقوّسة ما زالت تلاحقك.',
+  'Press the left and right arrow keys to get out of the red rings. Press the up arrow or Space to hop over a low shot. An orange ring is a curler still following you.': 'اضغط السهمين الأيسر والأيمن للخروج من الدوائر الحمراء. اضغط السهم الأعلى أو المسافة لتقفز فوق تسديدة منخفضة. الدائرة البرتقالية كرة ملتوية ما زالت تتبعك.',
   Move: 'تحرّك',
   'Drag to aim, shoot when the power bar is in the green.': 'اسحب للتصويب، وسدّد عندما يكون شريط القوة في المنطقة الخضراء.',
   'Over the wall or curled around it.': 'فوق الحائط أو بلفّة حوله.',

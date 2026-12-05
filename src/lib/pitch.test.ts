@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  BALLS, CLOSE, GOAL, JUMP, KICKS, KINDS, PENALTY_SPOT, RANGE, RUNNER_Z, SHOOTERS, STAGGER, TRAINING_SKILL, WALL, aimFor, autoPlay, ballAt, barrage, drillResult,
+  BALLS, CLOSE, GOAL, JUMP, JUMP_BUFFER, KICKS, KINDS, PENALTY_SPOT, RANGE, RUNNER_Z, SHOOTERS, STAGGER, TRAINING_SKILL, WALL, aimFor, autoPlay, ballAt, barrage, drillResult,
   freeKickSpot, heightAt, incomingAt, jump, judgeBall, knockDown, lockAt, newRunner, outcomeIndex, powerAt, resolveShot, skillOf, stepRunner, strikeAt, wallFor,
   type Aim, type Incoming, type Shot, type ShotResult, type Skill,
 } from './pitch'
@@ -141,6 +141,28 @@ describe('dodging shots', () => {
     expect(judgeBall({ ...drive, kind: 'curl' }, 0, r, 3)).toBe('hit')
     expect(judgeBall({ ...drive, kind: 'lob' }, 0, r, 3)).toBe('hit')
     expect(jump(r, 2.9)).toBe(false) // no double jump
+  })
+  it('a jump pressed just before you can jump is kept, an earlier one is not', () => {
+    const ready = 2.7 + JUMP.time + JUMP.rest
+    const early = newRunner()
+    jump(early, 2.7)
+    expect(jump(early, ready - JUMP_BUFFER / 2)).toBe(false) // still landing: queued
+    stepRunner(early, 0, ready - 0.001, 0.01)
+    expect(early.jumpAt).toBe(2.7) // not yet
+    stepRunner(early, 0, ready + 0.001, 0.01)
+    expect(early.jumpAt).toBeCloseTo(ready + 0.001) // happened as soon as allowed
+    const tooEarly = newRunner()
+    jump(tooEarly, 2.7)
+    jump(tooEarly, ready - JUMP_BUFFER * 3)
+    stepRunner(tooEarly, 0, ready + 0.001, 0.01)
+    expect(tooEarly.jumpAt).toBe(2.7) // pressed too long ago: dropped
+    const down = newRunner()
+    knockDown(down, 1)
+    jump(down, 1 + STAGGER - JUMP_BUFFER / 2)
+    stepRunner(down, 0, 1 + STAGGER + 0.001, 0.01)
+    expect(down.jumpAt).toBeGreaterThan(1) // a press just before getting up counts
+    knockDown(down, 5)
+    expect(down.queued).toBe(-9) // a hit clears the queue
   })
   it('you run at a fixed speed, stay on the pitch, and cannot move while knocked down', () => {
     const r = newRunner()

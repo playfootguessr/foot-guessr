@@ -1,0 +1,12 @@
+{
+  "name": "Football Guessr",
+  "short_name": "Football Guessr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#050a1f",
+  "theme_color": "#050a1f",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
