@@ -1,9 +1,10 @@
 import * as THREE from 'three'
 import { actor, loadFigure, type Actor } from '../season3d/actors'
-import { add, adBoard, canvasTex, clamp01, floodlight, glowSprite, goal, lambert, lerp, seg, stage, stands, turf, type Kit, SKINS } from '../season3d/kit'
+import { adBoard, clamp01, floodlight, glowSprite, goal, lerp, seg, stage, stands, turf, type Kit, SKINS } from '../season3d/kit'
 import {
-  DEFENDERS, GOAL, KICKS, LANES, LANE_TIME, PENALTY_SPOT, RUN_SPEED, SHADOW, ballAt, defenderLane, dribbleCourse, drillResult, freeKickSpot, judgeDuel,
-  powerAt, resolveShot, wallFor, type Aim, type Defender, type Drill, type DrillResult, type DuelResult, type Lane, type LaneChange, type ShotOutcome, type Skill, type Spot,
+  GOAL, KICKS, KINDS, MOVE_SPEED, PENALTY_SPOT, RANGE, RUNNER_Z, SHOOTERS, STAGGER, WINDUP, aimFor, ballAt, barrage, drillResult, freeKickSpot, heightAt, incomingAt, jump,
+  judgeBall, knockDown, lockAt, newRunner, outcomeIndex, powerAt, resolveShot, stepRunner, strikeAt, wallFor,
+  type Aim, type DodgeResult, type Drill, type DrillResult, type ShotOutcome, type Skill, type Spot,
 } from '../lib/pitch'
 import { createRng } from '../lib/rng'
 import { bloom, dressUp, environment, grass, realBall, shadowLight } from './realism'
@@ -16,10 +17,10 @@ export type PitchEvent =
   | { type: 'aim'; attempt: number }
   | { type: 'shot'; attempt: number; outcome: ShotOutcome }
   | { type: 'count'; n: number }
-  | { type: 'duel'; n: number; result: DuelResult }
+  | { type: 'dodge'; n: number; result: DodgeResult }
   | { type: 'done'; result: DrillResult }
 export type PitchOpts = { drill: Drill; skill: Skill; seed: string; kit?: Kit; onEvent: (e: PitchEvent) => void; onPower?: (p: number) => void; /** Development stills only: a fixed camera. */ view?: { pos: number[]; look: number[] } }
-export type PitchHandle = { shoot: () => void; setCurl: (c: number) => void; lane: (dir: -1 | 1) => void; skillMove: () => void; dispose: () => void }
+export type PitchHandle = { shoot: () => void; setCurl: (c: number) => void; /** Analogue: -1 (full left) to 1 (full right), 0 to let go. Speed follows how far the stick is pushed. */ steer: (dir: number) => void; /** Drag: move the target by dx world units. */ nudge: (dx: number) => void; jump: () => void; dispose: () => void }
 
 const HOME: Kit = { shirt: 0xd9473f, shorts: 0xf4f4f4, socks: 0xd9473f, trim: 0xffffff }
 const AWAY: Kit = { shirt: 0x2f6df0, shorts: 0x1b2a6b, socks: 0x2f6df0, trim: 0xffffff }
@@ -68,14 +69,14 @@ export async function createPitch(el: HTMLElement, o: PitchOpts): Promise<PitchH
     composer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25))
     composer.setSize(w, h)
     cam.aspect = w / h
-    cam.fov = w / h < 0.8 ? 62 : 48
+    cam.fov = o.drill === 'dribble' ? (w / h < 0.8 ? 72 : 50) : w / h < 0.8 ? 62 : 48
     cam.updateProjectionMatrix()
   }
   size()
   const ro = new ResizeObserver(size)
   ro.observe(el)
 
-  const game = o.drill === 'dribble' ? dribbleGame(scene, cam, o) : kickGame(scene, cam, renderer.domElement, o)
+  const game = o.drill === 'dribble' ? dodgeGame(scene, cam, o) : kickGame(scene, cam, renderer.domElement, o)
   let raf = 0
   let prev = performance.now()
   const frame = (now: number) => {
@@ -107,23 +108,29 @@ export async function createPitch(el: HTMLElement, o: PitchOpts): Promise<PitchH
   }
   raf = requestAnimationFrame(frame)
   const keys = (e: KeyboardEvent) => {
-    if (e.key === 'ArrowLeft') game.lane(-1)
-    else if (e.key === 'ArrowRight') game.lane(1)
+    if (e.key === 'ArrowLeft') game.steer(-1)
+    else if (e.key === 'ArrowRight') game.steer(1)
     else if (e.key === 'ArrowUp' || e.key === ' ' || e.key === 'Enter') {
-      if (o.drill === 'dribble') game.skillMove()
+      if (o.drill === 'dribble') game.jump()
       else game.shoot()
     } else return
     e.preventDefault()
   }
+  const keyUp = (e: KeyboardEvent) => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') game.steer(0)
+  }
   window.addEventListener('keydown', keys)
+  window.addEventListener('keyup', keyUp)
   return {
     shoot: game.shoot,
     setCurl: game.setCurl,
-    lane: game.lane,
-    skillMove: game.skillMove,
+    steer: game.steer,
+    nudge: game.nudge,
+    jump: game.jump,
     dispose() {
       cancelAnimationFrame(raf)
       window.removeEventListener('keydown', keys)
+      window.removeEventListener('keyup', keyUp)
       game.dispose()
       ro.disconnect()
       scene.traverse((x) => {
@@ -140,7 +147,7 @@ export async function createPitch(el: HTMLElement, o: PitchOpts): Promise<PitchH
   }
 }
 
-type Game = { update: (dt: number, now: number) => void; shoot: () => void; setCurl: (c: number) => void; lane: (d: -1 | 1) => void; skillMove: () => void; dispose: () => void }
+type Game = { update: (dt: number, now: number) => void; shoot: () => void; setCurl: (c: number) => void; steer: (d: number) => void; nudge: (dx: number) => void; jump: () => void; dispose: () => void }
 const noop = () => {}
 
 /** The stadium around the goal: the same look as the season scenes. */
@@ -273,8 +280,9 @@ function kickGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, canvas: HTML
   return {
     shoot,
     setCurl: (c) => (curl = Math.max(-1, Math.min(1, c))),
-    lane: noop,
-    skillMove: noop,
+    steer: noop,
+    nudge: noop,
+    jump: noop,
     dispose() {
       canvas.removeEventListener('pointerdown', down)
       canvas.removeEventListener('pointermove', move)
@@ -443,222 +451,217 @@ function kickGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, canvas: HTML
   }
 }
 
-// ----- Dribbling -------------------------------------------------------------------------------------------------------
+// ----- Dodge the shots -------------------------------------------------------------------------------------------------
 
-const PLAYER_Z = 2
 const COUNT = 3
-function dribbleGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, o: PitchOpts): Game {
-  stage(scene, { clouds: true, sky: 0x0e1c2a, fog: [10, 26] })
-  // A long pitch whose stripes scroll under the player, so the run can last as long as it needs.
-  const stripes = canvasTex(256, 256, (g, w, h) => {
-    for (let i = 0; i < 4; i++) {
-      g.fillStyle = i % 2 ? '#2a8a3f' : '#2f9847'
-      g.fillRect(0, (i * h) / 4, w, h / 4 + 1)
-    }
-    for (let i = 0; i < 300; i++) {
-      g.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,.035)' : 'rgba(0,30,0,.06)'
-      g.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 3, 2)
-    }
-    g.fillStyle = 'rgba(255,255,255,.85)'
-    g.fillRect(0, 0, 4, h)
-    g.fillRect(w - 4, 0, 4, h)
-  })
-  stripes.wrapS = stripes.wrapT = THREE.RepeatWrapping
-  stripes.repeat.set(1, 10)
-  const scroll = { value: 0 }
-  const ground = add(scene, new THREE.Mesh(new THREE.PlaneGeometry(5.2, 60).rotateX(-Math.PI / 2), lambert(0xffffff, { map: stripes })), 0, 0, -20)
-  ground.receiveShadow = true
-  grass(ground.material, scroll)
-  const outside = add(scene, new THREE.Mesh(new THREE.PlaneGeometry(80, 120).rotateX(-Math.PI / 2), lambert(0x1f6a33)), 0, -0.02, -20)
-  outside.receiveShadow = true
-  shadowLight(scene, new THREE.Vector3(0, 0, 0), 8)
-  // Ad boards along both touchlines, scrolling with the grass.
-  const adTex = canvasTex(512, 32, (g, w, h) => {
-    const words = ['FOOTBALL GUESSR', 'CAREER', 'GOAL', 'FANS']
-    const cols = ['#1f4fa8', '#c23b3b', '#26864a', '#6a3fb5']
-    words.forEach((s, i) => {
-      g.fillStyle = cols[i]
-      g.fillRect((i * w) / 4, 0, w / 4, h)
-      g.fillStyle = '#fff'
-      g.font = 'bold 18px system-ui, sans-serif'
-      g.textAlign = 'center'
-      g.textBaseline = 'middle'
-      g.fillText(s, (i + 0.5) * (w / 4), h / 2 + 1)
-    })
-  })
-  adTex.wrapS = THREE.RepeatWrapping
-  adTex.repeat.set(8, 1)
-  for (const s of [-1, 1]) {
-    const b = add(scene, new THREE.Mesh(new THREE.PlaneGeometry(60, 0.45), new THREE.MeshBasicMaterial({ map: adTex })), s * 3.4, 0.25, -20)
-    b.rotation.y = -s * Math.PI / 2
-  }
-  const crowdL = stands(scene, { x: -6, z: -8, w: 30, rows: 4, rotY: Math.PI / 2, colors: CROWD, seed: 9, flashes: 10 })
-  const crowdR = stands(scene, { x: 6, z: -8, w: 30, rows: 4, rotY: -Math.PI / 2, colors: CROWD, seed: 4, flashes: 10 })
-  floodlight(scene, -6, -22, [0, 0, 1])
-  floodlight(scene, 6, -22, [0, 0, 1])
+/**
+ * Five shooters across the box fire at the player, who slides along his line and jumps the low ones.
+ * Every ball is telegraphed: the shooter glows red as he winds up, then a ring on the grass shows where it will arrive
+ * (an orange ring that follows you is a curler that has not committed yet). A hit freezes the frame for a moment and
+ * shakes the camera; a close call slows time down.
+ */
+function dodgeGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, o: PitchOpts): Game {
+  const crowd = arena(scene)
+  goal(scene, 0, GOAL.z)
+  shadowLight(scene, new THREE.Vector3(0, 0, 0), 7)
+  const balls = barrage(`${o.seed}:${Math.floor(Math.random() * 1e6)}`, o.skill.press)
+  const endT = balls[balls.length - 1].at + 1.6
 
-  const course: Defender[] = dribbleCourse(o.seed + ':' + Math.floor(Math.random() * 1e6), o.skill.press)
-  const endT = course[course.length - 1].at + 1.6
   const me = person(o.kit ?? HOME)
   me.root.rotation.order = 'YXZ'
   me.root.rotation.y = Math.PI
   scene.add(me.root)
-  const bl = realBall(0.1)
-  scene.add(bl)
-  const foes = course.map((_, i) => {
+  const shooters = SHOOTERS.map((s, i) => {
     const a = person({ ...AWAY, skin: SKINS[(i + 1) % SKINS.length], hair: HAIRS[i % HAIRS.length] })
-    a.root.rotation.order = 'YXZ'
+    a.root.position.set(s.x, 0, s.z)
     scene.add(a.root)
-    return a
+    const glow = glowSprite(0xff3b30, 1.3, 0)
+    glow.position.set(s.x, 0.55, s.z)
+    scene.add(glow)
+    return { a, glow }
   })
-  const net = goal(scene, 0, -30)
-  const keeper = person({ ...KEEPER, skin: SKINS[2] })
-  scene.add(keeper.root)
+  const proto = realBall(0.1)
+  const ringGeo = new Map<number, THREE.RingGeometry>()
+  const state = balls.map((b) => {
+    const mesh = proto.clone()
+    mesh.visible = false
+    scene.add(mesh)
+    const rad = KINDS[b.kind].radius
+    if (!ringGeo.has(rad)) ringGeo.set(rad, new THREE.RingGeometry(rad - 0.07, rad, 40).rotateX(-Math.PI / 2))
+    const ring = new THREE.Mesh(ringGeo.get(rad)!, new THREE.MeshBasicMaterial({ color: 0xff3b30, transparent: true, opacity: 0.9, depthWrite: false }))
+    ring.position.set(0, 0.02, RUNNER_Z)
+    ring.renderOrder = 4
+    ring.visible = false
+    scene.add(ring)
+    return { mesh, ring, aim: undefined as number | undefined, result: undefined as DodgeResult | undefined, vel: new THREE.Vector3(), age: 0 }
+  })
+  const results: DodgeResult[] = []
+  const r = newRunner()
 
   let t = -COUNT
   let shown = COUNT + 1
-  const changes: LaneChange[] = []
-  const skills: number[] = []
-  let want: Lane = 1
-  let x = LANES[1]
-  const results: DuelResult[] = []
-  let fallAt = -9
+  let want = 0
+  let steerDir = 0
+  let freeze = 0
+  let slow = 0
+  let shake = 0
+  let hitAt = -9
   let excite = 0
+  let yaw = Math.PI
+  let camX = 0
   let finished = false
-  let scored = false
+  const live = () => t >= 0 && t <= endT
 
   return {
     shoot: noop,
     setCurl: noop,
-    lane(dir) {
-      if (t < 0 || t > endT) return
-      const next = Math.max(0, Math.min(2, want + dir)) as Lane
-      if (next === want) return
-      want = next
-      changes.push({ t, lane: next })
+    steer(d) {
+      steerDir = Math.max(-1, Math.min(1, d))
+      if (d === 0) want = r.x
     },
-    skillMove() {
-      if (t < 0 || t > endT) return
-      if (skills.length && t - skills[skills.length - 1] < 0.5) return
-      skills.push(t)
+    nudge(dx) {
+      if (live()) want = Math.max(-RANGE, Math.min(RANGE, want + dx))
+    },
+    jump() {
+      if (live()) jump(r, t)
     },
     dispose: noop,
     update(dt, now) {
+      // hit-stop on a hit, slow motion on a close call
+      let g = dt
+      if (freeze > 0) {
+        freeze -= dt
+        g = 0
+      } else if (slow > 0) {
+        slow -= dt
+        g = dt * 0.35
+      }
       const before = t
-      t += dt
+      t += g
       excite = Math.max(0, excite - dt * 0.5)
-      crowdL.update(now, 0.3 + excite)
-      crowdR.update(now, 0.3 + excite)
+      crowd(now, 0.25 + excite)
       if (t < 0 && Math.ceil(-t) !== shown) {
         shown = Math.ceil(-t)
         o.onEvent({ type: 'count', n: shown })
       }
       if (before < 0 && t >= 0) o.onEvent({ type: 'count', n: 0 })
-      const run = Math.max(0, Math.min(t, endT))
-      // grass and boards scroll under the player
-      stripes.offset.y = (run * RUN_SPEED) / 6
-      scroll.value = run * RUN_SPEED
-      adTex.offset.x = (run * RUN_SPEED) / 7.5
-      // the player glides between lanes
-      x += (LANES[want] - x) * Math.min(1, dt / (LANE_TIME * 0.5))
-      const falling = t - fallAt < 0.7
-      const lastSkill = skills.length ? t - skills[skills.length - 1] : 9
-      if (t < 0) me.at('Idle_Loop', now)
-      else if (t > endT + 0.2) {
-        if (scored) {
+
+      // the player
+      // the stick sets the speed: half pushed is half speed
+      if (steerDir) want = Math.max(-RANGE, Math.min(RANGE, r.x + steerDir * MOVE_SPEED * g))
+      if (live()) stepRunner(r, want, t, g)
+      else r.vx = 0
+      const h = heightAt(r, t)
+      const down = t < r.downUntil
+      me.root.position.set(r.x, h, RUNNER_Z)
+      me.root.rotation.x = 0
+      const moving = Math.abs(r.vx) > 0.3
+      if (t > endT - 0.4) {
+        const good = outcomeIndex(drillResult('dribble', results)) === 0
+        if (good) {
           me.at('Jump_Loop', t)
           armsUp(me, 1)
-        } else me.at('Idle_Loop', t)
-      } else me.at('Sprint_Loop', t * 1.1)
-      me.root.position.set(x, 0, PLAYER_Z)
-      // a skill move is a quick spin; a tackle knocks the player over for a moment
-      me.root.rotation.y = Math.PI + (lastSkill < 0.4 ? seg(lastSkill, 0, 0.4) * Math.PI * 2 : 0) + (LANES[want] - x) * -0.5
-      me.root.rotation.x = falling ? Math.sin(((t - fallAt) / 0.7) * Math.PI) * 1.1 : 0
-      me.root.position.y = falling ? Math.sin(((t - fallAt) / 0.7) * Math.PI) * 0.08 : 0
-      // the ball at his feet (knocked loose in a tackle)
-      const loose = falling ? Math.sin(((t - fallAt) / 0.7) * Math.PI) : 0
-      if (t <= endT) {
-        bl.position.set(x + loose * 0.7, 0.1 + Math.abs(Math.sin(t * 9)) * 0.04 + loose * 0.3, PLAYER_Z - 0.34 - loose * 0.4)
-        bl.rotation.x -= dt * 14
+        } else {
+          me.at('Idle_Loop', t)
+          me.overlay('head', 'x', 0.45)
+        }
+      } else if (down) {
+        const k = clamp01((t - hitAt) / STAGGER)
+        me.at('Hit_Chest', k * 0.6)
+        me.root.rotation.x = -Math.sin(k * Math.PI) * 0.7 // knocked back, towards the camera, then up again
+      } else if (h > 0) me.at('Jump_Loop', 0.3)
+      else if (moving) me.at('Jog_Fwd_Loop', t * 1.5)
+      else {
+        me.at('Idle_Loop', now)
+        me.overlay('upper_arm.R', 'z', -0.3)
+        me.overlay('upper_arm.L', 'z', 0.3)
       }
+      // he keeps his eyes on the shooters and turns his hips the way he moves
+      const toYaw = Math.PI - Math.sign(r.vx) * 0.55 * Math.min(1, Math.abs(r.vx) / 4)
+      yaw += (toYaw - yaw) * Math.min(1, dt * 12)
+      me.root.rotation.y = yaw
 
-      // defenders run at the player
-      course.forEach((d, i) => {
-        const a = foes[i]
-        const z = PLAYER_Z - (d.at - t) * RUN_SPEED
-        const res = results[i]
-        const target = t >= d.at - SHADOW ? defenderLane(d, changes) : d.lane
-        const shift = d.shadow ? seg(t, d.at - SHADOW, d.at - SHADOW + 0.35) : 1
-        const lx = d.shadow ? lerp(LANES[d.lane], LANES[target], shift) : LANES[d.lane]
-        a.root.visible = z > -24 && z < 7
-        // a tackle comes in from the side, at the ball, never through the player's body
-        const tx = res === 'tackled' ? x + (Math.sign(lx - x) || 1) * 0.55 : lx
-        a.root.position.set(tx, 0, res === 'tackled' ? Math.min(z, PLAYER_Z - 0.3) : z)
-        a.root.rotation.x = 0
-        if (t < d.at - 0.25) a.at('Sprint_Loop', t + i * 0.3)
-        else if (res === 'skill') {
-          // beaten: he stumbles past
-          a.at('Hit_Chest', 0.2)
-          a.root.rotation.x = -seg(t, d.at, d.at + 0.4) * 1.3
-        } else if (res === 'tackled') {
-          // the slide tackle
-          a.at('Sprint_Loop', 0.1)
-          a.root.rotation.x = -seg(t, d.at - 0.25, d.at) * 1.35
-          a.root.position.y = seg(t, d.at - 0.25, d.at) * 0.17
-        } else a.at('Sprint_Loop', t + i * 0.3)
-        if (t >= d.at && res === undefined) {
-          const r = judgeDuel(d, changes, skills)
-          results[i] = r
-          if (r === 'tackled') fallAt = t
-          else excite = Math.min(1.5, excite + (r === 'skill' ? 0.8 : 0.4))
-          o.onEvent({ type: 'duel', n: i, result: r })
+      // the shooters wind up (glowing), strike, and follow through
+      shooters.forEach(({ a, glow }, s) => {
+        const sp = SHOOTERS[s]
+        a.root.rotation.y = Math.atan2(r.x - sp.x, RUNNER_Z - sp.z)
+        const cur = balls.find((b) => b.shooter === s && t >= strikeAt(b) - WINDUP && t < strikeAt(b) + 0.4)
+        if (cur) {
+          a.at('Idle_Loop', 0.2)
+          kickPose(a, clamp01((t - strikeAt(cur) + 0.33) / 0.6))
+          glow.material.opacity = t < strikeAt(cur) ? 0.55 + Math.sin(now * 22) * 0.3 : 0
+        } else {
+          a.at('Idle_Loop', now + s * 0.6)
+          glow.material.opacity = 0
         }
       })
 
-      // Nobody walks through anybody: a defender closer than a body's width to the player steps aside
-      // (a beaten one is pushed off to the side he was beaten on), and defenders keep apart from each other too.
-      const R = 0.5
-      foes.forEach((a, i) => {
-        if (!a.root.visible || results[i] === 'tackled') return
-        const p = a.root.position
-        const dx = p.x - x, dz = p.z - PLAYER_Z
-        if (Math.abs(dz) < R && Math.abs(dx) < R) p.x = x + (dx >= 0 ? 1 : -1) * R
-        for (let j = 0; j < i; j++) {
-          const q = foes[j].root.position
-          if (foes[j].root.visible && Math.abs(q.z - p.z) < R && Math.abs(q.x - p.x) < R) p.x = q.x + (p.x >= q.x ? 1 : -1) * R
+      // the balls
+      balls.forEach((b, i) => {
+        const st = state[i]
+        const strike = strikeAt(b)
+        if (st.aim === undefined && t >= lockAt(b)) st.aim = aimFor(b, r.x, r.vx)
+        const aim = st.aim ?? r.x // a curler homes in on you until it commits
+        if (st.result === undefined) {
+          st.mesh.visible = t >= strike - WINDUP
+          const p = incomingAt(b, aim, clamp01((t - strike) / b.flight))
+          st.mesh.position.set(p[0], p[1], p[2])
+          if (t >= strike) st.mesh.rotation.x -= g * 25
+          st.ring.visible = t >= strike && t < b.at
+          st.ring.position.x = aim
+          const locked = st.aim !== undefined
+          const mat = st.ring.material as THREE.MeshBasicMaterial
+          mat.color.setHex(locked ? 0xff3b30 : 0xff9f1a)
+          mat.opacity = locked ? 0.75 + 0.2 * Math.sin(now * 18) : 0.4 + 0.3 * Math.sin(now * 10)
+          if (t >= b.at) {
+            const res = judgeBall(b, aim, r, t)
+            st.result = res
+            results.push(res)
+            st.ring.visible = false
+            if (res === 'hit') {
+              // the ball stops on his body and bounces off it, never through him
+              knockDown(r, t)
+              want = r.x
+              hitAt = t
+              freeze = 0.13
+              shake = 0.35
+              st.mesh.position.set(Math.max(r.x - 0.2, Math.min(r.x + 0.2, p[0])), p[1], RUNNER_Z - 0.25)
+              st.vel.set(Math.sign(p[0] - r.x || 1) * 1.2, 1.8, -3)
+            } else {
+              const q = incomingAt(b, aim, 0.98)
+              st.vel.set((p[0] - q[0]) / (0.02 * b.flight), (p[1] - q[1]) / (0.02 * b.flight), (p[2] - q[2]) / (0.02 * b.flight))
+              excite = Math.min(1.6, excite + (res === 'close' ? 0.7 : 0.35))
+              if (res === 'close') slow = 0.45
+            }
+            o.onEvent({ type: 'dodge', n: i, result: res })
+          }
+        } else if (st.mesh.visible) {
+          // after: gravity and the grass; gone once it flies past the camera
+          st.age += g
+          st.vel.y -= 9 * g
+          st.mesh.position.addScaledVector(st.vel, g)
+          if (st.mesh.position.y < 0.1) {
+            st.mesh.position.y = 0.1
+            st.vel.y = Math.abs(st.vel.y) * 0.45
+            st.vel.x *= 0.8
+            st.vel.z *= 0.8
+          }
+          st.mesh.rotation.x -= g * st.vel.length() * 4
+          if (st.mesh.position.z > cam.position.z - 0.4 || st.age > 2.5) st.mesh.visible = false
         }
-        p.x = Math.max(-2.3, Math.min(2.3, p.x)) // and nobody leaves the pitch
       })
 
-      // the goal comes into view at the end; the finish goes in if the run was good
-      const gz = PLAYER_Z - (endT + 0.9 - run) * RUN_SPEED - 0.2
-      net.group.position.z = gz
-      keeper.root.position.set(0, 0, gz + 0.3)
-      keeper.root.rotation.y = 0
-      if (t > endT) {
-        const k = clamp01((t - endT) / 0.6)
-        const made = results.filter((r) => r !== 'tackled').length
-        scored = made >= Math.ceil(DEFENDERS / 2)
-        const side = want === 0 ? -1.4 : 1.4
-        bl.position.set(lerp(x, scored ? side : 0.1, k), 0.1 + Math.sin(k * Math.PI) * 0.5 + (scored ? k * 0.4 : 0), lerp(PLAYER_Z - 0.34, gz + (scored ? -0.5 : 0.35), k))
-        keeper.at('Jump_Loop', 0.3)
-        armsUp(keeper, 1)
-        keeper.root.rotation.z = scored ? Math.sign(side) * seg(t, endT, endT + 0.5) * 1.2 : 0
-        keeper.root.position.x = scored ? -Math.sign(side) * seg(t, endT, endT + 0.5) * 0.9 : 0
-        net.ripple(scored ? t - endT - 0.6 : -1)
-        if (scored && k >= 1) excite = Math.max(excite, 1.2)
-        if (!finished && t > endT + 2.2) {
-          finished = true
-          o.onEvent({ type: 'done', result: drillResult('dribble', results) })
-        }
-      } else {
-        keeper.at('Idle_Loop', now)
-        keeper.root.rotation.z = 0
-        keeper.root.position.x = 0
+      if (!finished && t > endT) {
+        finished = true
+        o.onEvent({ type: 'done', result: drillResult('dribble', results) })
       }
 
-      cam.position.set(x * 0.8, 1.75, PLAYER_Z + 2.9)
-      cam.lookAt(x * 0.3, 0.45, PLAYER_Z - 4)
+      // the camera follows him along the line; a hit shakes it
+      shake = Math.max(0, shake - dt)
+      const sh = shake > 0 ? (Math.random() - 0.5) * 0.14 * (shake / 0.35) : 0
+      camX += (r.x * 0.55 - camX) * Math.min(1, dt * 6)
+      cam.position.set(camX + sh, 2.3 + sh * 0.5, RUNNER_Z + 3.2)
+      cam.lookAt(camX * 0.5, 0.35, -1.2)
     },
   }
 }

@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { DEFENDERS, DRILLS, KICKS, SWEET, type Drill, type DrillResult, type DuelResult, type ShotResult, type Skill } from '../lib/pitch'
+import { BALLS, DRILLS, KICKS, SWEET, type DodgeResult, type Drill, type DrillResult, type ShotResult, type Skill } from '../lib/pitch'
 import { t } from '../lib/i18n'
 import { buttonClass, ghostClass } from '../rounds/shared'
 import { createPitch, type PitchEvent, type PitchHandle } from './engine'
+import Stick from './Stick'
 
 const SHOT_TEXT: Record<ShotResult, string> = { goal: 'GOAL!', saved: 'Saved!', post: 'Off the post!', bar: 'Off the bar!', wide: 'Wide', over: 'Over the bar', wall: 'Blocked by the wall' }
-const DUEL_TEXT: Record<DuelResult, string> = { dodged: 'Dodged!', skill: 'Skill move!', tackled: 'Tackled!' }
-const good = (r: string) => r === 'goal' || r === 'dodged' || r === 'skill'
+const DODGE_TEXT: Record<DodgeResult, string> = { close: 'Close call!', jumped: 'Over it!', dodged: 'Dodged!', hit: 'Hit!' }
+const good = (r: string) => r === 'goal' || r === 'close' || r === 'jumped' || r === 'dodged'
 
 /**
  * The playable 3D drill, full screen: the scene from engine.ts plus the controls drawn over it.
@@ -24,7 +25,9 @@ export default function PitchGame({ drill, skill, seed, title, onDone, onExit }:
   const [done, setDone] = useState<DrillResult | null>(null)
   const [curl, setCurl] = useState(0)
   const [failed, setFailed] = useState(false)
-  const swipe = useRef<{ x: number; y: number } | null>(null)
+  const swipe = useRef<{ x: number; y: number; lastX: number } | null>(null)
+  const [hurt, setHurt] = useState(0)
+  const [streak, setStreak] = useState(0)
   const info = DRILLS.find((d) => d.id === drill)!
 
   useEffect(() => {
@@ -39,10 +42,12 @@ export default function PitchGame({ drill, skill, seed, title, onDone, onExit }:
         setFlash({ text: SHOT_TEXT[e.outcome.result], ok: e.outcome.result === 'goal', key: Math.random() })
         navigator.vibrate?.(e.outcome.result === 'goal' ? [40, 40, 80] : 30)
       } else if (e.type === 'count') setCount(e.n > 0 ? e.n : null)
-      else if (e.type === 'duel') {
+      else if (e.type === 'dodge') {
         setMarks((m) => [...m, e.result])
-        setFlash({ text: DUEL_TEXT[e.result], ok: e.result !== 'tackled', key: Math.random() })
-        navigator.vibrate?.(e.result === 'tackled' ? 60 : 20)
+        setStreak((n) => (e.result === 'hit' ? 0 : n + 1))
+        if (e.result === 'hit') setHurt(Math.random())
+        setFlash({ text: DODGE_TEXT[e.result], ok: e.result !== 'hit', key: Math.random() })
+        navigator.vibrate?.(e.result === 'hit' ? [80, 30, 40] : e.result === 'close' ? 25 : 12)
       } else if (e.type === 'done') setDone(e.result)
     }
     createPitch(el, {
@@ -71,7 +76,7 @@ export default function PitchGame({ drill, skill, seed, title, onDone, onExit }:
     return () => clearTimeout(id)
   }, [flash])
 
-  const total = drill === 'dribble' ? DEFENDERS : KICKS
+  const total = drill === 'dribble' ? BALLS : KICKS
   const shoot = () => {
     setAiming(false)
     game.current?.shoot()
@@ -82,14 +87,21 @@ export default function PitchGame({ drill, skill, seed, title, onDone, onExit }:
       <div
         ref={host}
         className="absolute inset-0"
-        onPointerDown={(e) => (swipe.current = { x: e.clientX, y: e.clientY })}
+        onPointerDown={(e) => (swipe.current = { x: e.clientX, y: e.clientY, lastX: e.clientX })}
+        onPointerMove={(e) => {
+          // drag sideways: the player follows your finger
+          const s = swipe.current
+          if (!s || drill !== 'dribble') return
+          const w = host.current?.clientWidth || 360
+          game.current?.nudge(((e.clientX - s.lastX) / w) * 6.5)
+          s.lastX = e.clientX
+        }}
         onPointerUp={(e) => {
           const s = swipe.current
           swipe.current = null
           if (!s || drill !== 'dribble') return
           const dx = e.clientX - s.x, dy = e.clientY - s.y
-          if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) game.current?.lane(dx > 0 ? 1 : -1)
-          else if (dy < -30) game.current?.skillMove()
+          if (dy < -35 && Math.abs(dy) > Math.abs(dx)) game.current?.jump()
         }}
       />
       {/* top bar: what you are playing and how it is going */}
@@ -113,8 +125,12 @@ export default function PitchGame({ drill, skill, seed, title, onDone, onExit }:
       {count !== null && (
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/30 text-center">
           <p key={count} className="animate-pop display text-8xl text-gold">{count}</p>
-          <p className="max-w-xs px-4 text-sm font-semibold">{t('Swipe left or right to dodge. Swipe up (or press Skill) just before a defender arrives to beat him.')}</p>
+          <p className="max-w-xs px-4 text-sm font-semibold">{t('Push the stick to get out of the red rings: the further you push, the faster you run. Flick it up or press Jump to hop over a low shot. An orange ring is a curler still following you.')}</p>
         </div>
+      )}
+      {hurt !== 0 && <div key={hurt} className="pointer-events-none absolute inset-0 animate-hurt shadow-[inset_0_0_90px_30px_rgba(239,68,68,.75)]" />}
+      {drill === 'dribble' && streak >= 3 && !done && (
+        <p dir="ltr" className="pointer-events-none absolute end-3 top-16 display text-2xl text-gold drop-shadow">×{streak}</p>
       )}
       {flash && (
         <div className="pointer-events-none absolute inset-x-0 top-1/3 text-center">
@@ -154,10 +170,14 @@ export default function PitchGame({ drill, skill, seed, title, onDone, onExit }:
         </div>
       )}
       {!done && drill === 'dribble' && count === null && (
-        <div className="absolute inset-x-0 bottom-0 grid grid-cols-3 gap-2 p-3 pb-[max(.75rem,env(safe-area-inset-bottom))]" dir="ltr">
-          <button className="min-h-14 rounded-2xl bg-white/15 text-2xl font-bold backdrop-blur" aria-label={t('Move left')} onClick={() => game.current?.lane(-1)}>◀</button>
-          <button className="min-h-14 rounded-2xl bg-gold text-base font-extrabold text-[#1b1400]" onClick={() => game.current?.skillMove()}>{t('Skill')}</button>
-          <button className="min-h-14 rounded-2xl bg-white/15 text-2xl font-bold backdrop-blur" aria-label={t('Move right')} onClick={() => game.current?.lane(1)}>▶</button>
+        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <Stick onMove={(x) => game.current?.steer(x)} onFlickUp={() => game.current?.jump()} />
+          <button
+            className="h-20 w-20 touch-none rounded-full bg-gold text-base font-extrabold text-[#1b1400] shadow-[0_6px_16px_rgba(0,0,0,.5),inset_0_-5px_10px_rgba(0,0,0,.2)] active:scale-95"
+            onPointerDown={() => game.current?.jump()}
+          >
+            {t('Jump')}
+          </button>
         </div>
       )}
 

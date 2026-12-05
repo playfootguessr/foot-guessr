@@ -109,7 +109,7 @@ async function run(name, viewport, mobile) {
   await sleep(4000)
   await shot('10-pitch-penalty')
   await page.getByRole('button', { name: 'Leave' }).click()
-  await page.getByText('Dribbling', { exact: true }).click()
+  await page.getByText('Dodge the shots', { exact: true }).click()
   await sleep(7000)
   await shot('11-pitch-dribble')
   await page.getByRole('button', { name: 'Leave' }).click()

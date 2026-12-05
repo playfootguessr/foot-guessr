@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
-  DEFENDERS, GOAL, KICKS, PENALTY_SPOT, SHADOW, TRAINING_SKILL, WALL, autoPlay, ballAt, defenderLane, dribbleCourse, drillResult, freeKickSpot, judgeDuel,
-  laneAt, outcomeIndex, powerAt, resolveShot, skillOf, wallFor, type Aim, type Shot, type ShotResult, type Skill,
+  BALLS, CLOSE, GOAL, JUMP, KICKS, KINDS, PENALTY_SPOT, RANGE, RUNNER_Z, SHOOTERS, STAGGER, TRAINING_SKILL, WALL, aimFor, autoPlay, ballAt, barrage, drillResult,
+  freeKickSpot, heightAt, incomingAt, jump, judgeBall, knockDown, lockAt, newRunner, outcomeIndex, powerAt, resolveShot, skillOf, stepRunner, strikeAt, wallFor,
+  type Aim, type Incoming, type Shot, type ShotResult, type Skill,
 } from './pitch'
 import { createRng } from './rng'
 
@@ -79,37 +80,91 @@ describe('free kicks', () => {
   })
 })
 
-describe('dribbling', () => {
-  const course = dribbleCourse('x', 0.5)
-  it('six defenders, each later than the last', () => {
-    expect(course).toHaveLength(DEFENDERS)
-    for (let i = 1; i < course.length; i++) expect(course[i].at).toBeGreaterThan(course[i - 1].at + 1)
-    expect(dribbleCourse('x', 0.5)).toEqual(course)
+describe('dodging shots', () => {
+  const balls = barrage('x', 0.5)
+  const drive: Incoming = { kind: 'drive', shooter: 2, at: 3, flight: 1, lock: 1, lead: 0, offset: 0 }
+  it('a fixed number of balls, in order, seeded, never two strikes from one shooter within a second', () => {
+    expect(balls).toHaveLength(BALLS)
+    expect(barrage('x', 0.5)).toEqual(balls)
+    for (let i = 1; i < balls.length; i++) expect(balls[i].at).toBeGreaterThanOrEqual(balls[i - 1].at)
+    expect(balls[balls.length - 1].at).toBeGreaterThan(20) // a proper round, not a quick one
+    for (const a of balls) for (const b of balls) if (a !== b && a.shooter === b.shooter) expect(Math.abs(strikeAt(a) - strikeAt(b))).toBeGreaterThanOrEqual(1)
+    expect(strikeAt(balls[0])).toBeGreaterThan(1) // time to read the first one
+    expect(balls.slice(0, 3).map((b) => b.kind)).toEqual(['drive', 'drive', 'lob'])
   })
-  it('a lane change counts once you have moved across', () => {
-    expect(laneAt([{ t: 1, lane: 0 }], 1.05)).toBe(1)
-    expect(laneAt([{ t: 1, lane: 0 }], 1.5)).toBe(0)
-  })
-  it('stepping out of his lane dodges him; staying gets you tackled; a skill move in time beats him', () => {
-    const d = { lane: 1 as const, at: 3, shadow: false }
-    expect(judgeDuel(d, [], [])).toBe('tackled')
-    expect(judgeDuel(d, [{ t: 2.5, lane: 2 }], [])).toBe('dodged')
-    expect(judgeDuel(d, [], [2.7])).toBe('skill')
-    expect(judgeDuel(d, [], [1.5])).toBe('tackled')
-  })
-  it('a shadowing defender follows an early move but not a late one', () => {
-    const d = { lane: 0 as const, at: 4, shadow: true }
-    expect(defenderLane(d, [{ t: 1, lane: 2 }])).toBe(2)
-    expect(judgeDuel(d, [{ t: 1, lane: 2 }], [])).toBe('tackled')
-    expect(judgeDuel(d, [{ t: 1, lane: 2 }, { t: 4 - SHADOW + 0.2, lane: 1 }], [])).toBe('dodged')
-  })
-  it('a better club sends more defenders who read your run', () => {
-    let low = 0, high = 0
-    for (let i = 0; i < 200; i++) {
-      low += dribbleCourse('s' + i, 0.2).filter((d) => d.shadow).length
-      high += dribbleCourse('s' + i, 0.8).filter((d) => d.shadow).length
+  it('doubles: two shooters strike together, the second covering the side you would escape to', () => {
+    let doubles = 0
+    for (let i = 0; i < 50; i++) {
+      const bs = barrage('d' + i, 0.5)
+      for (let j = 1; j < bs.length; j++) {
+        if (bs[j].at !== bs[j - 1].at) continue
+        doubles++
+        expect(bs[j].shooter).not.toBe(bs[j - 1].shooter)
+        expect(strikeAt(bs[j])).toBe(strikeAt(bs[j - 1]))
+        expect(Math.abs(bs[j].offset)).toBeGreaterThanOrEqual(KINDS[bs[j].kind].radius * 2)
+      }
     }
-    expect(high).toBeGreaterThan(low)
+    expect(doubles).toBeGreaterThan(100)
+  })
+  it('a curler commits late; a drive and a lob are aimed when struck', () => {
+    for (const b of balls) expect(lockAt(b)).toBeCloseTo(b.kind === 'curl' ? b.at - KINDS.curl.lock! : strikeAt(b))
+  })
+  it('aims stay on your line and a sharp shooter leads a moving player', () => {
+    expect(aimFor({ ...drive, lead: 0.5 }, 0, 4)).toBeCloseTo(2 > RANGE ? RANGE : 2)
+    expect(aimFor({ ...drive, lead: 0 }, 1, 4)).toBe(1)
+    expect(Math.abs(aimFor({ ...drive, offset: 3 }, 1.5, 0))).toBeLessThanOrEqual(RANGE)
+  })
+  it('the flight starts at the shooter and ends at the target on your line', () => {
+    for (const kind of ['drive', 'curl', 'lob'] as const) {
+      const b = { ...drive, kind }
+      const s = incomingAt(b, 0.7, 0)
+      expect(s[0]).toBeCloseTo(SHOOTERS[2].x)
+      const e = incomingAt(b, 0.7, 1)
+      expect(e[0]).toBeCloseTo(0.7)
+      expect(e[1]).toBeCloseTo(KINDS[kind].y)
+      expect(e[2]).toBeLessThan(RUNNER_Z)
+    }
+  })
+  it('standing in the ring gets you hit; stepping out dodges; just out is a close call', () => {
+    const r = newRunner()
+    expect(judgeBall(drive, 0.1, r, 3)).toBe('hit')
+    r.x = KINDS.drive.radius + CLOSE / 2
+    expect(judgeBall(drive, 0, r, 3)).toBe('close')
+    r.x = 1.5
+    expect(judgeBall(drive, 0, r, 3)).toBe('dodged')
+  })
+  it('a jump clears a low drive but not a curler or a lob', () => {
+    const r = newRunner()
+    expect(jump(r, 2.7)).toBe(true)
+    expect(heightAt(r, 3)).toBeGreaterThan(JUMP.clear)
+    expect(judgeBall(drive, 0, r, 3)).toBe('jumped')
+    expect(judgeBall({ ...drive, kind: 'curl' }, 0, r, 3)).toBe('hit')
+    expect(judgeBall({ ...drive, kind: 'lob' }, 0, r, 3)).toBe('hit')
+    expect(jump(r, 2.9)).toBe(false) // no double jump
+  })
+  it('you run at a fixed speed, stay on the pitch, and cannot move while knocked down', () => {
+    const r = newRunner()
+    stepRunner(r, 9, 0, 0.1)
+    expect(r.x).toBeCloseTo(0.5)
+    for (let i = 0; i < 20; i++) stepRunner(r, 9, 0, 0.1)
+    expect(r.x).toBe(RANGE)
+    knockDown(r, 1)
+    stepRunner(r, -9, 1 + STAGGER / 2, 0.1)
+    expect(r.x).toBe(RANGE)
+    stepRunner(r, -9, 1 + STAGGER + 0.01, 0.1)
+    expect(r.x).toBeLessThan(RANGE)
+  })
+  it('a better club shoots faster and curls more', () => {
+    let slow = 0, fast = 0, curlLow = 0, curlHigh = 0
+    for (let i = 0; i < 200; i++) {
+      const a = barrage('s' + i, 0.1), b = barrage('s' + i, 0.9)
+      slow += a[a.length - 1].at
+      fast += b[b.length - 1].at
+      curlLow += a.filter((x) => x.kind === 'curl').length
+      curlHigh += b.filter((x) => x.kind === 'curl').length
+    }
+    expect(fast).toBeLessThan(slow)
+    expect(curlHigh).toBeGreaterThan(curlLow)
   })
 })
 
@@ -120,8 +175,11 @@ describe('results and the career', () => {
     expect(outcomeIndex(r)).toBe(0)
     expect(outcomeIndex(drillResult('penalty', ['goal', 'wide', 'saved']))).toBe(1)
     expect(outcomeIndex(drillResult('freekick', ['wall', 'wide', 'saved']))).toBe(2)
-    expect(outcomeIndex(drillResult('dribble', ['skill', 'dodged', 'dodged', 'dodged', 'dodged', 'tackled']))).toBe(0)
-    expect(outcomeIndex(drillResult('dribble', ['tackled', 'dodged', 'tackled', 'dodged', 'tackled', 'tackled']))).toBe(2)
+    const run = (avoided: number) => drillResult('dribble', [...Array<'dodged'>(avoided).fill('dodged'), ...Array<'hit'>(BALLS - avoided).fill('hit')])
+    expect(outcomeIndex(run(BALLS - 3))).toBe(0)
+    expect(outcomeIndex(run(Math.round(BALLS * 0.65)))).toBe(1)
+    expect(outcomeIndex(run(Math.round(BALLS * 0.4)))).toBe(2)
+    expect(drillResult('dribble', ['close', 'hit']).of).toBe(BALLS)
   })
   it('the computer plays the same seed the same way, and a better player does better', () => {
     expect(autoPlay('penalty', TRAINING_SKILL, 'a')).toEqual(autoPlay('penalty', TRAINING_SKILL, 'a'))

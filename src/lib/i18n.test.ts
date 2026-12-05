@@ -39,7 +39,7 @@ const listed = [
   'They agreed.', 'They counter with a small wage rise.', 'They walked away. The offer is withdrawn.', 'Request granted. Clubs are calling.', 'Request refused. The dressing room is cold.', 'Net worth',
   ...DAILY_BADGES.flatMap((b) => [b.label, b.blurb]),
   ...DRILLS.flatMap((d) => [d.label, d.blurb]), ...ATTRS.map((a) => a.label), 'Attributes', 'Right', 'Left',
-  'GOAL!', 'Saved!', 'Off the post!', 'Off the bar!', 'Wide', 'Over the bar', 'Blocked by the wall', 'Dodged!', 'Skill move!', 'Tackled!',
+  'GOAL!', 'Saved!', 'Off the post!', 'Off the bar!', 'Wide', 'Over the bar', 'Blocked by the wall', 'Dodged!', 'Close call!', 'Over it!', 'Hit!',
   ...STYLES.flatMap((x) => [x.label, x.blurb]), ...[1, 2, 3, 4, 5].map(divisionName),
   'Perfect!', 'Great!', 'Not bad', 'Close-ish', 'Unlucky', 'goalkeeper', 'defender', 'midfielder', 'forward',
 ]
