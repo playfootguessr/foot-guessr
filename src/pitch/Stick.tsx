@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react'
 import { t } from '../lib/i18n'
+import FEEL from '../data/pitch-feel.json'
 
 const R = 44 // how far the knob travels, in pixels
-const DEAD = 0.12
+const DEAD = FEEL.stickDeadZone
 
 /**
  * A virtual analogue stick, like a console pad's: drag the knob and `onMove` gets -1..1 (left to right), scaled by

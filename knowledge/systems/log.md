@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+* Updated pitch-drills: acceleration and braking for the dodger, tunable feel in src/data/pitch-feel.json, held-key steering.
 * Updated pitch-drills: dodger gait follows real speed and turns side-on (foot slip 0.85 to 0).
 * Updated pitch-drills: keeper open hands, wall covering up, kick arm counterbalance.
 * Updated season-3d: named hand poses on every figure (relaxed by default, fists when running).

@@ -46,6 +46,12 @@ Branch `career-pitch` (dodging since `dodge-drill`). Three playable drills built
 * `Stick.tsx`: a virtual analogue stick (console style) for dodging: the push sets the running speed, a flick up jumps; a round Jump button sits opposite. Dragging on the pitch also moves the player.
 * `still.ts`: development only (`#pitch-still=<drill>&cam=x,y,z,lx,ly,lz`, removed from production builds), used for the career cover `public/images/career-cover.webp`. Also development only: `#play=<drill>` in `main.tsx` opens a drill straight away and replays it.
 
+## Feel (acceleration and controls)
+
+* `src/data/pitch-feel.json` holds the tunable feel numbers: `moveSpeed` (5 units/s, about 9 m/s), `accelTime` 0.15 s to top speed, `stopTime` 0.1 s to stop, `airControl`, `jumpBuffer`, `stickDeadZone`, `cameraFollow`. Edit and re-run `staging-shots/bot-rate.mjs` and `motion-check.mjs`.
+* `stepRunner` has real velocity: it speeds up at `ACCEL`, brakes at `DECEL`, brakes early enough to stop on a target (one frame of lookahead, so no snap), `cap` limits top speed for a half-pushed stick, and `want = null` (letting go) brakes to a natural stop. The stick and arrow keys run toward the edge at the pushed speed; the arrow key pressed last wins while both are held.
+* Tuning: 0.25 s / 0.15 s (first proposal) cost a poor-form player about 4 balls a run (21.8 to 18.0 avoided); longer ball flight did not help, because the cost is the escape run itself. 0.15 s / 0.1 s keeps the balance (average club 24.0 of 28, was 24.2; poor form 21.4, was 21.8).
+
 ## Poses
 
 * Dodger gait (`src/pitch/gait.ts`, pure, tested): the stride phase advances by distance covered, not by the clock (the jog and sprint clips move the planted foot at about 3.3 and 3.4 figure heights per second, measured by `staging-shots/stance.mjs`); idle, jog and sprint blend by speed; the body turns side-on toward the run (full turn from 0.5 heights/s) and the chest, neck and head turn back to the shooters (within the neck and spine limits). Foot slip went from 0.85 of speed to 0 above 0.5 heights/s; a short creep below that still slides a few centimetres.

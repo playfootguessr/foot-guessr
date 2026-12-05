@@ -3,8 +3,8 @@ import { actor, loadFigure, type Actor } from '../season3d/actors'
 import { advance, gait } from './gait'
 import { adBoard, clamp01, floodlight, glowSprite, goal, lerp, seg, stage, stands, turf, type Kit, SKINS } from '../season3d/kit'
 import {
-  GOAL, KICKS, KINDS, MOVE_SPEED, PENALTY_SPOT, RANGE, RUNNER_Z, SHOOTERS, STAGGER, WINDUP, aimFor, ballAt, barrage, drillResult, freeKickSpot, heightAt, incomingAt, jump,
-  judgeBall, knockDown, lockAt, newRunner, outcomeIndex, powerAt, resolveShot, stepRunner, strikeAt, wallFor,
+  GOAL, KICKS, KINDS, PENALTY_SPOT, RANGE, RUNNER_Z, SHOOTERS, STAGGER, WINDUP, aimFor, ballAt, barrage, drillResult, freeKickSpot, heightAt, incomingAt, jump,
+  judgeBall, knockDown, lockAt, newRunner, FEEL, outcomeIndex, powerAt, resolveShot, stepRunner, strikeAt, wallFor,
   type Aim, type DodgeResult, type Drill, type DrillResult, type ShotOutcome, type Skill, type Spot,
 } from '../lib/pitch'
 import { createRng } from '../lib/rng'
@@ -124,17 +124,30 @@ export async function createPitch(el: HTMLElement, o: PitchOpts): Promise<PitchH
     }
   }
   raf = requestAnimationFrame(frame)
+  // held arrow keys: letting go of one while the other is still down keeps running that way
+  const held = new Set<string>()
+  const steerHeld = () => {
+    const last = [...held].pop() // the key pressed most recently wins
+    game.steer(last === 'ArrowRight' ? 1 : last === 'ArrowLeft' ? -1 : 0)
+  }
   const keys = (e: KeyboardEvent) => {
-    if (e.key === 'ArrowLeft') game.steer(-1)
-    else if (e.key === 'ArrowRight') game.steer(1)
-    else if (e.key === 'ArrowUp' || e.key === ' ' || e.key === 'Enter') {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      if (!e.repeat) {
+        held.delete(e.key)
+        held.add(e.key)
+        steerHeld()
+      }
+    } else if (e.key === 'ArrowUp' || e.key === ' ' || e.key === 'Enter') {
       if (o.drill === 'dribble') game.jump()
       else game.shoot()
     } else return
     e.preventDefault()
   }
   const keyUp = (e: KeyboardEvent) => {
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') game.steer(0)
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      held.delete(e.key)
+      steerHeld()
+    }
   }
   window.addEventListener('keydown', keys)
   window.addEventListener('keyup', keyUp)
@@ -519,7 +532,7 @@ function dodgeGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, o: PitchOpt
 
   let t = -COUNT
   let shown = COUNT + 1
-  let want = 0
+  let want: number | null = 0
   let steerDir = 0
   let freeze = 0
   let slow = 0
@@ -537,10 +550,10 @@ function dodgeGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, o: PitchOpt
     setCurl: noop,
     steer(d) {
       steerDir = Math.max(-1, Math.min(1, d))
-      if (d === 0) want = r.x
+      if (d === 0) want = null // let go: brake to a natural stop
     },
     nudge(dx) {
-      if (live()) want = Math.max(-RANGE, Math.min(RANGE, want + dx))
+      if (live()) want = Math.max(-RANGE, Math.min(RANGE, (want ?? r.x) + dx))
     },
     jump() {
       if (live()) jump(r, t)
@@ -568,8 +581,8 @@ function dodgeGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, o: PitchOpt
 
       // the player
       // the stick sets the speed: half pushed is half speed
-      if (steerDir) want = Math.max(-RANGE, Math.min(RANGE, r.x + steerDir * MOVE_SPEED * g))
-      if (live()) stepRunner(r, want, t, g)
+      if (steerDir) want = Math.sign(steerDir) * RANGE // run that way, at the speed the stick is pushed
+      if (live()) stepRunner(r, want, t, g, steerDir ? Math.abs(steerDir) : 1)
       else r.vx = 0
       const h = heightAt(r, t)
       const down = t < r.downUntil
@@ -691,7 +704,7 @@ function dodgeGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, o: PitchOpt
       // the camera follows him along the line; a hit shakes it
       shake = Math.max(0, shake - dt)
       const sh = shake > 0 ? (Math.random() - 0.5) * 0.14 * (shake / 0.35) : 0
-      camX += (r.x * 0.55 - camX) * Math.min(1, dt * 6)
+      camX += (r.x * 0.55 - camX) * Math.min(1, dt * FEEL.cameraFollow)
       cam.position.set(camX + sh, 2.3 + sh * 0.5, RUNNER_Z + 3.2)
       cam.lookAt(camX * 0.5, 0.35, -1.2)
     },

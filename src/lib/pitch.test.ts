@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  BALLS, CLOSE, GOAL, JUMP, JUMP_BUFFER, KICKS, KINDS, PENALTY_SPOT, RANGE, RUNNER_Z, SHOOTERS, STAGGER, TRAINING_SKILL, WALL, aimFor, autoPlay, ballAt, barrage, drillResult,
-  freeKickSpot, heightAt, incomingAt, jump, judgeBall, knockDown, lockAt, newRunner, outcomeIndex, powerAt, resolveShot, skillOf, stepRunner, strikeAt, wallFor,
+  BALLS, CLOSE, FEEL, GOAL, JUMP, JUMP_BUFFER, KICKS, MOVE_SPEED, KINDS, PENALTY_SPOT, RANGE, RUNNER_Z, SHOOTERS, STAGGER, TRAINING_SKILL, WALL, aimFor, autoPlay, ballAt, barrage, drillResult,
+  freeKickSpot, heightAt, incomingAt, jump, judgeBall, knockDown, lockAt, newRunner, outcomeIndex, stopPoint, powerAt, resolveShot, skillOf, stepRunner, strikeAt, wallFor,
   type Aim, type Incoming, type Shot, type ShotResult, type Skill,
 } from './pitch'
 import { createRng } from './rng'
@@ -164,16 +164,47 @@ describe('dodging shots', () => {
     knockDown(down, 5)
     expect(down.queued).toBe(-9) // a hit clears the queue
   })
-  it('you run at a fixed speed, stay on the pitch, and cannot move while knocked down', () => {
+  it('you speed up and slow down like a person, stop where you aim, stay on the pitch, and cannot move while knocked down', () => {
+    const dt = 1 / 60
     const r = newRunner()
-    stepRunner(r, 9, 0, 0.1)
-    expect(r.x).toBeCloseTo(0.5)
-    for (let i = 0; i < 20; i++) stepRunner(r, 9, 0, 0.1)
+    stepRunner(r, 9, 0, dt)
+    expect(r.vx).toBeLessThan(MOVE_SPEED * 0.2) // no instant top speed
+    let t = dt
+    while (r.vx < MOVE_SPEED * 0.95 && t < 1) stepRunner(r, 9, (t += dt), dt)
+    expect(t).toBeGreaterThan(FEEL.accelTime * 0.8)
+    expect(t).toBeLessThan(FEEL.accelTime * 1.3)
+    for (let i = 0; i < 120; i++) stepRunner(r, 9, (t += dt), dt)
     expect(r.x).toBe(RANGE)
-    knockDown(r, 1)
-    stepRunner(r, -9, 1 + STAGGER / 2, 0.1)
+    expect(r.vx).toBe(0)
+    // brakes onto a target instead of overshooting it
+    const s = newRunner()
+    let peak = 0
+    for (let i = 0; i < 120; i++) {
+      stepRunner(s, 1, i * dt, dt)
+      peak = Math.max(peak, s.x)
+    }
+    expect(s.x).toBeCloseTo(1, 3)
+    expect(peak).toBeLessThanOrEqual(1 + 1e-9)
+    // letting go at full speed: stops within a short distance, where stopPoint said
+    const f = newRunner()
+    f.vx = MOVE_SPEED
+    const stop = stopPoint(f)
+    let stopped = 0
+    for (let i = 0; i < 60; i++) {
+      stepRunner(f, null, i * dt, dt)
+      if (!stopped && f.vx === 0) stopped = (i + 1) * dt
+    }
+    expect(f.x).toBeCloseTo(stop, 1)
+    expect(stopped).toBeCloseTo(FEEL.stopTime, 1)
+    expect(stop).toBeCloseTo((MOVE_SPEED * FEEL.stopTime) / 2, 2)
+    // half a push is half the top speed
+    const h = newRunner()
+    for (let i = 0; i < 30; i++) stepRunner(h, -9, i * dt, dt, 0.5)
+    expect(Math.abs(h.vx)).toBeCloseTo(MOVE_SPEED / 2, 5)
+    knockDown(r, 5)
+    stepRunner(r, -9, 5 + STAGGER / 2, dt)
     expect(r.x).toBe(RANGE)
-    stepRunner(r, -9, 1 + STAGGER + 0.01, 0.1)
+    stepRunner(r, -9, 5 + STAGGER + 0.01, dt)
     expect(r.x).toBeLessThan(RANGE)
   })
   it('a better club shoots faster and curls more', () => {
