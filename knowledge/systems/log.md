@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+* Added daily-drill (Today's drill: one 3D drill a day, own streak and share line); progress-storage gains `drills`.
 * Updated pitch-drills: the dribbling run is replaced by Dodge the shots (shooters, doubles, telegraphs, analogue stick); career-mode wording.
 
 ## 2026-12-04

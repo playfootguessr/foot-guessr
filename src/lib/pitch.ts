@@ -6,12 +6,8 @@ import type { Meters } from './season'
  * src/pitch draws and animates what these functions decide. World units are the season scenes' units:
  * the goal mouth is 4 wide and 1.35 high, its line at z = -3.6, the penalty spot 2.4 in front of it.
  */
-export type Drill = 'penalty' | 'freekick' | 'dribble'
-export const DRILLS: { id: Drill; emoji: string; label: string; blurb: string }[] = [
-  { id: 'penalty', emoji: '🎯', label: 'Penalties', blurb: 'Drag to aim, shoot when the power bar is in the green.' },
-  { id: 'freekick', emoji: '🌀', label: 'Free kicks', blurb: 'Over the wall or curled around it.' },
-  { id: 'dribble', emoji: '💥', label: 'Dodge the shots', blurb: 'Five shooters fire at you. Slide out of the red rings, jump the low ones.' },
-]
+import { DRILLS, type Drill } from './drills'
+export { DRILLS, type Drill }
 export const GOAL = { z: -3.6, halfW: 2, h: 1.35 }
 export const PENALTY_SPOT = { x: 0, z: GOAL.z + 2.4 }
 export const KICKS = 3
