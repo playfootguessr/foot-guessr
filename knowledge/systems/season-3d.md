@@ -31,6 +31,10 @@ Clips are authored for real furniture. Measured on the figure (about 1 unit tall
 * Standing clips: the lowest vertex is about 0 on the pitch; `Walk_Loop` dips 0.02, so the captain is raised 0.02 while walking.
 * The `Death01`-style falls pivot at the feet: a body lying flat needs a root height of about 0.17 to 0.2 (penalty attacker 0.2, slide tackler 0.17) so it rests on the grass.
 
+## Hands
+
+No clip in the figure moves a finger, so hands used to be flat with straight fingers. `actor.hands(pose, side?)` sets a named pose (`relaxed`, `fist`, `cupped`, `open`, `grip`) applied as finger overlays after every `at()`/`mix()`; `'auto'` (default) gives loose fists in running clips and relaxed hands (about 17-23 degrees per joint) otherwise. Measured on the rig: finger bone +x closes toward the palm on both hands; on `upper_arm`, +x swings the arm back and z (R+, L-) brings it in. Close-ups come from `staging-shots/hand-lab.html`.
+
 ## Rules that stop recurring bugs
 
 * Bone overlays (`rot(actor, bone, axis, v)`) must go through `actor.overlay()`. three.js only rewrites a bone when its clip value changed since the last frame, so a bone the clip holds still kept the previous overlay and the next `+=` stacked on it: the body slowly folded up. `overlay()` stores the clip rotation and restores it before the next `at()`/`mix()`.
