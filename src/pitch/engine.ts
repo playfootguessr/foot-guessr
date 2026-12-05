@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { actor, loadFigure, type Actor } from '../season3d/actors'
+import { advance, gait } from './gait'
 import { adBoard, clamp01, floodlight, glowSprite, goal, lerp, seg, stage, stands, turf, type Kit, SKINS } from '../season3d/kit'
 import {
   GOAL, KICKS, KINDS, MOVE_SPEED, PENALTY_SPOT, RANGE, RUNNER_Z, SHOOTERS, STAGGER, WINDUP, aimFor, ballAt, barrage, drillResult, freeKickSpot, heightAt, incomingAt, jump,
@@ -526,6 +527,7 @@ function dodgeGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, o: PitchOpt
   let hitAt = -9
   let excite = 0
   let yaw = Math.PI
+  let phase = 0
   let camX = 0
   let finished = false
   const live = () => t >= 0 && t <= endT
@@ -573,7 +575,8 @@ function dodgeGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, o: PitchOpt
       const down = t < r.downUntil
       me.root.position.set(r.x, h, RUNNER_Z)
       me.root.rotation.x = 0
-      const moving = Math.abs(r.vx) > 0.3
+      const gt = gait(r.vx)
+      phase = advance(phase, r.vx, g)
       if (t > endT - 0.4) {
         const good = outcomeIndex(drillResult('dribble', results)) === 0
         if (good) {
@@ -588,16 +591,27 @@ function dodgeGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, o: PitchOpt
         me.at('Hit_Chest', k * 0.6)
         me.root.rotation.x = -Math.sin(k * Math.PI) * 0.7 // knocked back, towards the camera, then up again
       } else if (h > 0) me.at('Jump_Loop', 0.3)
-      else if (moving) me.at('Jog_Fwd_Loop', t * 1.5)
-      else {
+      else if (gt.run > 0) {
+        // the stride follows the distance covered, so the planted foot stays put (src/pitch/gait.ts)
+        const jog = phase * me.duration('Jog_Fwd_Loop'), sprint = phase * me.duration('Sprint_Loop')
+        if (gt.sprint > 0) me.mix('Jog_Fwd_Loop', jog, 'Sprint_Loop', sprint, gt.sprint)
+        else if (gt.run < 1) me.mix('Idle_Loop', now, 'Jog_Fwd_Loop', jog, gt.run)
+        else me.at('Jog_Fwd_Loop', jog)
+      } else {
         me.at('Idle_Loop', now)
         me.overlay('upper_arm.R', 'z', -0.3)
         me.overlay('upper_arm.L', 'z', 0.3)
       }
-      // he keeps his eyes on the shooters and turns his hips the way he moves
-      const toYaw = Math.PI - Math.sign(r.vx) * 0.55 * Math.min(1, Math.abs(r.vx) / 4)
+      // he turns his body the way he runs (feet travel along his facing), and his chest and head back to the shooters
+      const toYaw = Math.PI - Math.sign(r.vx) * gt.turn
       yaw += (toYaw - yaw) * Math.min(1, dt * 12)
       me.root.rotation.y = yaw
+      if (!down && t <= endT - 0.4) {
+        const back = Math.PI - yaw
+        me.overlay('spine.003', 'y', Math.max(-0.45, Math.min(0.45, back * 0.3)))
+        me.overlay('neck', 'y', Math.max(-0.5, Math.min(0.5, back * 0.3)))
+        me.overlay('head', 'y', Math.max(-0.6, Math.min(0.6, back * 0.35)))
+      }
 
       // the shooters wind up (glowing), strike, and follow through
       shooters.forEach(({ a, glow }, s) => {

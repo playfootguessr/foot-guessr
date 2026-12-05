@@ -48,6 +48,8 @@ Branch `career-pitch` (dodging since `dodge-drill`). Three playable drills built
 
 ## Poses
 
+* Dodger gait (`src/pitch/gait.ts`, pure, tested): the stride phase advances by distance covered, not by the clock (the jog and sprint clips move the planted foot at about 3.3 and 3.4 figure heights per second, measured by `staging-shots/stance.mjs`); idle, jog and sprint blend by speed; the body turns side-on toward the run (full turn from 0.5 heights/s) and the chest, neck and head turn back to the shooters (within the neck and spine limits). Foot slip went from 0.85 of speed to 0 above 0.5 heights/s; a short creep below that still slides a few centimetres.
+
 * Keeper: open hands (`hands('open')`), arms forward while waiting.
 * Wall: hands cupped in front of the groin (`wallArms`), standing and jumping. The old `upper_arm x +0.4` pushed the arms behind the back.
 * Kicker: `kickPose` swings the left arm out and forward and the right arm back, against the kicking leg.
