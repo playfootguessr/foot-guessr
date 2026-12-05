@@ -10,11 +10,6 @@ export const AR_PITCH: Record<string, string> = {
   'Hit!': 'أصابتك!',
   Jump: 'اقفز',
   'Push the stick to get out of the red rings: the further you push, the faster you run. Flick it up or press Jump to hop over a low shot. An orange ring is a curler still following you.': 'ادفع عصا التحكم للخروج من الدوائر الحمراء: كلما دفعتها أكثر ركضت أسرع. ادفعها بسرعة إلى الأعلى أو اضغط اقفز لتتخطى تسديدة منخفضة. الدائرة البرتقالية كرة مقوّسة ما زالت تلاحقك.',
-  "Today's drill #{n}": 'تمرين اليوم رقم {n}',
-  'One try counts. The same drill for everyone today.': 'تُحتسب محاولة واحدة. التمرين نفسه للجميع اليوم.',
-  'Tomorrow: {drill}': 'غدًا: {drill}',
-  'Done · {made}/{of}. Tap to see your result': 'انتهى · {made}/{of}. اضغط لرؤية نتيجتك',
-  '{drill}: one try, the same for everyone today.': '{drill}: محاولة واحدة، والتمرين نفسه للجميع اليوم.',
   Move: 'تحرّك',
   'Drag to aim, shoot when the power bar is in the green.': 'اسحب للتصويب، وسدّد عندما يكون شريط القوة في المنطقة الخضراء.',
   'Over the wall or curled around it.': 'فوق الحائط أو بلفّة حوله.',
@@ -61,4 +56,10 @@ export const AR_PITCH: Record<string, string> = {
   'Goals per game': 'أهداف في المباراة',
   'Avg rating': 'متوسط التقييم',
   'Best season': 'أفضل موسم',
+  // Today's drill
+  "Today's drill #{n}": 'تمرين اليوم رقم {n}',
+  'One try counts. The same drill for everyone today.': 'تُحتسب محاولة واحدة. التمرين نفسه للجميع اليوم.',
+  'Tomorrow: {drill}': 'غدًا: {drill}',
+  'Done · {made}/{of}. Tap to see your result': 'انتهى · {made}/{of}. اضغط لرؤية نتيجتك',
+  '{drill}: one try, the same for everyone today.': '{drill}: محاولة واحدة، والتمرين نفسه للجميع اليوم.',
 }
