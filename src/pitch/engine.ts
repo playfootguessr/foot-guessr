@@ -31,12 +31,28 @@ const armsUp = (a: Actor, k: number) => {
   a.overlay('upper_arm.R', 'x', -2.9 * k)
   a.overlay('upper_arm.L', 'x', -2.9 * k)
 }
-/** Right-foot kick on top of a standing clip; k in 0..1, contact near 0.55. */
+/** A wall player protecting himself: both hands cupped in front of the groin (measured in staging-shots/hand-lab). */
+function wallArms(a: Actor) {
+  a.overlay('upper_arm.R', 'z', 0.7)
+  a.overlay('upper_arm.L', 'z', -0.7)
+  a.overlay('upper_arm.R', 'x', -0.15)
+  a.overlay('upper_arm.L', 'x', -0.15)
+  a.overlay('forearm.R', 'x', 0.4)
+  a.overlay('forearm.L', 'x', 0.4)
+  a.overlay('forearm.R', 'y', 0.5)
+  a.overlay('forearm.L', 'y', -0.5)
+}
+/** Right-foot kick on top of a standing clip; k in 0..1, contact near 0.55. The arms counterbalance: the left one swings out and forward. */
 function kickPose(a: Actor, k: number) {
   const s = seg(k, 0.15, 0.55), f = seg(k, 0.55, 0.9)
+  const arm = Math.sin(clamp01(k / 0.75) * Math.PI * 0.5) * (1 - f * 0.5)
   a.overlay('thigh.R', 'x', lerp(0.9, -1.3, s) * (1 - f * 0.4))
   a.overlay('shin.R', 'x', lerp(1.3, 0.1, s))
   a.overlay('spine.002', 'x', lerp(-0.1, 0.2, s))
+  a.overlay('upper_arm.L', 'z', 0.9 * arm) // out to the side for balance
+  a.overlay('upper_arm.L', 'x', -0.35 * arm) // and a little forward, opposite the kicking leg
+  a.overlay('upper_arm.R', 'z', -0.35 * arm)
+  a.overlay('upper_arm.R', 'x', 0.3 * arm) // the other arm back
 }
 const HAIRS = [0x2a1c14, 0x0f0d0c, 0x6b4423, 0xc8a165]
 /** A season figure with real materials, shadows and a face. */
@@ -179,11 +195,13 @@ function kickGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, canvas: HTML
   const net = goal(scene, 0, GOAL.z)
   shadowLight(scene, new THREE.Vector3(0, 0, -0.5))
   const keeper = person({ ...KEEPER, skin: SKINS[1] })
+  keeper.hands('open') // gloves ready, fingers spread toward the ball
   scene.add(keeper.root)
   const me = person(o.kit ?? HOME)
   me.root.rotation.y = Math.PI
   scene.add(me.root)
   const wall: Actor[] = o.drill === 'freekick' ? [0, 1, 2, 3].map((i) => person({ ...AWAY, skin: SKINS[i % SKINS.length], hair: HAIRS[i % HAIRS.length] })) : []
+  wall.forEach((w) => w.hands('cupped'))
   wall.forEach((w) => scene.add(w.root))
   const bl = realBall(0.1)
   scene.add(bl)
@@ -329,12 +347,12 @@ function kickGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, canvas: HTML
       wall.forEach((w, i) => {
         if (phase === 'flight' || (phase === 'runup' && clock > launch - 0.1)) {
           w.at('Jump_Loop', 0.35 + i * 0.02)
+          wallArms(w)
           w.root.position.y = Math.sin(clamp01((phase === 'flight' ? clock + 0.1 : clock - launch + 0.1) / 0.6) * Math.PI) * 0.05 // a small hop: the rules in pitch.ts count the wall at its standing height, so a ball over it must not pass through a head
         } else {
           w.at('Idle_Loop', now + i * 0.7)
           w.root.position.y = 0
-          w.overlay('upper_arm.R', 'x', 0.4)
-          w.overlay('upper_arm.L', 'x', 0.4)
+          wallArms(w)
         }
       })
 

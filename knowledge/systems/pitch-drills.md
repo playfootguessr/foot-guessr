@@ -46,6 +46,12 @@ Branch `career-pitch` (dodging since `dodge-drill`). Three playable drills built
 * `Stick.tsx`: a virtual analogue stick (console style) for dodging: the push sets the running speed, a flick up jumps; a round Jump button sits opposite. Dragging on the pitch also moves the player.
 * `still.ts`: development only (`#pitch-still=<drill>&cam=x,y,z,lx,ly,lz`, removed from production builds), used for the career cover `public/images/career-cover.webp`. Also development only: `#play=<drill>` in `main.tsx` opens a drill straight away and replays it.
 
+## Poses
+
+* Keeper: open hands (`hands('open')`), arms forward while waiting.
+* Wall: hands cupped in front of the groin (`wallArms`), standing and jumping. The old `upper_arm x +0.4` pushed the arms behind the back.
+* Kicker: `kickPose` swings the left arm out and forward and the right arm back, against the kicking leg.
+
 ## Rules that stop recurring bugs
 
 * Nothing passes through anything: a blocked ball stops on the front of the wall, a saved one in the keeper's hands, a scored one clear of his body; the net holds a goal (back, sides, roof); boards and stand stop a miss; a miss cannot drop into the goal; the wall only hops 0.05 because the rules count it at standing height; a ball that hits the dodger stops on his body and bounces off; a dodged one passes clear of him (the hit zone is wider than his body); shooters only ever have one ball at their feet.

@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+* Updated pitch-drills: keeper open hands, wall covering up, kick arm counterbalance.
 * Updated season-3d: named hand poses on every figure (relaxed by default, fists when running).
 * Updated pitch-drills: jump buffer (`JUMP_BUFFER`), stick on touch screens and a keyboard hint on computers, full screen on first tap.
 * Updated pitch-drills: the dribbling run is replaced by Dodge the shots (shooters, doubles, telegraphs, analogue stick); career-mode wording.
