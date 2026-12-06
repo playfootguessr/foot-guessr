@@ -244,5 +244,5 @@ describe('results and the career', () => {
       }
       expect(good, drill).toBeGreaterThan(bad)
     }
-  })
+  }, 30_000) // 1,800 simulated drills: about 3 s alone, longer when the whole suite runs in parallel
 })
