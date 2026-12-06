@@ -7,7 +7,7 @@ const photos = [...read('src/data/images.json'), ...read('src/data/player-images
 const unique = [...new Map(photos.map((p) => [p.file, p])).values()]
 
 /** Every name passed to track() in src; a test (src/lib/privacy.test.ts) checks this list is complete. */
-export const EVENTS = ['daily-finished', 'returning-finished', 'share-clicked', 'challenge-clicked', 'challenge-opened', 'room-finished', 'transfers-finished', 'transfers-shared', 'season-finished', 'season-shared', 'career-finished', 'career-shared']
+export const EVENTS = ['daily-finished', 'returning-finished', 'share-clicked', 'challenge-clicked', 'challenge-opened', 'room-finished', 'transfers-finished', 'transfers-shared', 'season-finished', 'season-shared', 'career-finished', 'career-shared', 'drill-daily-finished', 'drill-daily-shared']
 
 const items = unique
   .map((p) => `<li><a href="${esc(p.sourceUrl)}" rel="noreferrer">${esc(p.player ?? p.caption ?? p.file.split('/').pop())}</a> · ${esc(p.author)} · ${esc(p.license)}</li>`)

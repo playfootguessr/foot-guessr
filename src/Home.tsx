@@ -9,9 +9,12 @@ import { MAX_ROUND_POINTS } from './lib/timing'
 import type { ReactNode } from 'react'
 import type { Question, MatchImage } from './types'
 import type { CareerState } from './lib/career'
-import type { DayResult, Progress, StreakState } from './lib/progress'
+import type { DayResult, DrillDay, Progress, StreakState } from './lib/progress'
+import { drillOfDay } from './lib/daily-drill'
+import { dateKey } from './lib/daily'
+import { DRILLS } from './lib/drills'
 
-type View = 'home' | 'stats' | 'daily' | 'results' | 'practice' | 'transfers' | 'learn' | 'room' | 'season' | 'career'
+type View = 'home' | 'stats' | 'daily' | 'results' | 'practice' | 'transfers' | 'learn' | 'room' | 'season' | 'career' | 'drill'
 
 /** The home screen: today's Daily card, the other modes and the streak line. */
 export default function Home({
@@ -29,6 +32,7 @@ export default function Home({
   newPlayer,
   career,
   careerStats,
+  drill,
   go,
 }: {
   daily: { questions: Question[] } | { error: string }
@@ -46,9 +50,12 @@ export default function Home({
   newPlayer: boolean
   career: CareerState | undefined
   careerStats: Progress['careerStats']
+  /** Today's drill result, once played. */
+  drill?: DrillDay
   go: (to: View) => void
 }) {
   const dailyTotal = 'questions' in daily ? daily.questions.length : 5
+  const todayDrill = DRILLS.find((d) => d.id === drillOfDay(dateKey(new Date())))!
   return (
     <div className="flex flex-1 flex-col gap-2 lg:grid lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start lg:gap-10">
       <div className="space-y-2 lg:sticky lg:top-8 lg:space-y-5">
@@ -119,6 +126,18 @@ export default function Home({
             onClick={() => go('daily')}
           />
         )}
+        <ModeCard
+          title={`${todayDrill.emoji} ${t("Today's drill #{n}", { n: dayNo })}`}
+          subtitle={
+            drill
+              ? t('Done · {made}/{of}. Tap to see your result', { made: drill.made, of: drill.of })
+              : t('{drill}: one try, the same for everyone today.', { drill: t(todayDrill.label) })
+          }
+          cover="/images/drill-cover.webp"
+          badge={drill ? t('✓ Played') : t('NEW')}
+          delay={40}
+          onClick={() => go('drill')}
+        />
         <div className="grid grid-cols-2 gap-2 lg:gap-5">
           <ModeCard title={t('Practice')} subtitle={t('Endless rounds, your filters')} image={practiceImg} delay={80} onClick={() => go('practice')} />
           <ModeCard

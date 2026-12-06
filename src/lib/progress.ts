@@ -1,6 +1,7 @@
 import type { RoundType } from '../types'
 import type { Lang } from './i18n'
 import type { CareerState, PantheonEntry } from './career'
+import type { Drill } from './pitch'
 
 export type DayResult = {
   total: number
@@ -8,7 +9,9 @@ export type DayResult = {
   /** `score` is accuracy (0-1000); `bonus` is the speed bonus (older saved days have none). */
   rounds: { type: RoundType; matchId: string; score: number; bonus?: number }[]
 }
-export type Progress = { days: Record<string, DayResult>; /** Ids of finished Learn lessons. */ learned?: string[]; /** Chosen interface language. */ lang?: Lang; /** Season story: seasons finished and the best ending id. */ season?: { plays: number; best?: string }; /** Career in progress, saved after every season so a player can resume. */ career?: CareerState; /** Career records kept on this phone: plays, best score, badges and the Panthéon. */ careerStats?: { plays: number; best: number; badges: string[]; pantheon: PantheonEntry[]; dailyDone?: string }; /** Sound and vibration on lock-in; off unless true. */ feedback?: boolean; /** Daily badges earned so far (ids from lib/badges.ts); never removed. */ badges?: string[]; /** Storage format version (see migrate). */ v?: number; /** Rounds already answered in today's Daily, so a reload resumes instead of restarting. */ inProgress?: InProgress }
+export type Progress = { days: Record<string, DayResult>; /** Ids of finished Learn lessons. */ learned?: string[]; /** Chosen interface language. */ lang?: Lang; /** Season story: seasons finished and the best ending id. */ season?: { plays: number; best?: string }; /** Career in progress, saved after every season so a player can resume. */ career?: CareerState; /** Career records kept on this phone: plays, best score, badges and the Panthéon. */ careerStats?: { plays: number; best: number; badges: string[]; pantheon: PantheonEntry[]; dailyDone?: string }; /** Sound and vibration on lock-in; off unless true. */ feedback?: boolean; /** Daily badges earned so far (ids from lib/badges.ts); never removed. */ badges?: string[]; /** Storage format version (see migrate). */ v?: number; /** Rounds already answered in today's Daily, so a reload resumes instead of restarting. */ inProgress?: InProgress; /** Today's drill, one result per day (its own streak). */ drills?: Record<string, DrillDay> }
+/** One Today's-drill result (see lib/daily-drill.ts). */
+export type DrillDay = { drill: Drill; made: number; of: number; score: number }
 export type InProgress = { day: string; results: { score: number; bonus?: number }[] }
 
 const DAY_MS = 86_400_000
@@ -116,6 +119,10 @@ function validStats(s: unknown): s is NonNullable<Progress['careerStats']> {
   return isObj(s) && isNum(s.plays) && isNum(s.best) && Array.isArray(s.badges) && s.badges.every((b) => typeof b === 'string') && Array.isArray(s.pantheon)
 }
 
+function validDrillDay(d: unknown): d is DrillDay {
+  return isObj(d) && (d.drill === 'penalty' || d.drill === 'freekick' || d.drill === 'dribble') && isNum(d.made) && isNum(d.of) && isNum(d.score)
+}
+
 function validInProgress(p: unknown): p is InProgress {
   return isObj(p) && typeof p.day === 'string' && Array.isArray(p.results) && p.results.every((r) => isObj(r) && isNum(r.score))
 }
@@ -136,6 +143,11 @@ export function migrate(raw: unknown): Progress | null {
   if (Array.isArray(raw.badges)) p.badges = raw.badges.filter((x): x is string => typeof x === 'string')
   if (typeof raw.feedback === 'boolean') p.feedback = raw.feedback
   if (validInProgress(raw.inProgress)) p.inProgress = raw.inProgress
+  if (isObj(raw.drills)) {
+    const drills: Record<string, DrillDay> = {}
+    for (const [k, d] of Object.entries(raw.drills)) if (validDrillDay(d)) drills[k] = d
+    if (Object.keys(drills).length) p.drills = drills
+  }
   return p
 }
 
@@ -187,4 +199,10 @@ export function resumeResults(p: Progress, day: string, totalRounds: number): In
   const ip = p.inProgress
   if (!ip || ip.day !== day || p.days[day] || ip.results.length >= totalRounds) return []
   return ip.results
+}
+
+/** Records today's drill. A day already saved is never overwritten: the first finished try counts. */
+export function recordDrill(p: Progress, day: string, result: DrillDay): Progress {
+  if (p.drills?.[day]) return p
+  return { ...p, drills: { ...p.drills, [day]: result } }
 }

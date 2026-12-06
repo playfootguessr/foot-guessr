@@ -57,4 +57,10 @@ export const AR_PITCH: Record<string, string> = {
   'Goals per game': 'أهداف في المباراة',
   'Avg rating': 'متوسط التقييم',
   'Best season': 'أفضل موسم',
+  // Today's drill
+  "Today's drill #{n}": 'تمرين اليوم رقم {n}',
+  'One try counts. The same drill for everyone today.': 'تُحتسب محاولة واحدة. التمرين نفسه للجميع اليوم.',
+  'Tomorrow: {drill}': 'غدًا: {drill}',
+  'Done · {made}/{of}. Tap to see your result': 'انتهى · {made}/{of}. اضغط لرؤية نتيجتك',
+  '{drill}: one try, the same for everyone today.': '{drill}: محاولة واحدة، والتمرين نفسه للجميع اليوم.',
 }

@@ -9,7 +9,7 @@ import { mergeBadges } from './lib/badges'
 import { challengeMessage, parseChallenge } from './lib/challenge'
 import { dateKey, dayNumber, pickDaily } from './lib/daily'
 import { getPlayerImage, images, matches } from './lib/data'
-import { type DayResult, type Progress, loadProgress, personalBest, recordDay, resumeResults, saveProgress, streakWithFreeze, withInProgress } from './lib/progress'
+import { type DayResult, type Progress, loadProgress, personalBest, recordDay, recordDrill, streakInfo, resumeResults, saveProgress, streakWithFreeze, withInProgress } from './lib/progress'
 import { navAction } from './lib/nav'
 import { hashSeed } from './lib/rng'
 import type { Question, RoundResult } from './types'
@@ -24,10 +24,11 @@ const Learn = lazy(() => import('./Learn'))
 const Transfers = lazy(() => import('./Transfers'))
 const Season = lazy(() => import('./Season'))
 const Career = lazy(() => import('./CareerEntry'))
+const DailyDrill = lazy(() => import('./DailyDrill'))
 import Home from './Home'
 import type { Difficulty } from './lib/difficulty'
 
-type View = 'home' | 'stats' | 'daily' | 'results' | 'practice' | 'transfers' | 'learn' | 'room' | 'season' | 'career'
+type View = 'home' | 'stats' | 'daily' | 'results' | 'practice' | 'transfers' | 'learn' | 'room' | 'season' | 'career' | 'drill'
 
 function loadDaily(key: string): { questions: Question[] } | { error: string } {
   try {
@@ -213,6 +214,7 @@ export default function App() {
           newPlayer={newPlayer}
           career={progress.career}
           careerStats={progress.careerStats}
+          drill={progress.drills?.[key]}
           go={go}
         />
       )}
@@ -272,6 +274,20 @@ export default function App() {
               }}
               onFinished={(_c, stat) => {
                 const next = { ...progress, career: undefined, careerStats: stat }
+                saveProgress(next)
+                setProgress(next)
+              }}
+            />
+          )}
+          {view === 'drill' && (
+            <DailyDrill
+              today={key}
+              dayNo={dayNo}
+              played={progress.drills?.[key]}
+              streak={streakInfo(progress.drills ?? {}, key).current}
+              onExit={() => go('home')}
+              onDone={(r) => {
+                const next = recordDrill(progress, key, { drill: r.drill, made: r.made, of: r.of, score: r.score })
                 saveProgress(next)
                 setProgress(next)
               }}

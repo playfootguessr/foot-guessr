@@ -115,6 +115,9 @@ A multi-season fictional story (age 16 to retirement) on top of the One season e
 - Pitch moments: every season has one playable 3D drill (penalties, free kicks or dodging shots; a scenario with `play`, its 3 options are the outcomes best first). Rules in `src/lib/pitch.ts` (pure, tested), scene in `src/pitch/`, feel numbers (speed, acceleration, dead zone, camera follow) in `src/data/pitch-feel.json`. Attributes, bio and season stats in `src/lib/career-attrs.ts`. Nothing passes through anything on the pitch. See `knowledge/systems/pitch-drills.md`.
 - League and tactics: every season is a simulated ten-team division (`src/lib/career-league.ts`, pure and seeded; names in `src/data/league.json`). Pre-season tactics board (formation and mentality), results and table after each moment, the last matchday played live with a half-time team talk (`src/CareerLeague.tsx`). The league title is finishing top. Changing stats count and jiggle (`src/Jiggle.tsx`). See `knowledge/systems/career-league.md`.
 
+## Today's drill
+One 3D drill a day (penalties, dodge the shots, free kicks in turn), the same for everyone: `src/lib/daily-drill.ts` (pure, tested), `src/DailyDrill.tsx`, a Home card, `drills` in the progress object with its own streak, events `drill-daily-finished` and `drill-daily-shared`.
+
 ## Real Madrid & Barcelona
 `matches.json` includes the Champions League/European Cup finals and El Clásicos these clubs played in. Practice has a "Real Madrid & Barcelona" filter. Matches without a lineup (`lineups` empty) are skipped by `lineup-reveal`.
 
