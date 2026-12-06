@@ -32,6 +32,26 @@ const armsUp = (a: Actor, k: number) => {
   a.overlay('upper_arm.R', 'x', -2.9 * k)
   a.overlay('upper_arm.L', 'x', -2.9 * k)
 }
+/**
+ * Keeper arms, measured in staging-shots/keeper-lab (clearance on the skinned mesh, never under 5 cm to the body, head or
+ * the other hand). Values per arm: upper arm x (forward), z (out to the side), forearm x (elbow bend), y (palm toward the shooter).
+ * Ready sits on Idle_Loop; jump and dive on Jump_Loop, which already holds the arms unevenly, so the right arm lifts a little more.
+ */
+const KEEPER_ARMS = {
+  ready: { R: [-0.8, 0.7, 1.0, 0.9], L: [-0.8, 0.7, 1.0, 0.9] }, // gloves shown to the shooter
+  jump: { R: [-0.4, 2.0, 0.2, 0.9], L: [-0.4, 1.6, 0.2, 0.9] }, // hands up in a V, clear of the head
+  dive: { R: [-0.9, 2.6, 0.1, 0.9], L: [-0.9, 2.2, 0.1, 0.9] }, // both arms reach past the head toward the ball
+}
+function keeperArms(a: Actor, pose: keyof typeof KEEPER_ARMS) {
+  for (const side of ['R', 'L'] as const) {
+    const [ux, uz, fx, fy] = KEEPER_ARMS[pose][side]
+    const m = side === 'R' ? -1 : 1 // z and forearm y are mirrored between the arms
+    a.overlay(`upper_arm.${side}`, 'x', ux)
+    a.overlay(`upper_arm.${side}`, 'z', m * uz)
+    a.overlay(`forearm.${side}`, 'x', fx)
+    a.overlay(`forearm.${side}`, 'y', -m * fy)
+  }
+}
 /** A wall player protecting himself: both hands cupped in front of the groin (measured in staging-shots/hand-lab). */
 function wallArms(a: Actor) {
   a.overlay('upper_arm.R', 'z', 0.7)
@@ -341,17 +361,17 @@ function kickGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, canvas: HTML
       const flightK = phase === 'flight' ? clock : phase === 'after' ? 9 : -1
       if (phase === 'aim' || phase === 'runup' || !plan) {
         keeper.at('Idle_Loop', now)
-        armsUp(keeper, 0.35)
+        keeperArms(keeper, 'ready')
         keeper.root.position.x = Math.sin(now * 2.2) * 0.12
         keeper.root.rotation.z = 0
         keeper.root.position.y = 0
       } else {
         const e = seg(flightK, 0.02, Math.min(0.55, shot!.time * 0.9))
         keeper.at('Jump_Loop', 0.3)
-        armsUp(keeper, 1)
         const side = Math.sign(plan.x)
+        keeperArms(keeper, side === 0 ? 'jump' : 'dive')
         let kx = plan.x * 0.72
-        if (shot!.result === 'saved') kx = shot!.to.x - side * 0.28 // his body, so his hands meet the ball
+        if (shot!.result === 'saved') kx = shot!.to.x - side * (plan.y > 0.6 ? 0.84 : 0.97) // his feet, so his gloves meet the ball (reach measured in staging-shots/keeper-lab with the dive arms)
         else if (shot!.result === 'goal' && Math.abs(kx - shot!.to.x) < 0.45) kx = shot!.to.x + Math.sign(kx - shot!.to.x || 1) * 0.45 // the ball goes past him, not through him
         keeper.root.position.x = lerp(keeper.root.position.x, kx, Math.min(1, dt * 14 * (e + 0.2)))
         keeper.root.rotation.z = -side * e * (plan.y > 0.6 ? 1.0 : 1.35)

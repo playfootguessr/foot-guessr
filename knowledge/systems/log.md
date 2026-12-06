@@ -1,5 +1,9 @@
 # systems log
 
+## 2026-12-06
+
+* Updated pitch-drills: keeper arms (ready stance, jump in the middle, dive) measured clear of the body, head and other hand; saved balls meet his gloves.
+
 ## 2026-12-05
 
 * Updated pitch-drills: phone framing (whole goal visible for kicks, camera follows the dodger further on portrait screens).
