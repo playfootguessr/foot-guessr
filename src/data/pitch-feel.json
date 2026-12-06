@@ -1,0 +1,9 @@
+{
+  "moveSpeed": 5,
+  "accelTime": 0.15,
+  "stopTime": 0.1,
+  "airControl": 0.6,
+  "jumpBuffer": 0.12,
+  "stickDeadZone": 0.12,
+  "cameraFollow": 6
+}

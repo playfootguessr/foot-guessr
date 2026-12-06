@@ -28,6 +28,18 @@ export default function PitchGame({ drill, skill, seed, title, onDone, onExit }:
   const swipe = useRef<{ x: number; y: number; lastX: number } | null>(null)
   const [hurt, setHurt] = useState(0)
   const [streak, setStreak] = useState(0)
+  // Stick and Jump button on touch screens, keyboard hint on computers; switches by itself when the player uses the other one
+  const [keys, setKeys] = useState(() => !window.matchMedia?.('(pointer: coarse)').matches)
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => ['ArrowLeft', 'ArrowRight', 'ArrowUp', ' '].includes(e.key) && setKeys(true)
+    const touch = (e: PointerEvent) => e.pointerType !== 'mouse' && setKeys(false)
+    window.addEventListener('keydown', down)
+    window.addEventListener('pointerdown', touch)
+    return () => {
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('pointerdown', touch)
+    }
+  }, [])
   const info = DRILLS.find((d) => d.id === drill)!
 
   useEffect(() => {
@@ -125,7 +137,11 @@ export default function PitchGame({ drill, skill, seed, title, onDone, onExit }:
       {count !== null && (
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/30 text-center">
           <p key={count} className="animate-pop display text-8xl text-gold">{count}</p>
-          <p className="max-w-xs px-4 text-sm font-semibold">{t('Push the stick to get out of the red rings: the further you push, the faster you run. Flick it up or press Jump to hop over a low shot. An orange ring is a curler still following you.')}</p>
+          <p className="max-w-xs px-4 text-sm font-semibold">
+            {keys
+              ? t('Press the left and right arrow keys to get out of the red rings. Press the up arrow or Space to hop over a low shot. An orange ring is a curler still following you.')
+              : t('Push the stick to get out of the red rings: the further you push, the faster you run. Flick it up or press Jump to hop over a low shot. An orange ring is a curler still following you.')}
+          </p>
         </div>
       )}
       {hurt !== 0 && <div key={hurt} className="pointer-events-none absolute inset-0 animate-hurt shadow-[inset_0_0_90px_30px_rgba(239,68,68,.75)]" />}
@@ -169,7 +185,13 @@ export default function PitchGame({ drill, skill, seed, title, onDone, onExit }:
           <button className={buttonClass} disabled={!aiming} onClick={shoot}>{t('Shoot')}</button>
         </div>
       )}
-      {!done && drill === 'dribble' && count === null && (
+      {!done && drill === 'dribble' && count === null && keys && (
+        <div dir="ltr" className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center gap-3 p-4 text-xs font-bold text-white/80">
+          <span className="rounded-lg border border-white/25 bg-black/40 px-3 py-2">← → {t('Move')}</span>
+          <span className="rounded-lg border border-white/25 bg-black/40 px-3 py-2">↑ / Space {t('Jump')}</span>
+        </div>
+      )}
+      {!done && drill === 'dribble' && count === null && !keys && (
         <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <Stick onMove={(x) => game.current?.steer(x)} onFlickUp={() => game.current?.jump()} />
           <button

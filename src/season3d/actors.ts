@@ -88,6 +88,23 @@ function painted(m: THREE.SkinnedMesh, key: string, kit: Kit) {
   return g
 }
 
+/**
+ * Hand poses. No clip in the figure moves a finger, so without this every hand is flat with straight fingers.
+ * Values are radians per joint (knuckle, middle, tip) around each finger bone's x axis, which closes toward the palm
+ * on both hands (measured: staging-shots/finger-axes.mjs). `spread` fans the fingers (z, mirrored per side).
+ */
+export type HandPose = 'relaxed' | 'fist' | 'cupped' | 'open' | 'grip'
+const HANDS: Record<HandPose, { curl: [number, number, number]; thumb: number; spread: number }> = {
+  relaxed: { curl: [0.3, 0.4, 0.3], thumb: 0.2, spread: 0 }, // about 17-23 degrees per joint
+  fist: { curl: [1.05, 1.25, 0.85], thumb: 0.55, spread: 0 }, // loose, for running
+  cupped: { curl: [0.55, 0.5, 0.3], thumb: 0.35, spread: 0 }, // a wall protecting itself
+  open: { curl: [0.08, 0.1, 0.05], thumb: 0, spread: 0.08 }, // a keeper reaching for the ball
+  grip: { curl: [0.85, 0.95, 0.6], thumb: 0.45, spread: 0 },
+}
+const FINGERS = ['f_index', 'f_middle', 'f_ring', 'f_pinky'] as const
+/** Running clips get loose fists, everything else relaxed hands, unless a scene sets a pose. */
+const autoHands = (clip: string): HandPose => (/Jog|Sprint|Run/.test(clip) ? 'fist' : 'relaxed')
+
 export type Actor = {
   root: THREE.Group
   /** Show clip `name` at `time` seconds (looped), exactly; the same time always gives the same pose. */
@@ -99,6 +116,8 @@ export type Actor = {
   /** Add `v` radians to a bone's rotation on top of the current clip pose. Undone automatically at the next at()/mix(), so it never accumulates. */
   overlay: (name: string, axis: 'x' | 'y' | 'z', v: number) => void
   duration: (name: string) => number
+  /** Hand pose for both hands (or one side); 'auto' (default) picks from the clip. Applied after every at()/mix(). */
+  hands: (pose: HandPose | 'auto', side?: 'L' | 'R') => void
   dispose: () => void
 }
 
@@ -144,6 +163,30 @@ export function actor(kit: Kit): Actor {
   }
   const bones = new Map<string, THREE.Bone>()
   model.traverse((o) => (o as THREE.Bone).isBone && bones.set(o.name.replace(/^DEF-/, ''), o as THREE.Bone))
+  const turn = (n: string, axis: 'x' | 'z', v: number) => {
+    const b = bones.get(n)
+    if (!b || !v) return
+    if (!overlaid.has(b)) overlaid.set(b, b.quaternion.clone())
+    b.rotation[axis] += v
+  }
+  const handPose: Record<'L' | 'R', HandPose | 'auto'> = { L: 'auto', R: 'auto' }
+  const poseHands = (clip: string) => {
+    for (const side of ['L', 'R'] as const) {
+      const pose = handPose[side]
+      const h = HANDS[pose === 'auto' ? autoHands(clip) : pose]
+      const m = side === 'L' ? 1 : -1 // spread is mirrored
+      FINGERS.forEach((f, i) => {
+        // the little finger curls a touch more than the index, as in a real hand
+        const k = 1 + i * 0.08
+        turn(`${f}01${side}`, 'x', h.curl[0] * k)
+        turn(`${f}02${side}`, 'x', h.curl[1] * k)
+        turn(`${f}03${side}`, 'x', h.curl[2] * k)
+        turn(`${f}01${side}`, 'z', h.spread * m * (1.5 - i))
+      })
+      turn(`thumb02${side}`, 'x', h.thumb)
+      turn(`thumb03${side}`, 'x', h.thumb * 0.7)
+    }
+  }
   return {
     root,
     at(name, time, speed = 1) {
@@ -151,6 +194,7 @@ export function actor(kit: Kit): Actor {
       clear()
       set(name, time * speed, 1)
       mixer.update(0)
+      poseHands(name)
     },
     mix(a, ta, b, tb, w) {
       undo()
@@ -158,6 +202,11 @@ export function actor(kit: Kit): Actor {
       set(a, ta, 1 - w)
       set(b, tb, w)
       mixer.update(0)
+      poseHands(w < 0.5 ? a : b)
+    },
+    hands(pose, side) {
+      if (side !== 'R') handPose.L = pose
+      if (side !== 'L') handPose.R = pose
     },
     bone: (n) => bones.get(n.replace(/\./g, '')) as THREE.Bone,
     overlay(n, axis, v) {

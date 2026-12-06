@@ -1,9 +1,10 @@
 import * as THREE from 'three'
 import { actor, loadFigure, type Actor } from '../season3d/actors'
+import { advance, gait } from './gait'
 import { adBoard, clamp01, floodlight, glowSprite, goal, lerp, seg, stage, stands, turf, type Kit, SKINS } from '../season3d/kit'
 import {
-  GOAL, KICKS, KINDS, MOVE_SPEED, PENALTY_SPOT, RANGE, RUNNER_Z, SHOOTERS, STAGGER, WINDUP, aimFor, ballAt, barrage, drillResult, freeKickSpot, heightAt, incomingAt, jump,
-  judgeBall, knockDown, lockAt, newRunner, outcomeIndex, powerAt, resolveShot, stepRunner, strikeAt, wallFor,
+  GOAL, KICKS, KINDS, PENALTY_SPOT, RANGE, RUNNER_Z, SHOOTERS, STAGGER, WINDUP, aimFor, ballAt, barrage, drillResult, freeKickSpot, heightAt, incomingAt, jump,
+  judgeBall, knockDown, lockAt, newRunner, FEEL, outcomeIndex, powerAt, resolveShot, stepRunner, strikeAt, wallFor,
   type Aim, type DodgeResult, type Drill, type DrillResult, type ShotOutcome, type Skill, type Spot,
 } from '../lib/pitch'
 import { createRng } from '../lib/rng'
@@ -31,12 +32,48 @@ const armsUp = (a: Actor, k: number) => {
   a.overlay('upper_arm.R', 'x', -2.9 * k)
   a.overlay('upper_arm.L', 'x', -2.9 * k)
 }
-/** Right-foot kick on top of a standing clip; k in 0..1, contact near 0.55. */
+/**
+ * Keeper arms, measured in staging-shots/keeper-lab (clearance on the skinned mesh, never under 5 cm to the body, head or
+ * the other hand). Values per arm: upper arm x (forward), z (out to the side), forearm x (elbow bend), y (palm toward the shooter).
+ * Ready sits on Idle_Loop; jump and dive on Jump_Loop, which already holds the arms unevenly, so the right arm lifts a little more.
+ */
+const KEEPER_ARMS = {
+  ready: { R: [-0.8, 0.7, 1.0, 0.9], L: [-0.8, 0.7, 1.0, 0.9] }, // gloves shown to the shooter
+  jump: { R: [-0.4, 2.0, 0.2, 0.9], L: [-0.4, 1.6, 0.2, 0.9] }, // hands up in a V, clear of the head
+  dive: { R: [-0.9, 2.6, 0.1, 0.9], L: [-0.9, 2.2, 0.1, 0.9] }, // both arms reach past the head toward the ball
+}
+function keeperArms(a: Actor, pose: keyof typeof KEEPER_ARMS) {
+  for (const side of ['R', 'L'] as const) {
+    const [ux, uz, fx, fy] = KEEPER_ARMS[pose][side]
+    const m = side === 'R' ? -1 : 1 // z and forearm y are mirrored between the arms
+    a.overlay(`upper_arm.${side}`, 'x', ux)
+    a.overlay(`upper_arm.${side}`, 'z', m * uz)
+    a.overlay(`forearm.${side}`, 'x', fx)
+    a.overlay(`forearm.${side}`, 'y', -m * fy)
+  }
+}
+/** A wall player protecting himself: both hands cupped in front of the groin (measured in staging-shots/hand-lab). */
+function wallArms(a: Actor) {
+  a.overlay('upper_arm.R', 'z', 0.7)
+  a.overlay('upper_arm.L', 'z', -0.7)
+  a.overlay('upper_arm.R', 'x', -0.15)
+  a.overlay('upper_arm.L', 'x', -0.15)
+  a.overlay('forearm.R', 'x', 0.4)
+  a.overlay('forearm.L', 'x', 0.4)
+  a.overlay('forearm.R', 'y', 0.5)
+  a.overlay('forearm.L', 'y', -0.5)
+}
+/** Right-foot kick on top of a standing clip; k in 0..1, contact near 0.55. The arms counterbalance: the left one swings out and forward. */
 function kickPose(a: Actor, k: number) {
   const s = seg(k, 0.15, 0.55), f = seg(k, 0.55, 0.9)
+  const arm = Math.sin(clamp01(k / 0.75) * Math.PI * 0.5) * (1 - f * 0.5)
   a.overlay('thigh.R', 'x', lerp(0.9, -1.3, s) * (1 - f * 0.4))
   a.overlay('shin.R', 'x', lerp(1.3, 0.1, s))
   a.overlay('spine.002', 'x', lerp(-0.1, 0.2, s))
+  a.overlay('upper_arm.L', 'z', 0.9 * arm) // out to the side for balance
+  a.overlay('upper_arm.L', 'x', -0.35 * arm) // and a little forward, opposite the kicking leg
+  a.overlay('upper_arm.R', 'z', -0.35 * arm)
+  a.overlay('upper_arm.R', 'x', 0.3 * arm) // the other arm back
 }
 const HAIRS = [0x2a1c14, 0x0f0d0c, 0x6b4423, 0xc8a165]
 /** A season figure with real materials, shadows and a face. */
@@ -69,7 +106,8 @@ export async function createPitch(el: HTMLElement, o: PitchOpts): Promise<PitchH
     composer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25))
     composer.setSize(w, h)
     cam.aspect = w / h
-    cam.fov = o.drill === 'dribble' ? (w / h < 0.8 ? 72 : 50) : w / h < 0.8 ? 62 : 48
+    // kicks: wide enough that the whole goal and a margin (4.8 units seen from about 5.8) fit the screen's width, so every corner you can aim at is visible
+    cam.fov = o.drill === 'dribble' ? (w / h < 0.8 ? 72 : 50) : Math.min(80, Math.max(48, (2 * Math.atan(0.42 / (w / h)) * 180) / Math.PI))
     cam.updateProjectionMatrix()
   }
   size()
@@ -107,17 +145,30 @@ export async function createPitch(el: HTMLElement, o: PitchOpts): Promise<PitchH
     }
   }
   raf = requestAnimationFrame(frame)
+  // held arrow keys: letting go of one while the other is still down keeps running that way
+  const held = new Set<string>()
+  const steerHeld = () => {
+    const last = [...held].pop() // the key pressed most recently wins
+    game.steer(last === 'ArrowRight' ? 1 : last === 'ArrowLeft' ? -1 : 0)
+  }
   const keys = (e: KeyboardEvent) => {
-    if (e.key === 'ArrowLeft') game.steer(-1)
-    else if (e.key === 'ArrowRight') game.steer(1)
-    else if (e.key === 'ArrowUp' || e.key === ' ' || e.key === 'Enter') {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      if (!e.repeat) {
+        held.delete(e.key)
+        held.add(e.key)
+        steerHeld()
+      }
+    } else if (e.key === 'ArrowUp' || e.key === ' ' || e.key === 'Enter') {
       if (o.drill === 'dribble') game.jump()
       else game.shoot()
     } else return
     e.preventDefault()
   }
   const keyUp = (e: KeyboardEvent) => {
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') game.steer(0)
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      held.delete(e.key)
+      steerHeld()
+    }
   }
   window.addEventListener('keydown', keys)
   window.addEventListener('keyup', keyUp)
@@ -179,11 +230,13 @@ function kickGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, canvas: HTML
   const net = goal(scene, 0, GOAL.z)
   shadowLight(scene, new THREE.Vector3(0, 0, -0.5))
   const keeper = person({ ...KEEPER, skin: SKINS[1] })
+  keeper.hands('open') // gloves ready, fingers spread toward the ball
   scene.add(keeper.root)
   const me = person(o.kit ?? HOME)
   me.root.rotation.y = Math.PI
   scene.add(me.root)
   const wall: Actor[] = o.drill === 'freekick' ? [0, 1, 2, 3].map((i) => person({ ...AWAY, skin: SKINS[i % SKINS.length], hair: HAIRS[i % HAIRS.length] })) : []
+  wall.forEach((w) => w.hands('cupped'))
   wall.forEach((w) => scene.add(w.root))
   const bl = realBall(0.1)
   scene.add(bl)
@@ -308,17 +361,17 @@ function kickGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, canvas: HTML
       const flightK = phase === 'flight' ? clock : phase === 'after' ? 9 : -1
       if (phase === 'aim' || phase === 'runup' || !plan) {
         keeper.at('Idle_Loop', now)
-        armsUp(keeper, 0.35)
+        keeperArms(keeper, 'ready')
         keeper.root.position.x = Math.sin(now * 2.2) * 0.12
         keeper.root.rotation.z = 0
         keeper.root.position.y = 0
       } else {
         const e = seg(flightK, 0.02, Math.min(0.55, shot!.time * 0.9))
         keeper.at('Jump_Loop', 0.3)
-        armsUp(keeper, 1)
         const side = Math.sign(plan.x)
+        keeperArms(keeper, side === 0 ? 'jump' : 'dive')
         let kx = plan.x * 0.72
-        if (shot!.result === 'saved') kx = shot!.to.x - side * 0.28 // his body, so his hands meet the ball
+        if (shot!.result === 'saved') kx = shot!.to.x - side * (plan.y > 0.6 ? 0.84 : 0.97) // his feet, so his gloves meet the ball (reach measured in staging-shots/keeper-lab with the dive arms)
         else if (shot!.result === 'goal' && Math.abs(kx - shot!.to.x) < 0.45) kx = shot!.to.x + Math.sign(kx - shot!.to.x || 1) * 0.45 // the ball goes past him, not through him
         keeper.root.position.x = lerp(keeper.root.position.x, kx, Math.min(1, dt * 14 * (e + 0.2)))
         keeper.root.rotation.z = -side * e * (plan.y > 0.6 ? 1.0 : 1.35)
@@ -329,12 +382,12 @@ function kickGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, canvas: HTML
       wall.forEach((w, i) => {
         if (phase === 'flight' || (phase === 'runup' && clock > launch - 0.1)) {
           w.at('Jump_Loop', 0.35 + i * 0.02)
+          wallArms(w)
           w.root.position.y = Math.sin(clamp01((phase === 'flight' ? clock + 0.1 : clock - launch + 0.1) / 0.6) * Math.PI) * 0.05 // a small hop: the rules in pitch.ts count the wall at its standing height, so a ball over it must not pass through a head
         } else {
           w.at('Idle_Loop', now + i * 0.7)
           w.root.position.y = 0
-          w.overlay('upper_arm.R', 'x', 0.4)
-          w.overlay('upper_arm.L', 'x', 0.4)
+          wallArms(w)
         }
       })
 
@@ -500,7 +553,7 @@ function dodgeGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, o: PitchOpt
 
   let t = -COUNT
   let shown = COUNT + 1
-  let want = 0
+  let want: number | null = 0
   let steerDir = 0
   let freeze = 0
   let slow = 0
@@ -508,6 +561,7 @@ function dodgeGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, o: PitchOpt
   let hitAt = -9
   let excite = 0
   let yaw = Math.PI
+  let phase = 0
   let camX = 0
   let finished = false
   const live = () => t >= 0 && t <= endT
@@ -517,10 +571,10 @@ function dodgeGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, o: PitchOpt
     setCurl: noop,
     steer(d) {
       steerDir = Math.max(-1, Math.min(1, d))
-      if (d === 0) want = r.x
+      if (d === 0) want = null // let go: brake to a natural stop
     },
     nudge(dx) {
-      if (live()) want = Math.max(-RANGE, Math.min(RANGE, want + dx))
+      if (live()) want = Math.max(-RANGE, Math.min(RANGE, (want ?? r.x) + dx))
     },
     jump() {
       if (live()) jump(r, t)
@@ -548,14 +602,15 @@ function dodgeGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, o: PitchOpt
 
       // the player
       // the stick sets the speed: half pushed is half speed
-      if (steerDir) want = Math.max(-RANGE, Math.min(RANGE, r.x + steerDir * MOVE_SPEED * g))
-      if (live()) stepRunner(r, want, t, g)
+      if (steerDir) want = Math.sign(steerDir) * RANGE // run that way, at the speed the stick is pushed
+      if (live()) stepRunner(r, want, t, g, steerDir ? Math.abs(steerDir) : 1)
       else r.vx = 0
       const h = heightAt(r, t)
       const down = t < r.downUntil
       me.root.position.set(r.x, h, RUNNER_Z)
       me.root.rotation.x = 0
-      const moving = Math.abs(r.vx) > 0.3
+      const gt = gait(r.vx)
+      phase = advance(phase, r.vx, g)
       if (t > endT - 0.4) {
         const good = outcomeIndex(drillResult('dribble', results)) === 0
         if (good) {
@@ -570,16 +625,27 @@ function dodgeGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, o: PitchOpt
         me.at('Hit_Chest', k * 0.6)
         me.root.rotation.x = -Math.sin(k * Math.PI) * 0.7 // knocked back, towards the camera, then up again
       } else if (h > 0) me.at('Jump_Loop', 0.3)
-      else if (moving) me.at('Jog_Fwd_Loop', t * 1.5)
-      else {
+      else if (gt.run > 0) {
+        // the stride follows the distance covered, so the planted foot stays put (src/pitch/gait.ts)
+        const jog = phase * me.duration('Jog_Fwd_Loop'), sprint = phase * me.duration('Sprint_Loop')
+        if (gt.sprint > 0) me.mix('Jog_Fwd_Loop', jog, 'Sprint_Loop', sprint, gt.sprint)
+        else if (gt.run < 1) me.mix('Idle_Loop', now, 'Jog_Fwd_Loop', jog, gt.run)
+        else me.at('Jog_Fwd_Loop', jog)
+      } else {
         me.at('Idle_Loop', now)
         me.overlay('upper_arm.R', 'z', -0.3)
         me.overlay('upper_arm.L', 'z', 0.3)
       }
-      // he keeps his eyes on the shooters and turns his hips the way he moves
-      const toYaw = Math.PI - Math.sign(r.vx) * 0.55 * Math.min(1, Math.abs(r.vx) / 4)
+      // he turns his body the way he runs (feet travel along his facing), and his chest and head back to the shooters
+      const toYaw = Math.PI - Math.sign(r.vx) * gt.turn
       yaw += (toYaw - yaw) * Math.min(1, dt * 12)
       me.root.rotation.y = yaw
+      if (!down && t <= endT - 0.4) {
+        const back = Math.PI - yaw
+        me.overlay('spine.003', 'y', Math.max(-0.45, Math.min(0.45, back * 0.3)))
+        me.overlay('neck', 'y', Math.max(-0.5, Math.min(0.5, back * 0.3)))
+        me.overlay('head', 'y', Math.max(-0.6, Math.min(0.6, back * 0.35)))
+      }
 
       // the shooters wind up (glowing), strike, and follow through
       shooters.forEach(({ a, glow }, s) => {
@@ -659,9 +725,11 @@ function dodgeGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, o: PitchOpt
       // the camera follows him along the line; a hit shakes it
       shake = Math.max(0, shake - dt)
       const sh = shake > 0 ? (Math.random() - 0.5) * 0.14 * (shake / 0.35) : 0
-      camX += (r.x * 0.55 - camX) * Math.min(1, dt * 6)
+      // a narrow (portrait) screen follows the player further, or he runs off its edge
+      const narrow = cam.aspect < 0.8
+      camX += (r.x * (narrow ? 0.9 : 0.55) - camX) * Math.min(1, dt * FEEL.cameraFollow)
       cam.position.set(camX + sh, 2.3 + sh * 0.5, RUNNER_Z + 3.2)
-      cam.lookAt(camX * 0.5, 0.35, -1.2)
+      cam.lookAt(camX * (narrow ? 0.85 : 0.5), 0.35, -1.2)
     },
   }
 }

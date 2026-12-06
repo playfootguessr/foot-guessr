@@ -1,5 +1,6 @@
 import { createRng, hashSeed } from './rng'
 import type { Meters } from './season'
+import FEEL from '../data/pitch-feel.json'
 
 /**
  * Pitch: the playable 3D drills (penalties, free kicks, dodging shots). Every rule lives here as a pure function;
@@ -134,7 +135,12 @@ export const SHOOTERS: Spot[] = [-2.2, -1.1, 0, 1.1, 2.2].map((x) => ({ x, z: -2
 /** Your line, and how far along it you can move either way. */
 export const RUNNER_Z = 2.4
 export const RANGE = 1.9
-export const MOVE_SPEED = 5
+/** Feel numbers (top speed, acceleration, stopping, air control, jump buffer, stick dead zone, camera follow) live in src/data/pitch-feel.json, so they can be tuned without code. */
+export { FEEL }
+export const MOVE_SPEED = FEEL.moveSpeed
+/** Units per second squared: from standstill to top speed in `accelTime`, from top speed to a stop in `stopTime`. */
+export const ACCEL = FEEL.moveSpeed / FEEL.accelTime
+export const DECEL = FEEL.moveSpeed / FEEL.stopTime
 export const BALLS = 28
 /** A miss by less than this (beyond the hit zone) is a close call, worth more than a safe dodge. */
 export const CLOSE = 0.3
@@ -220,23 +226,70 @@ export function incomingAt(b: Incoming, target: number, u: number): [number, num
 }
 
 /** You, on your line: position, speed, last jump and when you are back up after a hit. */
-export type Runner = { x: number; vx: number; jumpAt: number; downUntil: number }
-export const newRunner = (): Runner => ({ x: 0, vx: 0, jumpAt: -9, downUntil: -9 })
+/** A jump pressed this long before it is allowed (still landing, resting or getting up) is kept and happens as soon as it can. */
+export const JUMP_BUFFER = FEEL.jumpBuffer
+export type Runner = { x: number; vx: number; jumpAt: number; downUntil: number; /** when a jump was pressed too early, else -9 */ queued: number }
+export const newRunner = (): Runner => ({ x: 0, vx: 0, jumpAt: -9, downUntil: -9, queued: -9 })
+const canJump = (r: Runner, t: number) => t >= r.downUntil && t - r.jumpAt >= JUMP.time + JUMP.rest
 export const heightAt = (r: Runner, t: number) => {
   const k = (t - r.jumpAt) / JUMP.time
   return k >= 0 && k <= 1 ? JUMP.h * 4 * k * (1 - k) : 0
 }
-/** Move toward `want` at running speed (slower in the air, not at all while down). */
-export function stepRunner(r: Runner, want: number, t: number, dt: number) {
-  const max = t < r.downUntil ? 0 : MOVE_SPEED * dt * (heightAt(r, t) > 0 ? 0.6 : 1)
-  const d = clamp(clamp(want, -RANGE, RANGE) - r.x, -max, max)
-  r.x += d
-  r.vx = dt > 0 ? d / dt : 0
+/**
+ * Move toward `want`, speeding up and slowing down like a person: `ACCEL` to reach speed, `DECEL` to brake, braking early
+ * enough to stop on `want` instead of overshooting it. `cap` (0..1) limits the top speed (a half-pushed stick); slower in the air,
+ * not at all while down.
+ */
+export function stepRunner(r: Runner, want: number | null, t: number, dt: number, cap = 1) {
+  if (r.queued > -9) {
+    if (t - r.queued > JUMP_BUFFER) r.queued = -9
+    else if (canJump(r, t)) {
+      r.jumpAt = t
+      r.queued = -9
+    }
+  }
+  if (t < r.downUntil || dt <= 0) {
+    r.vx = 0
+    return
+  }
+  if (want === null) {
+    // let go: brake to a stop wherever that is
+    r.vx -= clamp(r.vx, -DECEL * dt, DECEL * dt)
+    r.x = clamp(r.x + r.vx * dt, -RANGE, RANGE)
+    if (Math.abs(r.x) >= RANGE) r.vx = 0
+    return
+  }
+  const to = clamp(want, -RANGE, RANGE)
+  const gap = to - r.x
+  const top = MOVE_SPEED * clamp(cap, 0, 1) * (heightAt(r, t) > 0 ? FEEL.airControl : 1)
+  // brake early enough to stop on the target (looking one frame ahead, so it never arrives fast and snaps)
+  const ahead = Math.max(0, Math.abs(gap) - Math.abs(r.vx) * dt)
+  const target = Math.abs(gap) < 1e-4 ? 0 : Math.sign(gap) * Math.min(top, Math.sqrt(2 * DECEL * ahead))
+  const speedingUp = Math.abs(target) > Math.abs(r.vx) && (r.vx === 0 || Math.sign(target) === Math.sign(r.vx))
+  const rate = (speedingUp ? ACCEL : DECEL) * dt
+  r.vx += clamp(target - r.vx, -rate, rate)
+  let x = r.x + r.vx * dt
+  // arrive exactly rather than jitter round the target
+  if (gap !== 0 && Math.sign(to - x) !== Math.sign(gap)) {
+    x = to
+    r.vx = 0
+  }
+  if (Math.abs(x) >= RANGE) {
+    x = clamp(x, -RANGE, RANGE)
+    r.vx = 0
+  }
+  r.x = x
 }
+/** Where you come to rest if you let go now (stepRunner with want = null). */
+export const stopPoint = (r: Runner) => clamp(r.x + (Math.sign(r.vx) * r.vx * r.vx) / (2 * DECEL), -RANGE, RANGE)
 /** Jump, if you are on your feet and rested. Returns whether you left the ground. */
 export function jump(r: Runner, t: number) {
-  if (t < r.downUntil || t - r.jumpAt < JUMP.time + JUMP.rest) return false
+  if (!canJump(r, t)) {
+    r.queued = t // too early: kept for JUMP_BUFFER seconds
+    return false
+  }
   r.jumpAt = t
+  r.queued = -9
   return true
 }
 export type DodgeResult = 'close' | 'dodged' | 'jumped' | 'hit'
@@ -251,6 +304,7 @@ export function judgeBall(b: Incoming, target: number, r: Runner, t: number): Do
 /** A hit knocks you down for `STAGGER` seconds. */
 export function knockDown(r: Runner, t: number) {
   r.downUntil = t + STAGGER
+  r.queued = -9
   r.vx = 0
 }
 
