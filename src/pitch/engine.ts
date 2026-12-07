@@ -25,7 +25,7 @@ export type PitchHandle = { shoot: () => void; setCurl: (c: number) => void; /**
 
 const HOME: Kit = { shirt: 0xd9473f, shorts: 0xf4f4f4, socks: 0xd9473f, trim: 0xffffff }
 const AWAY: Kit = { shirt: 0x2f6df0, shorts: 0x1b2a6b, socks: 0x2f6df0, trim: 0xffffff }
-const KEEPER: Kit = { shirt: 0x39c26a, shorts: 0x15171f, socks: 0x15171f, trim: 0x15171f }
+const KEEPER: Kit = { shirt: 0x39c26a, shorts: 0x15171f, socks: 0x15171f, trim: 0x15171f, role: 'keeper', gloves: 0xf3f5f7 }
 const CROWD = [0xdfe3f0, 0xd9473f, 0x2f6df0, 0xf2d230]
 
 const armsUp = (a: Actor, k: number) => {
@@ -33,35 +33,29 @@ const armsUp = (a: Actor, k: number) => {
   a.overlay('upper_arm.L', 'x', -2.9 * k)
 }
 /**
- * Keeper arms, measured in staging-shots/keeper-lab (clearance on the skinned mesh, never under 5 cm to the body, head or
- * the other hand). Values per arm: upper arm x (forward), z (out to the side), forearm x (elbow bend), y (palm toward the shooter).
- * Ready sits on Idle_Loop; jump and dive on Jump_Loop, which already holds the arms unevenly, so the right arm lifts a little more.
+ * Which keeper clip answers a shot (src/character/clips.ts): a dive to the side the ball goes (his left is +x, he faces
+ * the shooter), higher or lower; straight at him, a jump, a smother or a catch.
  */
-const KEEPER_ARMS = {
-  ready: { R: [-0.8, 0.7, 1.0, 0.9], L: [-0.8, 0.7, 1.0, 0.9] }, // gloves shown to the shooter
-  jump: { R: [-0.4, 2.0, 0.2, 0.9], L: [-0.4, 1.6, 0.2, 0.9] }, // hands up in a V, clear of the head
-  dive: { R: [-0.9, 2.6, 0.1, 0.9], L: [-0.9, 2.2, 0.1, 0.9] }, // both arms reach past the head toward the ball
+function keeperClip(planX: number, planY: number) {
+  const side = Math.abs(planX) < 0.35 ? 0 : planX > 0 ? 'L' : 'R'
+  if (side === 0) return planY > 0.95 ? 'GK_High' : planY < 0.4 ? 'GK_Low' : 'GK_Catch'
+  return planY > 0.6 ? `GK_DiveHigh_${side}` : `GK_Dive_${side}`
 }
-function keeperArms(a: Actor, pose: keyof typeof KEEPER_ARMS) {
-  for (const side of ['R', 'L'] as const) {
-    const [ux, uz, fx, fy] = KEEPER_ARMS[pose][side]
-    const m = side === 'R' ? -1 : 1 // z and forearm y are mirrored between the arms
-    a.overlay(`upper_arm.${side}`, 'x', ux)
-    a.overlay(`upper_arm.${side}`, 'z', m * uz)
-    a.overlay(`forearm.${side}`, 'x', fx)
-    a.overlay(`forearm.${side}`, 'y', -m * fy)
-  }
-}
-/** A wall player protecting himself: both hands cupped in front of the groin (measured in staging-shots/hand-lab). */
-function wallArms(a: Actor) {
-  a.overlay('upper_arm.R', 'z', 0.7)
-  a.overlay('upper_arm.L', 'z', -0.7)
-  a.overlay('upper_arm.R', 'x', -0.15)
-  a.overlay('upper_arm.L', 'x', -0.15)
-  a.overlay('forearm.R', 'x', 0.4)
-  a.overlay('forearm.L', 'x', 0.4)
-  a.overlay('forearm.R', 'y', 0.5)
-  a.overlay('forearm.L', 'y', -0.5)
+/** When each keeper clip is fully stretched (s), the moment his gloves should meet the ball. */
+const KEEPER_AT: Record<string, number> = { GK_High: 0.48, GK_Low: 0.3, GK_Catch: 0.27 }
+const keeperAt = (clip: string) => KEEPER_AT[clip] ?? 0.47
+/**
+ * Where the gloves are at that moment, relative to his feet, measured on the real figure once: the keeper is then placed so
+ * his gloves meet a saved ball and miss a goal, never pass through it. `low` is how far he may sink before his body touches the grass.
+ */
+function measureReach(clip: string) {
+  const a = actor({ ...KEEPER, role: 'keeper' })
+  a.at(clip, keeperAt(clip))
+  a.root.updateMatrixWorld(true)
+  const l = a.bone('hand.L').localToWorld(new THREE.Vector3(0, -0.07, 0)), r = a.bone('hand.R').localToWorld(new THREE.Vector3(0, -0.07, 0))
+  const box = new THREE.Box3()
+  a.root.traverse((o) => o.userData.body && box.expandByObject(o))
+  return { x: (l.x + r.x) / 2, y: (l.y + r.y) / 2, z: (l.z + r.z) / 2, low: -box.min.y }
 }
 /** Right-foot kick on top of a standing clip; k in 0..1, contact near 0.55. The arms counterbalance: the left one swings out and forward. */
 function kickPose(a: Actor, k: number) {
@@ -79,7 +73,7 @@ const HAIRS = [0x2a1c14, 0x0f0d0c, 0x6b4423, 0xc8a165]
 /** A season figure with real materials, shadows and a face. */
 function person(k: Kit): Actor {
   const a = actor(k)
-  dressUp(a, k.skin ?? 0xf1c9a5, k.hair ?? 0x2a1c14)
+  dressUp(a)
   return a
 }
 const randomRng = () => createRng((Math.random() * 2 ** 32) >>> 0)
@@ -230,12 +224,17 @@ function kickGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, canvas: HTML
   const net = goal(scene, 0, GOAL.z)
   shadowLight(scene, new THREE.Vector3(0, 0, -0.5))
   const keeper = person({ ...KEEPER, skin: SKINS[1] })
-  keeper.hands('open') // gloves ready, fingers spread toward the ball
+  keeper.hands('open') // gloves open toward the ball
+  const reach = new Map<string, ReturnType<typeof measureReach>>()
+  const reachOf = (c: string) => reach.get(c) ?? reach.set(c, measureReach(c)).get(c)!
+  let kClip = 'GK_Ready'
+  let kFrom = 0
+  let caught = false
   scene.add(keeper.root)
   const me = person(o.kit ?? HOME)
   me.root.rotation.y = Math.PI
   scene.add(me.root)
-  const wall: Actor[] = o.drill === 'freekick' ? [0, 1, 2, 3].map((i) => person({ ...AWAY, skin: SKINS[i % SKINS.length], hair: HAIRS[i % HAIRS.length] })) : []
+  const wall: Actor[] = o.drill === 'freekick' ? [0, 1, 2, 3].map((i) => person({ ...AWAY, role: 'defender', skin: SKINS[i % SKINS.length], hair: HAIRS[i % HAIRS.length] })) : []
   wall.forEach((w) => w.hands('cupped'))
   wall.forEach((w) => scene.add(w.root))
   const bl = realBall(0.1)
@@ -323,6 +322,9 @@ function kickGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, canvas: HTML
     if (phase !== 'aim') return
     power = powerAt(performance.now() / 1000 - powerT0)
     shot = resolveShot({ drill: o.drill as 'penalty' | 'freekick', from, aim: { ...aim }, power, curl }, o.skill, randomRng())
+    kClip = keeperClip(shot.keeper.x, shot.keeper.y)
+    kFrom = keeper.root.position.x
+    caught = shot.result === 'saved' && kClip === 'GK_Catch'
     phase = 'runup'
     clock = 0
     ring.visible = false
@@ -356,38 +358,39 @@ function kickGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, canvas: HTML
       })
       if (phase === 'aim') o.onPower?.(powerAt(now - powerT0))
 
-      // the keeper bounces on his line, then dives
+      // the keeper bounces on his line, then dives: the clip is timed so he is fully stretched as the ball arrives
       const plan = shot?.keeper
-      const flightK = phase === 'flight' ? clock : phase === 'after' ? 9 : -1
       if (phase === 'aim' || phase === 'runup' || !plan) {
-        keeper.at('Idle_Loop', now)
-        keeperArms(keeper, 'ready')
-        keeper.root.position.x = Math.sin(now * 2.2) * 0.12
-        keeper.root.rotation.z = 0
-        keeper.root.position.y = 0
+        keeper.at('GK_Ready', now)
+        keeper.root.position.set(Math.sin(now * 2.2) * 0.12, 0, GOAL.z + 0.3)
       } else {
-        const e = seg(flightK, 0.02, Math.min(0.55, shot!.time * 0.9))
-        keeper.at('Jump_Loop', 0.3)
-        const side = Math.sign(plan.x)
-        keeperArms(keeper, side === 0 ? 'jump' : 'dive')
-        let kx = plan.x * 0.72
-        if (shot!.result === 'saved') kx = shot!.to.x - side * (plan.y > 0.6 ? 0.84 : 0.97) // his feet, so his gloves meet the ball (reach measured in staging-shots/keeper-lab with the dive arms)
-        else if (shot!.result === 'goal' && Math.abs(kx - shot!.to.x) < 0.45) kx = shot!.to.x + Math.sign(kx - shot!.to.x || 1) * 0.45 // the ball goes past him, not through him
-        keeper.root.position.x = lerp(keeper.root.position.x, kx, Math.min(1, dt * 14 * (e + 0.2)))
-        keeper.root.rotation.z = -side * e * (plan.y > 0.6 ? 1.0 : 1.35)
-        keeper.root.position.y = side === 0 ? Math.sin(e * Math.PI) * 0.25 : Math.sin(Math.min(e, 0.7) / 0.7 * Math.PI * 0.5) * (plan.y > 0.6 ? 0.42 : 0.12)
+        const fly = phase === 'flight' ? clock : shot!.time + afterT
+        const hit = keeperAt(kClip)
+        const ct = fly < shot!.time ? (fly / shot!.time) * hit : hit + (fly - shot!.time)
+        const side = kClip.endsWith('_L') ? 'L' : kClip.endsWith('_R') ? 'R' : ''
+        if (side && phase === 'after' && afterT > 1.0) keeper.at(`GK_Recover_${side}`, afterT - 1.0)
+        else keeper.at(kClip, ct)
+        // where his feet go so that his gloves meet a saved ball, and miss a goal
+        const rc = reachOf(kClip)
+        let gx = shot!.to.x
+        const gy = shot!.to.y
+        if (shot!.result !== 'saved') gx = plan.x * 0.9 + (Math.abs(plan.x * 0.9 - shot!.to.x) < 0.4 ? Math.sign(plan.x * 0.9 - shot!.to.x || 1) * 0.4 : 0)
+        const tx = Math.max(-GOAL.halfW, Math.min(GOAL.halfW, gx - rc.x))
+        const ty = Math.max(-rc.low + 0.01, Math.min(0.55, gy - rc.y))
+        const k = seg(ct, 0.08, hit)
+        const down = 1 - seg(ct, hit + 0.1, hit + 0.35) // back onto the grass after the stretch: the landing pose is measured from his feet
+        keeper.root.position.set(lerp(kFrom, tx, k), ty * k * down, GOAL.z + 0.3)
       }
 
       // the wall jumps when the ball is struck
       wall.forEach((w, i) => {
         if (phase === 'flight' || (phase === 'runup' && clock > launch - 0.1)) {
-          w.at('Jump_Loop', 0.35 + i * 0.02)
-          wallArms(w)
+          const hop = clamp01((phase === 'flight' ? clock + 0.1 : clock - launch + 0.1) / 0.6)
+          w.at('Wall_Jump', hop * 0.6 + i * 0.01)
           w.root.position.y = Math.sin(clamp01((phase === 'flight' ? clock + 0.1 : clock - launch + 0.1) / 0.6) * Math.PI) * 0.05 // a small hop: the rules in pitch.ts count the wall at its standing height, so a ball over it must not pass through a head
         } else {
-          w.at('Idle_Loop', now + i * 0.7)
+          w.at('Wall_Idle', now + i * 0.7)
           w.root.position.y = 0
-          wallArms(w)
         }
       })
 
@@ -424,7 +427,8 @@ function kickGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, canvas: HTML
       if (phase === 'flight' && shot) {
         // Nothing passes through anything: a blocked ball stops on the front of the wall, a saved one in the keeper's hands.
         const dist = from.z - GOAL.z
-        const end = shot.blockedAt !== undefined ? shot.blockedAt - 0.22 / dist : shot.result === 'saved' ? 1 - 0.42 / dist : 1
+        const gloves = keeper.root.position.z + reachOf(kClip).z + 0.1
+        const end = shot.blockedAt !== undefined ? shot.blockedAt - 0.22 / dist : shot.result === 'saved' ? 1 - Math.max(0.1, gloves - GOAL.z) / dist : 1
         const u = Math.min(end, clock / shot.time)
         const p = ballAt(from, shot.to, curl, o.drill, u)
         bl.position.set(p[0], p[1], p[2])
@@ -437,7 +441,7 @@ function kickGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, canvas: HTML
           const r = shot.result
           const sx = Math.sign(shot.to.x || 1)
           if (r === 'goal' || r === 'wide' || r === 'over') vel.set((p[0] - q[0]) * 30, (p[1] - q[1]) * 30, (p[2] - q[2]) * 30)
-          else if (r === 'saved') vel.set(sx * 2.2, 1.6, 2.4)
+          else if (r === 'saved') vel.set(caught ? 0 : sx * 2.2, caught ? 0 : 1.6, caught ? 0 : 2.4)
           else if (r === 'wall') vel.set((Math.random() - 0.5) * 2, 1.8, 3)
           else vel.set(-sx * 1.2, r === 'bar' ? 1.8 : 0.6, 3.2)
           if (r === 'goal') excite = 1.2
@@ -492,6 +496,13 @@ function kickGame(scene: THREE.Scene, cam: THREE.PerspectiveCamera, canvas: HTML
           vel.z *= 0.8
         }
         bl.rotation.x -= dt * vel.length() * 4
+        if (caught) {
+          // held in both gloves, against his chest
+          keeper.root.updateMatrixWorld(true)
+          const l = keeper.bone('hand.L').localToWorld(new THREE.Vector3(0, -0.07, 0)), rr = keeper.bone('hand.R').localToWorld(new THREE.Vector3(0, -0.07, 0))
+          bl.position.copy(l.add(rr).multiplyScalar(0.5)).add(new THREE.Vector3(0, 0, 0.08))
+          vel.set(0, 0, 0)
+        }
         if (afterT > 2.1) {
           n++
           if (n >= KICKS) {

@@ -1,10 +1,15 @@
+import { CLIPS, footSpeed } from '../character/clips'
+
 /**
  * How the dodger's legs follow his real speed, so his planted foot does not slide.
- * Measured on the figure (staging-shots/stance.mjs): at normal playback the jog and sprint clips move the planted foot
- * back at about 3.3 and 3.4 figure heights per second; one jog cycle is 0.93 s, one sprint cycle 0.67 s.
+ * The run cycles are key poses (src/character/clips.ts); how fast the planted foot moves back at normal playback is measured
+ * from them with forward kinematics, so these numbers always match the clips.
  * The body turns toward where he runs (feet travel along his facing), and his head and chest turn back to the shooters.
  */
-export const CLIP = { jog: { dur: 0.93, speed: 3.3 }, sprint: { dur: 0.67, speed: 3.4 } }
+export const CLIP = {
+  jog: { dur: CLIPS.Jog_Fwd_Loop.dur, speed: footSpeed('Jog_Fwd_Loop') },
+  sprint: { dur: CLIPS.Sprint_Loop.dur, speed: footSpeed('Sprint_Loop') },
+}
 /** Below this speed he stands; jogging is fully in at JOG_FULL; sprinting blends in between SPRINT_FROM and SPRINT_FULL (heights/s). */
 export const STAND = 0.1, JOG_FULL = 0.4, SPRINT_FROM = 3, SPRINT_FULL = 4.5
 /** How far the body turns toward the run at full turn (rad); full turn from TURN_FULL heights/s. */

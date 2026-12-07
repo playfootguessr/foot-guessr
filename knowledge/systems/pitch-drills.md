@@ -39,7 +39,7 @@ Branch `career-pitch` (dodging since `dodge-drill`). Three playable drills built
 ## Scene: `src/pitch/`
 
 * `engine.ts`: `createPitch(el, opts)` builds the renderer, the stadium and the actors, reads input (drag, swipe, buttons, arrow keys and space; held arrow keys steer the dodger) and animates what pitch.ts decided. Events go back to React (`aim`, `shot`, `count`, `duel`, `done`).
-* `realism.ts`: standard (PBR) materials with a room environment, a shadow-casting floodlight, a grass shader (patch and blade noise, scrolled with the dribble pitch), a 32-panel ball, faces on the figures (eyes, irises, brows, nose, ears, lips) fixed to the head bone by world placement (`FACE`), and bloom.
+* `realism.ts`: standard (PBR) materials with a room environment, a shadow-casting floodlight, a grass shader (patch and blade noise, scrolled with the dribble pitch), a faceted low-poly ball, real shadows on the figures (`dressUp`), and bloom. The figures come from the [Character system](character.md).
 * `PitchGame.tsx`: the full-screen overlay (rendered through a portal, because a transformed parent traps a fixed element), power bar, curl slider, Shoot, the dodging controls, hit vignette, streak and result card. Lazy-loaded from `Career.tsx`.
 * Controls by device: touch screens (`pointer: coarse`) get the stick and Jump button, computers a keyboard hint (arrows, up or Space) and keyboard instructions; it switches by itself when the player uses the other input.
 * Full screen: `src/lib/fullscreen.ts` asks once on the first tap or key press anywhere in the app (browsers refuse without a gesture; if the player leaves with Esc it does not ask again). iPhone Safari has no full screen for pages, so `public/manifest.webmanifest` (`display: fullscreen`) makes the home-screen install open without browser bars.
@@ -59,14 +59,14 @@ Branch `career-pitch` (dodging since `dodge-drill`). Three playable drills built
 
 ## Poses
 
-* Dodger gait (`src/pitch/gait.ts`, pure, tested): the stride phase advances by distance covered, not by the clock (the jog and sprint clips move the planted foot at about 3.3 and 3.4 figure heights per second, measured by `staging-shots/stance.mjs`); idle, jog and sprint blend by speed; the body turns side-on toward the run (full turn from 0.5 heights/s) and the chest, neck and head turn back to the shooters (within the neck and spine limits). Foot slip went from 0.85 of speed to 0 above 0.5 heights/s; a short creep below that still slides a few centimetres.
+* Dodger gait (`src/pitch/gait.ts`, pure, tested): the stride phase advances by distance covered, not by the clock (the planted-foot speed of the jog and sprint clips is measured by `footSpeed()` in `src/character/clips.ts`); idle, jog and sprint blend by speed; the body turns side-on toward the run (full turn from 0.5 heights/s) and the chest, neck and head turn back to the shooters (within the neck and spine limits). Foot slip went from 0.85 of speed to 0 above 0.5 heights/s; a short creep below that still slides a few centimetres.
 
 * Keeper: open hands (`hands('open')`), arms forward while waiting.
-* Wall: hands cupped in front of the groin (`wallArms`), standing and jumping. The old `upper_arm x +0.4` pushed the arms behind the back.
+* Wall: `Wall_Idle` and `Wall_Jump` clips, hands cupped in front of the groin.
 * Kicker: `kickPose` swings the left arm out and forward and the right arm back, against the kicking leg.
 
 ## Rules that stop recurring bugs
 
 * Nothing passes through anything: a blocked ball stops on the front of the wall, a saved one in the keeper's hands, a scored one clear of his body; the net holds a goal (back, sides, roof); boards and stand stop a miss; a miss cannot drop into the goal; the wall only hops 0.05 because the rules count it at standing height; a ball that hits the dodger stops on his body and bounces off; a dodged one passes clear of him (the hit zone is wider than his body); shooters only ever have one ball at their feet.
 * Performance: on slow frames the engine drops bloom, then shadows, then resolution. Only one 3D view renders at a time: the scenario's scene card is unmounted while a drill is open, and scene cards stop drawing when scrolled out of view.
-* Keeper arms (`KEEPER_ARMS` in `engine.ts`): a ready stance with the gloves shown to the shooter, hands up in a V for a jump in the middle, both arms reaching past the head on a dive. Each pose was measured on the skinned mesh in the git-ignored `staging-shots/keeper-lab` (forearms and hands at least 5 cm from the body, head and the other hand). On a save the keeper's feet are placed so his gloves, not his body, meet the ball.
+* Keeper (`keeperClip` in `engine.ts`): `GK_Ready` while waiting, then a dive (low or high, left or right) for a wide ball, `GK_High` / `GK_Low` / `GK_Catch` for a central one. The clip is timed so he is fully stretched as the ball arrives, then `GK_Recover_*` after a second. `measureReach` reads the glove midpoint from the posed figure, so on a save his gloves, not his body, meet the ball; a central catch holds the ball between the gloves. Gloves stay clear of the head in every keeper clip (tested in `clips.test.ts`).

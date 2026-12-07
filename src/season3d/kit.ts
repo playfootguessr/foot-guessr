@@ -54,12 +54,6 @@ export const box = (w: number, h: number, d: number, m: THREE.Material) => new T
 export const cyl = (rt: number, rb: number, h: number, m: THREE.Material, seg_ = 12) => new THREE.Mesh(geo(`c${rt},${rb},${h},${seg_}`, () => new THREE.CylinderGeometry(rt, rb, h, seg_)), m)
 export const sph = (r: number, m: THREE.Material, w = 12, h = 9) => new THREE.Mesh(geo(`s${r},${w},${h}`, () => new THREE.SphereGeometry(r, w, h)), m)
 export const plane = (w: number, h: number, m: THREE.Material) => new THREE.Mesh(geo(`p${w},${h}`, () => new THREE.PlaneGeometry(w, h)), m)
-/** A capsule whose top end sits at the origin and hangs down (used for limbs). */
-function limb(r: number, len: number, m: THREE.Material) {
-  const g = geo(`l${r},${len}`, () => new THREE.CapsuleGeometry(r, len, 3, 8).translate(0, -(len / 2 + r), 0))
-  return new THREE.Mesh(g, m)
-}
-
 export function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D, w: number, h: number) => void) {
   const c = document.createElement('canvas')
   c.width = w
@@ -183,16 +177,6 @@ export function tacticsBoard(parent: THREE.Object3D, w = 2.4, color = '#cfe3ff')
   parent.add(m)
   return m
 }
-/** The captain's armband on the left upper arm. */
-export function armbandOn(r: Rig) {
-  const band = add(r.shL, new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.016, 6, 16), new THREE.MeshBasicMaterial({ color: 0xffd400 })), 0, -0.07, 0)
-  band.rotation.x = Math.PI / 2
-  const glow = glowSprite(0xffd400, 0.4, 0.6)
-  r.shL.add(glow)
-  glow.position.set(-0.02, -0.07, 0)
-  return { band, glow }
-}
-
 // ---------- stage, lights, fog ----------
 export function stage(scene: THREE.Scene, o: { clouds?: boolean; sky: number; fog?: [number, number]; ground?: number; key?: number; keyI?: number; rim?: number; rimI?: number; fill?: number }) {
   scene.background = o.clouds ? skyTexture(o.sky) : new THREE.Color(o.sky)
@@ -217,17 +201,13 @@ export function turfTexture(withBox: boolean) {
         g.fillStyle = i % 2 ? '#2a8a3f' : '#2f9847'
         g.fillRect(0, (i * h) / 12, w, h / 12 + 1)
       }
-      for (let i = 0; i < 700; i++) {
-        g.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,.035)' : 'rgba(0,30,0,.05)'
-        g.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 3, 2)
-      }
-      for (let i = 0; i < 70; i++) {
-        g.fillStyle = i % 2 ? 'rgba(255,255,255,.035)' : 'rgba(0,40,0,.08)'
+      // a few broad, soft patches so the stripes are not perfectly flat (stylised, no blade speckle)
+      let q = 5
+      const rnd = () => ((q = (q * 16807) % 2147483647) / 2147483647)
+      for (let i = 0; i < 18; i++) {
+        g.fillStyle = i % 2 ? 'rgba(255,255,255,.025)' : 'rgba(0,40,0,.045)'
         g.beginPath()
-        const x0 = Math.random() * w, y0 = Math.random() * h
-        g.moveTo(x0, y0)
-        g.lineTo(x0 + 40 + Math.random() * 90, y0 + Math.random() * 50 - 20)
-        g.lineTo(x0 + Math.random() * 60 - 20, y0 + 40 + Math.random() * 70)
+        g.ellipse(rnd() * w, rnd() * h, 60 + rnd() * 90, 30 + rnd() * 50, rnd() * 3, 0, 7)
         g.fill()
       }
       g.strokeStyle = 'rgba(255,255,255,.92)'
@@ -321,143 +301,40 @@ export function goal(parent: THREE.Object3D, x: number, z: number) {
 }
 
 // ---------- characters ----------
-export type Kit = { shirt: number; shorts: number; socks: number; trim?: number; hoops?: boolean; num?: number; skin?: number; hair?: number; boots?: number }
-export type Rig = {
-  root: THREE.Group; hips: THREE.Group; torso: THREE.Group; head: THREE.Group
-  shL: THREE.Group; shR: THREE.Group; elL: THREE.Group; elR: THREE.Group
-  hpL: THREE.Group; hpR: THREE.Group; knL: THREE.Group; knR: THREE.Group
-}
-const kitTex = (shirt: number, trim: number, hoops: boolean) =>
-  cached(`kit${shirt}${trim}${hoops}`, () =>
-    canvasTex(64, 32, (g, w, h) => {
-      g.fillStyle = hex(shirt)
-      g.fillRect(0, 0, w, h)
-      g.fillStyle = hex(trim)
-      if (hoops) for (let x = 0; x < w; x += 16) g.fillRect(x, 0, 8, h)
-      else g.fillRect(0, h - 4, w, 4)
-    }),
-  )
-const numTex = (n: number, color: number) =>
-  cached(`num${n}${color}`, () =>
-    canvasTex(64, 64, (g) => {
-      g.fillStyle = hex(color)
-      g.font = 'bold 46px system-ui, sans-serif'
-      g.textAlign = 'center'
-      g.textBaseline = 'middle'
-      g.fillText(String(n), 32, 34)
-    }),
-  )
+export type Kit = { shirt: number; shorts: number; socks: number; trim?: number; hoops?: boolean; num?: number; skin?: number; hair?: number; boots?: number; role?: 'keeper' | 'defender' | 'midfielder' | 'striker'; gloves?: number }
 export const SKINS = [0xf1c9a5, 0xd9a47a, 0xa86f4a, 0x6f4730]
-export function player(k: Kit): Rig {
-  const skin = toon(k.skin ?? SKINS[0])
-  const shirt = toon(0xffffff, { map: kitTex(k.shirt, k.trim ?? 0xffffff, !!k.hoops) })
-  const sleeve = toon(k.shirt)
-  const shorts = toon(k.shorts)
-  const socks = toon(k.socks)
-  const boot = toon(k.boots ?? 0x161922)
-  const root = new THREE.Group()
-  const hips = add(root, new THREE.Group(), 0, 0.52)
-  add(hips, cyl(0.1, 0.105, 0.13, shorts, 10), 0, -0.01).scale.z = 0.7
-  const torso = add(hips, new THREE.Group(), 0, 0.04)
-  add(torso, cyl(0.118, 0.098, 0.31, shirt, 12), 0, 0.15).scale.z = 0.62
-  if (k.num !== undefined) {
-    const n = add(torso, plane(0.13, 0.13, new THREE.MeshBasicMaterial({ map: numTex(k.num, k.trim ?? 0xffffff), transparent: true, depthWrite: false })), 0, 0.17, -0.078)
-    n.rotation.y = Math.PI
-  }
-  add(torso, cyl(0.032, 0.035, 0.05, skin, 8), 0, 0.33)
-  const head = add(torso, new THREE.Group(), 0, 0.4)
-  add(head, sph(0.076, skin, 14, 10)).scale.set(0.95, 1.08, 1)
-  const hair = add(head, new THREE.Mesh(geo('hair', () => new THREE.SphereGeometry(0.082, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.52)), toon(k.hair ?? 0x2a1c14)), 0, 0.006, -0.006)
-  hair.rotation.x = -0.32
-  for (const s of [-1, 1]) add(head, sph(0.011, toon(0x14161c), 6, 5), s * 0.03, 0.012, 0.07)
-  const mkArm = (s: number) => {
-    const sh = add(torso, new THREE.Group(), s * 0.15, 0.285)
-    add(sh, limb(0.036, 0.11, sleeve))
-    const el = add(sh, new THREE.Group(), 0, -0.18)
-    add(el, limb(0.03, 0.1, skin))
-    add(el, sph(0.034, skin, 8, 6), 0, -0.175)
-    return [sh, el] as const
-  }
-  const [shL, elL] = mkArm(-1)
-  const [shR, elR] = mkArm(1)
-  const mkLeg = (s: number) => {
-    const hp = add(hips, new THREE.Group(), s * 0.062, -0.02)
-    add(hp, limb(0.05, 0.14, skin))
-    const kn = add(hp, new THREE.Group(), 0, -0.24)
-    add(kn, limb(0.042, 0.14, socks))
-    add(kn, box(0.08, 0.05, 0.17, boot), 0, -0.255, 0.04)
-    return [hp, kn] as const
-  }
-  const [hpL, knL] = mkLeg(-1)
-  const [hpR, knR] = mkLeg(1)
-  root.add(blob(0.55))
-  return { root, hips, torso, head, shL, shR, elL, elR, hpL, hpR, knL, knR }
-}
-/** Angles are "forward" in radians: a leg or arm swinging toward the way the figure faces (+z). */
-export function limbs(r: Rig, a: { hl?: number; hr?: number; kl?: number; kr?: number; sl?: number; sr?: number; el?: number; er?: number }) {
-  if (a.hl !== undefined) r.hpL.rotation.x = -a.hl
-  if (a.hr !== undefined) r.hpR.rotation.x = -a.hr
-  if (a.kl !== undefined) r.knL.rotation.x = a.kl
-  if (a.kr !== undefined) r.knR.rotation.x = a.kr
-  if (a.sl !== undefined) r.shL.rotation.x = -a.sl
-  if (a.sr !== undefined) r.shR.rotation.x = -a.sr
-  if (a.el !== undefined) r.elL.rotation.x = -a.el
-  if (a.er !== undefined) r.elR.rotation.x = -a.er
-}
-export function run(r: Rig, phase: number, amp = 1, lean = 0.18) {
-  const s = Math.sin(phase), c = Math.cos(phase)
-  limbs(r, {
-    hl: s * 0.85 * amp, hr: -s * 0.85 * amp,
-    kl: 0.15 + Math.max(0, -c) * 1.25 * amp, kr: 0.15 + Math.max(0, c) * 1.25 * amp,
-    sl: -s * 0.8 * amp, sr: s * 0.8 * amp, el: 1.1 * amp, er: 1.1 * amp,
-  })
-  r.torso.rotation.x = lean * amp
-  r.torso.rotation.y = s * 0.18 * amp
-  r.hips.position.y = 0.52 - Math.abs(s) * 0.03 * amp
-}
-export function stand(r: Rig, t = 0, breathe = 1) {
-  limbs(r, { hl: 0, hr: 0, kl: 0, kr: 0, sl: 0.05, sr: 0.05, el: 0.15, er: 0.15 })
-  r.torso.rotation.set(Math.sin(t * 1.6) * 0.012 * breathe, 0, 0)
-  r.hips.position.y = 0.52
-}
-/** Sitting with the hips at seat height; knees forward. */
-export function sit(r: Rig, seat: number) {
-  limbs(r, { hl: 1.5, hr: 1.5, kl: 1.5, kr: 1.5 })
-  r.root.position.y = seat - 0.52 + 0.02
-}
-export function cheer(r: Rig, t: number, power = 1) {
-  const j = Math.abs(Math.sin(t * 6))
-  limbs(r, { sl: 2.9, sr: 2.9, el: 0.3 + Math.sin(t * 12) * 0.2, er: 0.3 + Math.cos(t * 12) * 0.2, hl: 0.2 * j, hr: 0.2 * j, kl: 0.5 * j, kr: 0.5 * j })
-  r.shL.rotation.z = -0.35
-  r.shR.rotation.z = 0.35
-  r.root.position.y = j * 0.2 * power
-  r.torso.rotation.x = -0.08
-}
-export function resetArms(r: Rig) {
-  r.shL.rotation.z = r.shR.rotation.z = 0
-}
-/** Lies the whole body over, pivoting about the feet. k: 0 upright, 1 flat on the front (positive) or back (negative). */
-export function topple(r: Rig, k: number) {
-  r.root.rotation.x = k * 1.45
-  r.root.position.y = Math.abs(k) * 0.07
-}
 
-// ---------- ball ----------
 export function ball(r = 0.1) {
-  const g = geo('ball', () => {
-    const i = new THREE.IcosahedronGeometry(1, 1).toNonIndexed()
-    const n = i.attributes.position.count / 3
-    const col = new Float32Array(n * 9)
-    for (let f = 0; f < n; f++) {
-      const dark = f % 4 === 0 && Math.floor(f / 4) % 2 === 0 ? 0.12 : 1
-      for (let v = 0; v < 9; v++) col[f * 9 + v] = dark
-    }
-    i.setAttribute('color', new THREE.BufferAttribute(col, 3))
-    return i
-  })
-  const m = new THREE.Mesh(g, new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: gradient() }))
+  const m = new THREE.Mesh(geo('ball', () => facetedBall()), new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.55 }))
   m.scale.setScalar(r)
   return m
+}
+/**
+ * A low-poly football: a faceted sphere with the twelve black pentagons of the classic ball, one colour per face, so it
+ * reads clearly at any size and matches the faceted players.
+ */
+export function facetedBall() {
+  const g = new THREE.IcosahedronGeometry(1, 3).toNonIndexed()
+  const ico = new THREE.IcosahedronGeometry(1, 0)
+  const centres: THREE.Vector3[] = []
+  const p0 = ico.attributes.position
+  for (let i = 0; i < p0.count; i++) {
+    const v = new THREE.Vector3().fromBufferAttribute(p0, i).normalize()
+    if (!centres.some((c) => c.distanceTo(v) < 0.01)) centres.push(v)
+  }
+  ico.dispose()
+  const p = g.attributes.position
+  const col = new Float32Array(p.count * 3)
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3()
+  for (let f = 0; f < p.count; f += 3) {
+    a.fromBufferAttribute(p, f); b.fromBufferAttribute(p, f + 1); c.fromBufferAttribute(p, f + 2)
+    const mid = a.add(b).add(c).normalize()
+    const k = Math.max(...centres.map((q) => q.dot(mid))) > 0.93 ? 0.09 : 0.96 - (f % 9 === 0 ? 0.04 : 0)
+    for (let v = 0; v < 3; v++) col.set([k, k, k], (f + v) * 3)
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3))
+  g.deleteAttribute('uv')
+  return g
 }
 
 // ---------- crowd, stands, floodlights, ad boards ----------
@@ -498,8 +375,9 @@ export function stands(parent: THREE.Object3D, o: { x: number; z: number; w: num
   add(g, box(o.w + 0.4, 0.12, rows * 0.9 + 0.5, lambert(0x151a2a)), 0, rows * 0.5 + 1.5, -rows * 0.45)
   const per = Math.floor(o.w / 0.44)
   const n = per * rows
-  const bodies = new THREE.InstancedMesh(geo('cbody', () => new THREE.CapsuleGeometry(0.1, 0.2, 2, 6)), new THREE.MeshLambertMaterial({ emissive: 0x3a3a52 }), n)
-  const heads = new THREE.InstancedMesh(geo('chead', () => new THREE.SphereGeometry(0.08, 8, 6)), new THREE.MeshLambertMaterial({ emissive: 0x3a3028 }), n)
+  // the same faceted, matte low-poly look as the players: a tapered body and a rounded head
+  const bodies = new THREE.InstancedMesh(geo('cbody', () => new THREE.CylinderGeometry(0.1, 0.12, 0.38, 6)), new THREE.MeshLambertMaterial({ emissive: 0x3a3a52, flatShading: true }), n)
+  const heads = new THREE.InstancedMesh(geo('chead', () => new THREE.IcosahedronGeometry(0.085, 0)), new THREE.MeshLambertMaterial({ emissive: 0x3a3028, flatShading: true }), n)
   const rnd = rng(o.seed ?? 7)
   const ph: number[] = [], base: V3[] = []
   const col = new THREE.Color()
