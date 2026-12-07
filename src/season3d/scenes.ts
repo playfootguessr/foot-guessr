@@ -35,10 +35,10 @@ function kick(a: Actor, k: number) {
 }
 /** The captain's armband around the left upper arm. */
 function armbandOn(a: Actor) {
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.017, 6, 16), new THREE.MeshBasicMaterial({ color: 0xffd400 }))
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.014, 6, 14), new THREE.MeshBasicMaterial({ color: 0xffd400 }))
   band.rotation.x = Math.PI / 2
-  const { bone, unit } = attach(a, 'upper_arm.L', band)
-  band.position.y = bone.children[0] ? bone.children[0].position.length() * 0.5 : 0.2 * unit
+  attach(a, 'upper_arm.L', band)
+  band.position.y = -0.045 // round the sleeve (the arm hangs down from the shoulder joint)
   const glow = glowSprite(0xffd400, 0.4, 0.6)
   attach(a, 'upper_arm.L', glow)
   glow.position.y = band.position.y
@@ -89,11 +89,10 @@ const faceTo = (x: number, z: number, tx: number, tz: number) => Math.atan2(tx -
 /** A cap on the head (world-size shape, positioned in the head bone's own units). */
 function hatOn(a: Actor, color: number, brim = true) {
   const g = new THREE.Group()
-  add(g, cyl(0.082, 0.086, 0.05, toon(color), 12), 0, 0.02)
-  if (brim) add(g, box(0.12, 0.012, 0.07, toon(color)), 0, 0, -0.08)
-  const { bone, unit } = attach(a, 'head', g)
-  const len = bone.children[0] ? bone.children[0].position.length() : 0.13 * unit
-  g.position.set(0, len * 0.88, 0)
+  add(g, cyl(0.094, 0.1, 0.06, toon(color), 8), 0, 0.03)
+  if (brim) add(g, box(0.14, 0.014, 0.08, toon(color)), 0, 0, 0.1) // the peak, over the face (+z)
+  attach(a, 'head', g)
+  g.position.set(0, 0.13, -0.004) // sits on the crown of the low-poly head
   return g
 }
 /** An indoor room: floor plus back and left walls, with the back wall at z = -2.6. */
@@ -383,8 +382,8 @@ export const SCENES: Record<string, Builder> = {
     const flag2 = add(flag, plane(0.17, 0.26, new THREE.MeshBasicMaterial({ color: 0xd9262c, side: THREE.DoubleSide })), 0.085, 0, 0.002)
     void flag2
     const fa = attach(ar, 'hand.R', flag)
-    flag.position.set(0.17 * fa.unit, 0.1 * fa.unit, 0)
-    flag.rotation.z = -Math.PI / 2
+    flag.position.set(0, -0.06 * fa.unit, 0.17 * fa.unit) // the hand's frame is the body's: fingers toward -y, front +z
+    flag.rotation.y = Math.PI / 2
     const fBase = (flag.geometry.attributes.position as THREE.BufferAttribute).array.slice()
     const bl = ball(0.1)
     scene.add(bl)
@@ -552,15 +551,15 @@ export const SCENES: Record<string, Builder> = {
     scene.add(pl.root)
     // a bandage and an ice pack around the ankle
     pl.at('Sitting_Idle_Loop', 0)
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.12, 10), toon(0xf4f4ff))
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.05, 0.12, 8), toon(0xf4f4ff))
     const ba = attach(pl, 'shin.R', band)
     const shinLen = pl.bone('foot.R').position.length()
-    band.position.y = shinLen * 0.8
+    band.position.y = -shinLen * 0.8
     const ice = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.1), toon(0x6ab8ff))
     attach(pl, 'shin.R', ice)
-    ice.position.set(0.06 * ba.unit, shinLen * 0.8, 0)
+    ice.position.set(0.06 * ba.unit, -shinLen * 0.8, 0)
     const doc = actor({ shirt: 0xffffff, shorts: 0x2a6a78, socks: 0x2a6a78, skin: SKINS[3], hair: 0x111111 })
-    doc.root.position.set(-0.07, 0, 0.54) // Fixing_Kneeling: hands about 0.2 in front of the root at y 0.2, so they reach the ankle across the bed edge (z 0.28)
+    doc.root.position.set(0.24, 0, 0.56) // Fixing_Kneeling: hands about 0.2 in front of the root at y 0.2, so they reach the ankle across the bed edge (z 0.28)
     doc.root.rotation.y = Math.PI
     scene.add(doc.root)
     const ring = add(scene, new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.03, 6, 32), glowMat(0xff5a5a)), -0.12, 0.32, 0.18)
@@ -584,7 +583,7 @@ export const SCENES: Record<string, Builder> = {
         rot(pl, 'head', 'z', pain * Math.sin(t * 30) * 0.06)
         rot(pl, 'spine.002', 'x', pain * 0.3)
         doc.at('Fixing_Kneeling', t)
-        cameraWork(cam, LOOP, [{ at: 0, from: [-2.6, 2.1, 3.4], to: [-1.3, 1.8, 2.8], look: [0.3, 0.55, 0], lookTo: [0.5, 0.5, 0] }, { at: 2.2, from: [1.8, 0.9, 1.9], to: [1.5, 0.85, 1.5], look: [0.7, 0.5, 0] }, { at: 4.6, from: [-0.5, 1.7, 3.4], to: [0.8, 1.5, 3.7], look: [0.6, 0.9, -0.5] }], t)
+        cameraWork(cam, LOOP, [{ at: 0, from: [-2.6, 2.1, 3.4], to: [-1.3, 1.8, 2.8], look: [0.3, 0.55, 0], lookTo: [0.5, 0.5, 0] }, { at: 2.2, from: [1.2, 1.0, -1.5], to: [0.9, 0.95, -1.3], look: [-0.1, 0.45, 0.25] }, { at: 4.6, from: [1.9, 1.5, 2.3], to: [1.6, 1.3, 2.6], look: [-0.25, 0.5, 0.2] }], t)
       },
     }
   },
@@ -693,7 +692,7 @@ export const SCENES: Record<string, Builder> = {
     })), 0, 0, 0.007)
     void screen
     const pa = attach(me, 'hand.R', phone)
-    phone.position.set(0, 0.08 * pa.unit, 0.04 * pa.unit)
+    phone.position.set(0, -0.07 * pa.unit, 0.03 * pa.unit)
     phone.rotation.set(0, Math.PI, 0)
     const screenLight = new THREE.PointLight(0x7a96ff, 4, 3)
     screenLight.position.set(0, 0.85, 0.4)
@@ -1201,11 +1200,11 @@ export const SCENES: Record<string, Builder> = {
     const torch = new THREE.Group()
     add(torch, cyl(0.02, 0.025, 0.14, toon(0x15171f), 8), 0, 0.07)
     const ta = attach(officer, 'hand.L', torch)
-    torch.position.set(0, 0.0, 0.03 * ta.unit)
+    torch.position.set(0, -0.05 * ta.unit, 0.03 * ta.unit)
     torch.rotation.x = -1.2
     const pad = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.14, 0.012), toon(0xf4efe6))
     const pa = attach(officer, 'hand.R', pad)
-    pad.position.set(0, 0.04 * pa.unit, 0.03 * pa.unit)
+    pad.position.set(0, -0.07 * pa.unit, 0.03 * pa.unit)
     const LOOP = 8
     return {
       update(t) {

@@ -2,6 +2,7 @@
 
 ## 2026-12-06
 
+* Added character (shared skeleton, pose clips, mannequin body with kit shader). Updated season-3d (actors, hands, overlays, ankle framing) and pitch-drills (keeper clips and reach, wall clips, gait foot speed, no face overlay).
 * Updated pitch-drills: keeper arms (ready stance, jump in the middle, dive) measured clear of the body, head and other hand; saved balls meet his gloves.
 
 ## 2026-12-05

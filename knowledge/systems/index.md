@@ -13,6 +13,7 @@ Cross-cutting modules: picker, rooms, progress, analytics, i18n, timer and more.
 * [Learn mode](learn-mode.md) - Lessons of cards plus a short quiz.
 * [Share text and challenge links](challenge-and-share.md) - Emoji summary and the #challenge fragment.
 * [Season mode (One season)](season-mode.md) - Fictional one-season career story with 10 moments and 7 endings.
+* [Character system](character.md) - Shared skeleton and pose clips for every player; the CC0 mannequin body dressed by a kit shader.
 * [Season 3D scenes](season-3d.md) - Seventeen animated three.js scenes, a bundled CC0 figure and the measured placement rules.
 * [Career mode](career-mode.md) - Multi-season fictional career built on the One season engine.
 * [Today's drill](daily-drill.md) - One 3D drill a day, the same for everyone, with its own streak and share line.
